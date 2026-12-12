@@ -7,12 +7,9 @@ A power distribution board for autonomous UAVs. It distributes battery power to 
 
 ## Team
 
-| Member | Area | Folder |
-|---|---|---|
-| Melih ULUBAŞ (lead) | Power architecture, MOSFET/eFuse switching, analog stages | `hardware/` |
-| Göktuğ Eren KURUKAN | Data pipeline, anomaly model, MCU deployment, data analysis, interface | `ai/`, `ui/` |
-| Yusuf ÇELİK | Flight-controller telemetry, load-shedding logic, SITL/HIL | `firmware/` |
-| Ahmet Efe GÜRSOY | PCB layout, assembly, laboratory measurements | `hardware/`, measurement data |
+Melih ULUBAŞ (team lead), Göktuğ Eren KURUKAN, Yusuf ÇELİK, Ahmet Efe GÜRSOY.
+
+Work is shared across the team; the split of tasks is still evolving as the detailed design progresses.
 
 ## Repository layout
 
