@@ -48,3 +48,35 @@ class EnergyEstimator:
         ok = self.n_armed >= self.min_armed and i_avg > 1.0
         t_rem = (self.soc - self.res) * self.q * 3600.0 / i_avg if ok else float("nan")
         return self.soc, max(t_rem, 0.0) if t_rem == t_rem else t_rem
+
+
+def learn_capacity(vm, im, r, armed, n_cells, rest_min_s=180.0, avg_s=5.0, min_swing=0.30, r_tail_s=60.0):
+    """Pack capacity [Ah] from one complete flight, using only what the board measures.
+
+    Inputs are the 10 Hz window means the features already use: pack voltage vm, measured pack current im
+    (with its offset and noise), the in-flight resistance estimate r and the armed flag.
+      * SoC before take-off: rested OCV from the windows before arming
+      * SoC after landing: OCV from the last avg_s of a ground rest of at least rest_min_s (RC branch relaxed)
+      * both OCV readings are corrected for the small avionics current with the in-flight resistance
+      * charge: measured current integrated between the two readings
+    Returns None when the flight cannot be used (no rest before or after, or SoC swing below min_swing).
+    """
+    vm, im, r, armed = (np.asarray(a, float) for a in (vm, im, r, armed))
+    ka = np.flatnonzero(armed > 0)
+    if ka.size == 0 or ka[0] < 5:
+        return None
+    k0, k1 = int(ka[0]), int(ka[-1])
+    n_avg = int(round(avg_s / WIN_S))
+    if len(vm) - (k1 + 1) < rest_min_s / WIN_S:
+        return None
+    tail = ka[-int(round(r_tail_s / WIN_S)):]
+    r_pack = float(np.median(r[tail]))
+    pre = slice(0, k0)
+    post = slice(len(vm) - n_avg, len(vm))
+    s0 = float(soc_from_ocv(np.mean(vm[pre] + im[pre] * r_pack) / n_cells))
+    s1 = float(soc_from_ocv(np.mean(vm[post] + im[post] * r_pack) / n_cells))
+    a, b = k0 // 2, len(vm) - n_avg // 2          # mid-points of the two readings
+    ah = float(im[a:b].sum() * WIN_S / 3600.0)
+    if s0 - s1 < min_swing:
+        return None
+    return ah / (s0 - s1)

@@ -88,7 +88,7 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 
 **MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Our own C reference (`firmware_ref/`) gives the same alarm flag as Python in every window of two 150 s test flights (0 of 3000 differ) and the same sub-system in 822 of 823 alarm windows; `tests/test_c_reference.py` checks this in CI. Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
 
-**Energy (ER-7):** remaining-time target met in 6/6 discharges with a known capacity, 0/6 with the label capacity of an 8 % aged pack, 4/6 with capacity learned over three flights (worst over-estimate 15 s). The capacity learner still uses the simulator's reference current.
+**Energy (ER-7):** 20 simulated full discharges per case, estimator and capacity learner on measured channels only. SoC within 5 % in every discharge except with the label capacity of an 8 % aged pack (7.2 %). Remaining time at 20 % SoC within 10 %: 18/20 with a known capacity, 0/20 with the label capacity, 20/20 with capacity learned from one or three earlier flights. The learned capacity is within 1 % in all 60 learning flights (mean −0.4 %). A 1 % capacity error moves the remaining-time error by about 10 points, because only 46–85 s of flight lie between 20 % and the 10 % reserve.
 
 ## Known limits
 
@@ -100,5 +100,5 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 6. Faults in the simulated set start after 70 s and the resistance reference freezes at 60 s; earlier faults are not covered.
 7. INT8 inputs above about +6.3 saturate; alarm-level float/INT8 differences over the whole test set are still to be checked.
 8. The simulated ESC oscillation is an 8–40 Hz current modulation; bench tests must produce the same kind of fault or be labelled separately.
-9. The capacity learner in `energy.py` still uses the simulator's reference current; it must learn from measured channels only.
+9. Energy results assume a current sensor without gain error and a 3-minute ground rest after landing. A gain error cancels when the capacity is learned with the same sensor; an offset does not. The anomaly data set was generated before the battery solve was made consistent (`converge_battery`, see CHANGELOG v1.3.1); this affects the simulated SoC bookkeeping only.
 10. The fallback model for missing motor commands (see `docs/data_spec.md`) is not built yet.

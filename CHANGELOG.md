@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.1 · 2026-12-13
+
+The energy-estimator results (ER-7) were not valid before this release and have been redone.
+
+- **Capacity learning now uses only what the board measures.** Before, the learner read the simulator's true current and true SoC. Now it takes the rested pack voltage before take-off and after a 3-minute ground rest, corrects both for the avionics current, and integrates the measured pack current between them (`pmdu.energy.learn_capacity`). Over 60 learning flights the capacity was within 1 % (mean −0.4 %).
+- **Simulator bug found:** the battery loop stopped after two passes, so the simulated SoC was drained by a current 0.3–1.6 % lower than the pack current the sensors report. Any coulomb-counting check was biased by this. `FlightConfig(converge_battery=True)` solves the loop until both agree; the energy evaluation uses it. The default is unchanged, so the anomaly data set and all v1.3.0 detection results reproduce bit for bit.
+- **New ER-7 results**, 20 simulated full discharges per case (was 6): remaining time at 20 % SoC within 10 % in 18/20 with the exact capacity, 0/20 with the label capacity of an 8 % aged pack, 20/20 with capacity learned from one or three earlier flights. SoC error at most 0.8 % except with the label capacity (7.2 %). Most errors are over-estimates. The learner's small low bias partly offsets the estimator's over-estimate, so the 20/20 is not a margin to rely on.
+- **Sensitivity:** a 1 % capacity error moves the remaining-time error by about 10 points, because only 46–85 s of flight lie between 20 % SoC and the 10 % reserve. `energy_eval` now plots this.
+- `FlightConfig(rest_s=...)` adds a ground rest after landing. `energy_eval` writes its figure to `out/figures/` as the README says, and reports signed errors.
+- New tests in `ai/tests/test_energy.py`: the learner works with the simulator's truth removed, needs the ground rest, and rejects small SoC swings; the converged battery drains SoC by the reported current.
+
 ## v1.3.0 · 2026-12-13
 
 Thresholds were set again from far more healthy data with a new rule, and every training run is now logged.

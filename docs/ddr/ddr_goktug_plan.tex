@@ -84,7 +84,7 @@ Too few nominal hours to bound false alarms (zero events in 3~h only bounds the 
 Raw sample buffers exceed the RAM budget & M / M & 16-bit storage and running feature sums & Lower sampling rate or fewer monitored channels \\
 Vendor AI tool chain unusable on the final MCU & L / M & Own verified C99 implementation & Smaller network (32--8--32) or rules only \\
 Motor commands not available from the flight controller & M / M & Residual features replaced by current-only statistics; retrain & Rules on currents and voltages only \\
-Remaining-time part of ER-7 missed on aged packs & M / M & Capacity learned from measured current over the last three flights & Report over- and under-estimates separately; warn when the capacity estimate is uncertain \\
+Remaining-time part of ER-7 missed with the real current sensor & M / M & Capacity learned from measured channels after each flight (implemented) & Report over- and under-estimates separately; discuss an absolute bound in seconds \\
 Unsafe fault injection (oscillation, friction) & M / M & Dynamometer and test ESC on the bench & Keep those classes in simulation and state it \\
 \bottomrule
 \end{tabularx}

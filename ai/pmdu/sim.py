@@ -87,6 +87,12 @@ class FlightConfig:
     cam_setpoint: float | None = None
     cap_ah: float | None = None        # override pack capacity (Ah)
     soc0: float | None = None          # override initial state of charge
+    rest_s: float = 0.0                # extra time on the ground after landing (motors off, avionics on)
+    # Solve the battery current/voltage loop until the current that drains the SoC is the same current that is
+    # measured. The frozen anomaly dataset (v1) used two fixed-point passes, which leaves the SoC integrated from
+    # a current 0.3-1.6 % lower than the reported pack current; harmless for the anomaly features, but it biases
+    # any coulomb-counting check. Default stays False so the v1 dataset and results reproduce bit for bit.
+    converge_battery: bool = False
     meta: dict = field(default_factory=dict)
 
 
@@ -96,7 +102,7 @@ def _lp_noise(rng, n, fc_hz, std, fs):
     return y / (y.std() + 1e-12) * std
 
 
-def _mission(rng, n_cmd, dur, hover_u):
+def _mission(rng, n_cmd, dur, hover_u, land_ref=None):
     """Collective command (0..1) and attitude demands at CMD_RATE: idle, take-off, segments, landing."""
     t = np.arange(n_cmd) / CMD_RATE
     u = np.zeros(n_cmd)
@@ -105,7 +111,8 @@ def _mission(rng, n_cmd, dur, hover_u):
     yaw = np.zeros(n_cmd)
     arm_t = rng.uniform(2, 5)
     to0, to1 = arm_t + 2, arm_t + 8
-    land0, land1 = dur - 25, dur - 10
+    land_ref = dur if land_ref is None else land_ref           # landing is timed from the end of the flight part
+    land0, land1 = land_ref - 25, land_ref - 10
     u[(t >= arm_t)] = 0.08                                     # armed idle
     m = (t >= to0) & (t < to1)
     u[m] = 0.08 + (hover_u * 1.15 - 0.08) * (t[m] - to0) / (to1 - to0)
@@ -165,7 +172,7 @@ def simulate_flight(cfg: FlightConfig, return_raw=True) -> dict:
 
     # ---------- commands at 50 Hz -> mixer ----------
     n_cmd = int(dur * CMD_RATE)
-    tc, u, roll, pitch, yaw, fly_c, arm_t, land_t = _mission(rng, n_cmd, dur, hover_u)
+    tc, u, roll, pitch, yaw, fly_c, arm_t, land_t = _mission(rng, n_cmd, dur, hover_u, land_ref=dur - cfg.rest_s)
     turb = lambda fc, s: _lp_noise(rng, n_cmd, fc, s, CMD_RATE)
     roll = roll + np.where(fly_c, turb(1.5, 0.012 * wind), 0)
     pitch = pitch + np.where(fly_c, turb(1.5, 0.012 * wind), 0)
@@ -254,7 +261,8 @@ def simulate_flight(cfg: FlightConfig, return_raw=True) -> dict:
     i_prop = i_mot.sum(0)
     # one fixed-point correction: currents scale with 1/V
     i_tot = i_prop + p_av / v_nom
-    for _ in range(2):
+    for it in range(30 if cfg.converge_battery else 2):
+        i_used = i_tot
         soc = soc0 - np.cumsum(i_tot) / FS / 3600.0 / cap
         ocv = P.n_cells * ocv_cell(soc)
         a1 = np.exp(-1 / (FS * tau1))
@@ -262,6 +270,14 @@ def simulate_flight(cfg: FlightConfig, return_raw=True) -> dict:
         v_pack = ocv - i_tot * r0 * P.n_cells * r0_mult - v1
         scale = v_nom / np.maximum(v_pack, 2.8 * P.n_cells)
         i_tot = i_prop * scale + p_av / np.maximum(v_pack, 2.8 * P.n_cells)
+        if cfg.converge_battery and np.max(np.abs(i_tot - i_used)) < 1e-4:
+            break
+    if cfg.converge_battery:            # final pass with the converged current, so soc, v_pack and i_tot agree
+        soc = soc0 - np.cumsum(i_tot) / FS / 3600.0 / cap
+        ocv = P.n_cells * ocv_cell(soc)
+        v1 = lfilter([r1 * (1 - a1)], [1, -a1], i_tot) * P.n_cells
+        v_pack = ocv - i_tot * r0 * P.n_cells * r0_mult - v1
+        scale = v_nom / np.maximum(v_pack, 2.8 * P.n_cells)
     i_mot = i_mot * scale[None, :]
 
     if fault == "connector_intermittent":
