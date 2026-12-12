@@ -1,3 +1,5 @@
+![PMDU — Fault-tolerant power for autonomous UAVs](docs/assets/pmdu-banner.png)
+
 # PMDU: AI-Assisted Fault-Tolerant Power Management and Distribution Unit
 
 Senior design project, Department of Electrical and Electronics Engineering, Gazi University, **group 29**.
