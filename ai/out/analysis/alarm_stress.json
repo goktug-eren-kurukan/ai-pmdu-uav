@@ -1,0 +1,1681 @@
+{
+  "synthetic": true,
+  "thresholds": {
+    "fixed_thresholds": 0.5,
+    "physics_rules": 1.5789117050170898,
+    "autoencoder": 0.7992765319347381,
+    "hybrid_rules_ae": 1.5789117050170898
+  },
+  "seeds": [
+    1106,
+    1107,
+    1108,
+    1109,
+    1110,
+    1111,
+    1112,
+    1113,
+    1114,
+    1115,
+    1116,
+    1117,
+    1118,
+    1119,
+    1120,
+    1121,
+    1122,
+    1123,
+    1124,
+    1125,
+    1126,
+    1127,
+    1128,
+    1129,
+    1130,
+    1131,
+    1132,
+    1133,
+    1134,
+    1135,
+    1136,
+    1137,
+    1138,
+    1139,
+    1140,
+    1141,
+    1142,
+    1143,
+    1144,
+    1145,
+    1146,
+    1147,
+    1148,
+    1149,
+    1150,
+    1151,
+    1152,
+    1153,
+    1154,
+    1155,
+    1156,
+    1157,
+    1158,
+    1159,
+    1160,
+    1161,
+    1162,
+    1163,
+    1164,
+    1165,
+    1166,
+    1167,
+    1168,
+    1169,
+    1170,
+    1171,
+    1172,
+    1173,
+    1174,
+    1175,
+    1176,
+    1177,
+    1178,
+    1179,
+    1180,
+    1181,
+    1182,
+    1183,
+    1184,
+    1185,
+    1186,
+    1187,
+    1188,
+    1189,
+    1190,
+    1191,
+    1192,
+    1193,
+    1194,
+    1195,
+    1196,
+    1197,
+    1198,
+    1199,
+    1200,
+    1201,
+    1202,
+    1203,
+    1204,
+    1205,
+    1206,
+    1207,
+    1208,
+    1209,
+    1210,
+    1211,
+    1212,
+    1213,
+    1214,
+    1215,
+    1216,
+    1217,
+    1218,
+    1219,
+    1220,
+    1221,
+    1222,
+    1223,
+    1224,
+    1225,
+    1226,
+    1227,
+    1228,
+    1229,
+    1230,
+    1231,
+    1232,
+    1233
+  ],
+  "cases": {
+    "baseline": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 23.05
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.400000000000002,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.350000000000001,
+            "median_progress": 0.1901611517484459
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 57.85,
+            "median_progress": 0.7878278451167264
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.050000000000001,
+            "median_progress": 0.11006902838817999
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.050000000000004,
+            "median_progress": 0.8224724362957565
+          }
+        },
+        "median_delay_s": 16.95
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.1,
+            "median_progress": 0.23937462214801686
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 18.8,
+        "first_source_correct": 88,
+        "first_source_available": 98
+      }
+    },
+    "noise_2x": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.25,
+            "median_progress": 0.2729380954151135
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 23.1
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.450000000000003,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.350000000000001,
+            "median_progress": 0.1901611517484459
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 58.6,
+            "median_progress": 0.7941151210356941
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.9,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.050000000000001,
+            "median_progress": 0.11006902838817999
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.050000000000004,
+            "median_progress": 0.8224724362957565
+          }
+        },
+        "median_delay_s": 16.9
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.25,
+            "median_progress": 0.2729380954151135
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.1,
+            "median_progress": 0.24160324823887855
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 18.8,
+        "first_source_correct": 89,
+        "first_source_available": 98
+      }
+    },
+    "noise_3x": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.25,
+            "median_progress": 0.2722080402299856
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 23.1
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.450000000000003,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.450000000000001,
+            "median_progress": 0.1901611517484459
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 58.6,
+            "median_progress": 0.7941151210356941
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 17.2,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.1,
+            "median_progress": 0.11006902838817999
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.050000000000004,
+            "median_progress": 0.8224724362957565
+          }
+        },
+        "median_delay_s": 16.95
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.25,
+            "median_progress": 0.2722080402299856
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.25,
+            "median_progress": 0.24160324823887855
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.150000000000006,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 18.8,
+        "first_source_correct": 89,
+        "first_source_available": 98
+      }
+    },
+    "noise_5x": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 20.6,
+            "median_progress": 0.2544259295396083
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.1,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 22.150000000000002
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.400000000000002,
+            "median_progress": 0.3814326014058927
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.450000000000001,
+            "median_progress": 0.19076761123259184
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 58.6,
+            "median_progress": 0.7941151210356941
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.85,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.15,
+            "median_progress": 0.10954618005925268
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.050000000000004,
+            "median_progress": 0.8224724362957565
+          }
+        },
+        "median_delay_s": 16.9
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 20.6,
+            "median_progress": 0.2544259295396083
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.3,
+            "median_progress": 0.24160324823887855
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.800000000000004,
+            "median_progress": 0.5369732169488404
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.1,
+            "median_progress": 0.6980068722323829
+          }
+        },
+        "median_delay_s": 18.200000000000003,
+        "first_source_correct": 90,
+        "first_source_available": 98
+      }
+    },
+    "delay_20ms": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.650000000000006,
+            "median_progress": 0.5364311514640234
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.400000000000006,
+            "median_progress": 0.7014200822613865
+          }
+        },
+        "median_delay_s": 23.05
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 1,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 3.3471869682854045,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.400000000000002,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.350000000000001,
+            "median_progress": 0.1901611517484459
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 57.85,
+            "median_progress": 0.7872938119703834
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.85,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.1,
+            "median_progress": 0.11006902838817999
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.6,
+            "median_progress": 0.8224724362957565
+          }
+        },
+        "median_delay_s": 16.95
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 0,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 0.0,
+        "preonset_false_alarm_events": 0,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.1,
+            "median_progress": 0.23937462214801686
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 40.650000000000006,
+            "median_progress": 0.5364311514640234
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.400000000000006,
+            "median_progress": 0.7014200822613865
+          }
+        },
+        "median_delay_s": 18.85,
+        "first_source_correct": 90,
+        "first_source_available": 98
+      }
+    },
+    "delay_60ms": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 1,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 3.3471869682854045,
+        "preonset_false_alarm_events": 3,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 44.05,
+            "median_progress": 0.568871572192863
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 39.7,
+            "median_progress": 0.5348049550095724
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 51.550000000000004,
+            "median_progress": 0.6896808819581395
+          }
+        },
+        "median_delay_s": 23.05
+      },
+      "autoencoder": {
+        "detected": 97,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 7,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 23.430308777997833,
+        "preonset_false_alarm_events": 1,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.400000000000002,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.400000000000002,
+            "median_progress": 0.17280324200214303
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 54.95,
+            "median_progress": 0.7051233522284128
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.8,
+            "median_progress": 0.24585452811456315
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 7.1,
+            "median_progress": 0.11006902838817999
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 13,
+            "median_delay_s": 56.5,
+            "median_progress": 0.8150482936387243
+          }
+        },
+        "median_delay_s": 16.7
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 1,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 3.3471869682854045,
+        "preonset_false_alarm_events": 3,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 17.65,
+            "median_progress": 0.23806950252247375
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 39.7,
+            "median_progress": 0.5348049550095724
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 51.550000000000004,
+            "median_progress": 0.6896808819581395
+          }
+        },
+        "median_delay_s": 17.6,
+        "first_source_correct": 90,
+        "first_source_available": 98
+      }
+    },
+    "delay_100ms": {
+      "fixed_thresholds": {
+        "detected": 56,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 19,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 63.596552397422684,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 11,
+            "median_delay_s": 38.800000000000004,
+            "median_progress": 0.5920703754366068
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 6,
+            "median_delay_s": 99.15,
+            "median_progress": 1.0
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 3,
+            "median_delay_s": 36.800000000000004,
+            "median_progress": 0.5362959559375227
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 10,
+            "median_delay_s": 56.8,
+            "median_progress": 0.7132529056732408
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 4,
+            "median_delay_s": 100.55000000000001,
+            "median_progress": 0.8566223489545043
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 19.15,
+            "median_progress": 0.25564036111868327
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 8,
+            "median_delay_s": 119.4,
+            "median_progress": 1.0
+          }
+        },
+        "median_delay_s": 43.900000000000006
+      },
+      "physics_rules": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 38,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 127.19310479484537,
+        "preonset_false_alarm_events": 40,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 43.2,
+            "median_progress": 0.544600718177115
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 39.7,
+            "median_progress": 0.5316007561315141
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.2155055948348258
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 45.300000000000004,
+            "median_progress": 0.69425980495611
+          }
+        },
+        "median_delay_s": 22.150000000000002
+      },
+      "autoencoder": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 13,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 43.51343058771026,
+        "preonset_false_alarm_events": 5,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 29.400000000000002,
+            "median_progress": 0.3826609631806574
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 14.400000000000002,
+            "median_progress": 0.17280324200214303
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 53.55,
+            "median_progress": 0.6918696043935635
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 15.2,
+            "median_progress": 0.22560523091109955
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 6.800000000000001,
+            "median_progress": 0.10908176378186062
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.9500000000000002,
+            "median_progress": 0.029817856978788363
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 56.35000000000001,
+            "median_progress": 0.8187923262953691
+          }
+        },
+        "median_delay_s": 16.6
+      },
+      "hybrid_rules_ae": {
+        "detected": 98,
+        "n_faulty": 98,
+        "nominal_false_alarm_events": 38,
+        "nominal_hours": 2.9875833333333324,
+        "false_alarms_per_10h": 127.19310479484537,
+        "preonset_false_alarm_events": 40,
+        "preonset_hours": 3.2320277777777773,
+        "per_class": {
+          "cell_resistance_rise": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 24.200000000000003,
+            "median_progress": 0.2741664571898782
+          },
+          "esc_oscillation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 17.400000000000002,
+            "median_progress": 0.23806950252247375
+          },
+          "esc_friction": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 39.7,
+            "median_progress": 0.5316007561315141
+          },
+          "payload_overcurrent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 16.950000000000003,
+            "median_progress": 0.21495543054774974
+          },
+          "rail_degradation": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 3.1,
+            "median_progress": 0.04525532250384369
+          },
+          "connector_intermittent": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 1.85,
+            "median_progress": 0.025846242628458027
+          },
+          "sensor_drift": {
+            "n": 14,
+            "detected": 14,
+            "median_delay_s": 45.300000000000004,
+            "median_progress": 0.69425980495611
+          }
+        },
+        "median_delay_s": 17.5,
+        "first_source_correct": 89,
+        "first_source_available": 98
+      }
+    }
+  }
+}
