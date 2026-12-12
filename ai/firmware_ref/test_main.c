@@ -18,7 +18,7 @@ int main(int argc, char **argv) {
     pmdu_feat_state_t fs; pmdu_alarm_state_t as; pmdu_result_t r;
     pmdu_feat_init(&fs); pmdu_alarm_init(&as);
     for (int k = 0; k < PMDU_N_FEAT; k++) fprintf(fo, "f%d,", k);
-    fprintf(fo, "rules,ae,hybrid,armed,alarm,top_group\n");
+    fprintf(fo, "rules,ae,hybrid,armed,alarm,top_group,top_rule,ae_group,g0,g1,g2,g3,g4,g5,g6,g7,g8\n");
     int first_alarm = -1;
     for (int w = 0; w < nw; w++) {
         if (fread(buf, sizeof(float), per, fi) != (size_t)per) return 1;
@@ -29,7 +29,9 @@ int main(int argc, char **argv) {
             nc, cam };
         pmdu_step(&win, &fs, &as, &r);
         for (int k = 0; k < PMDU_N_FEAT; k++) fprintf(fo, "%.9g,", r.feat[k]);
-        fprintf(fo, "%.9g,%.9g,%.9g,%d,%d,%d\n", r.rules_score, r.ae_score, r.hybrid_score, r.armed, r.alarm, r.top_group);
+        fprintf(fo, "%.9g,%.9g,%.9g,%d,%d,%d,%d,%d", r.rules_score, r.ae_score, r.hybrid_score, r.armed, r.alarm, r.top_group, r.top_rule, r.ae_group);
+        for (int g = 0; g < 9; g++) fprintf(fo, ",%.9g", r.group_error[g]);
+        fputc('\n', fo);
         if (r.alarm && first_alarm < 0) {
             first_alarm = w;
             printf("first alarm at window %d (t = %.1f s), explanation: %s\n", w, w * 0.1, pmdu_group_name(r.top_group));

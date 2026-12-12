@@ -11,5 +11,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy scipy scikit-learn pytest
+      - run: pip install -r requirements-replay.txt scikit-learn
+      - run: python -m scripts.ui_data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pmdu-replay
+          path: ui/demo_data.js
+          retention-days: 7
+          if-no-files-found: error
       - run: python -m pytest -q tests
