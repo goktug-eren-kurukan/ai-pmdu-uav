@@ -1,0 +1,88 @@
+{
+ "started_utc": "2026-12-12T21:49:32Z",
+ "data": {
+  "q_test": {
+   "flights": 45,
+   "windows": 162099,
+   "hours": 4.5
+  },
+  "q_train": {
+   "flights": 20,
+   "windows": 70494,
+   "hours": 1.96
+  },
+  "q_val": {
+   "flights": 8,
+   "windows": 31302,
+   "hours": 0.87
+  },
+  "test": {
+   "flights": 128,
+   "windows": 459257,
+   "hours": 12.76
+  },
+  "train": {
+   "flights": 400,
+   "windows": 1441855,
+   "hours": 40.05
+  },
+  "val": {
+   "flights": 325,
+   "windows": 1164580,
+   "hours": 32.35
+  }
+ },
+ "autoencoder": {
+  "reused_from": "out/models_v1_2",
+  "note": "weights, standardizer and INT8 file kept",
+  "params": 1352
+ },
+ "calibration_rule": {
+  "allow": 1,
+  "calibration_flights": 325,
+  "expected_per_flight": 0.006134969325153374
+ },
+ "thresholds": {
+  "fixed_thresholds": 0.5,
+  "sag_compensated": 0.5,
+  "physics_rules": 1.49159848501335,
+  "zscore_max": 12.990717147849354,
+  "isolation_forest": 0.653920306030911,
+  "autoencoder": 1.1735742616653442,
+  "hybrid_rules_ae": 1.49159848501335
+ },
+ "test_set_original": {
+  "physics_rules": {
+   "detected": 98,
+   "n_faulty": 98,
+   "nominal_false_alarm_events": 0
+  },
+  "autoencoder": {
+   "detected": 88,
+   "n_faulty": 98,
+   "nominal_false_alarm_events": 0
+  },
+  "hybrid_rules_ae": {
+   "detected": 98,
+   "n_faulty": 98,
+   "nominal_false_alarm_events": 0
+  }
+ },
+ "git_commit": "a819d05",
+ "total_s": 74.7,
+ "stages_s": {
+  "load": 2.1,
+  "load_autoencoder": 4.6,
+  "score_all_detectors": 40.3,
+  "tune_and_evaluate": 5.6,
+  "int8": 0.2,
+  "portability": 20.8,
+  "save": 1.1
+ },
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "tensorflow": "2.21.0",
+ "sklearn": "1.9.1",
+ "machine": "x86_64",
+ "cpus": 2
+}

@@ -16,9 +16,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from pmdu import detectors as D
 from pmdu.sim import FAULT_TYPES
-from scripts.train_eval import load, tune_tau, evaluate, auroc
+from scripts.train_eval import load, tune_tau, CAL_ALLOW, evaluate, auroc
 
 OUT = os.path.join(ROOT, "out"); MOD = os.path.join(OUT, "models")
+
+
+def deployed_standardizer():
+    """The standardizer stored with the deployed autoencoder (it may have been trained on other flights)."""
+    dep = json.load(open(os.path.join(MOD, "deploy_params.json")))
+    std = D.Standardizer()
+    std.mu, std.sd = np.array(dep["mu"]), np.array(dep["sd"])
+    return std
 
 
 def paired(rec_a, rec_b):
@@ -46,7 +54,7 @@ def portability(X, fid, flights, S, tau_ae_s1000):
     win_in = lambda ks: np.isin(fid, ks)
     sm = lambda v: np.concatenate([D.smooth(v[fid == f]) for f in np.unique(fid)])   # fid is sorted by flight
     assert np.all(np.diff(fid) >= 0)
-    std = D.Standardizer().fit(X[win_in(S("train"))])
+    std = deployed_standardizer()
     ae = tf.keras.models.load_model(os.path.join(MOD, "pmdu_ae.keras"))
     Z = std(X).astype(np.float32)
     s_naive = sm(((Z - ae.predict(Z, batch_size=8192, verbose=0)) ** 2).mean(1))
@@ -78,7 +86,7 @@ def main():
     tr, va, te = np.isin(fid, S("train")), np.isin(fid, S("val")), np.isin(fid, S("test"))
     sc = dict(np.load(os.path.join(OUT, "scores.npz")))
 
-    pr = D.PhysicsRules().fit(X[tr]).tune(X[va], fid[va])
+    pr = D.PhysicsRules().fit(X[tr]).tune(X[va], fid[va], allow=CAL_ALLOW)
     raw_rules = pr(X)
     sm_rules = np.empty_like(raw_rules)
     for f in np.unique(fid):
@@ -87,18 +95,18 @@ def main():
     sc["physics_rules"] = sm_rules.astype(np.float32)
     # AE group errors for the first-5-alarm-window explanation check (same AE, same standardizer as training)
     import tensorflow as tf
-    std = D.Standardizer().fit(X[tr]); Zs = std(X).astype(np.float32)
+    std = deployed_standardizer(); Zs = std(X).astype(np.float32)
     rec = tf.keras.models.load_model(os.path.join(MOD, "pmdu_ae.keras")).predict(Zs, batch_size=8192, verbose=0)
     gfun = lambda sel: {g: v.mean() for g, v in D.group_errors(Zs[sel], rec[sel]).items()}
     val_ids = S("val")
-    tau_ae = tune_tau([sc["autoencoder"][fid == f] for f in val_ids])
+    tau_ae = tune_tau([sc["autoencoder"][fid == f] for f in val_ids], allow=CAL_ALLOW)
     sc["hybrid_rules_ae"] = np.maximum(sc["physics_rules"], sc["autoencoder"] / tau_ae).astype(np.float32)
 
     res = {}
     for k in ("fixed_thresholds", "sag_compensated", "physics_rules", "zscore_max", "isolation_forest",
               "autoencoder", "hybrid_rules_ae"):
         v = sc[k]
-        tau = 0.5 if k in ("fixed_thresholds", "sag_compensated") else tune_tau([v[fid == f] for f in val_ids])
+        tau = 0.5 if k in ("fixed_thresholds", "sag_compensated") else tune_tau([v[fid == f] for f in val_ids], allow=CAL_ALLOW)
         res[k] = evaluate(k, v, fid, flights, S("test"), tau, groups_fn=gfun if k == "autoencoder" else None)
         res[k]["calibration"] = "preset limits (not tuned on validation)" if tau == 0.5 else "validation-tuned"
         res[k]["window_auroc"] = prev.get(k, {}).get("window_auroc")

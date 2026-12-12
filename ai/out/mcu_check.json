@@ -5,7 +5,7 @@
    "max_rel_feature_err": 0.01737840182146911,
    "p999_rel_feature_err": 0.0028705364614367655,
    "ae_score_max_abs_diff": 0.003722235097023019,
-   "hybrid_max_abs_diff": 0.0008176960917377074,
+   "hybrid_max_abs_diff": 0.0005995239587100465,
    "alarm_windows_python": 0,
    "alarm_windows_c": 0,
    "alarm_flag_mismatch_windows": 0,
@@ -19,17 +19,22 @@
    "max_rel_feature_err": 0.0009686930692016497,
    "p999_rel_feature_err": 0.0008363375388651356,
    "ae_score_max_abs_diff": 0.009216689703979597,
-   "hybrid_max_abs_diff": 0.010709307131562706,
-   "alarm_windows_python": 823,
-   "alarm_windows_c": 823,
+   "hybrid_max_abs_diff": 0.007851546382457553,
+   "alarm_windows_python": 801,
+   "alarm_windows_c": 801,
    "alarm_flag_mismatch_windows": 0,
-   "explanation_mismatch_on_alarm": 1,
-   "first_alarm_python_s": 58.0,
-   "first_alarm_c_s": 58.0,
+   "explanation_mismatch_on_alarm": 0,
+   "first_alarm_python_s": 59.800000000000004,
+   "first_alarm_c_s": 59.800000000000004,
    "onset_s": 50
   }
  },
- "tau_ae_int8": 0.8606312483847142,
- "tau_hybrid_int8": 1.57891168768219,
- "flash_bytes_est": 2340
+ "tau_ae_int8": 1.1738682138919831,
+ "tau_hybrid_int8": 1.49159848501335,
+ "flash_bytes_est": 2340,
+ "int8_vs_float_on_calibration": {
+  "median_ratio_int8_to_float": 1.0139424800872803,
+  "score_corr": 0.9804158687565941,
+  "tau_ratio_int8_to_float": 1.0002504760339765
+ }
 }

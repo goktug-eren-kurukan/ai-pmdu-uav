@@ -1,0 +1,121 @@
+{
+ "synthetic": true,
+ "evaluated_on": "held-out set A (98 faulty flights, 30 h healthy)",
+ "rules": "fixed, fitted on all training flights",
+ "threshold_flights": 325,
+ "total_s": 542.0,
+ "rows": [
+  {
+   "train_flights": 50,
+   "train_hours": 5.01,
+   "train_windows": 180520,
+   "train_time_s": 31.4,
+   "epochs": 27,
+   "best_val_loss": 0.15313,
+   "tau_ae": 1.2948,
+   "tau_hybrid": 1.4916,
+   "int8_vs_float": {
+    "score_corr": 0.9952,
+    "tau_ratio_int8_to_float": 1.006
+   },
+   "autoencoder": {
+    "detected": 88,
+    "healthy_false_alarm_events": 0,
+    "healthy_events_merged_10s": 0,
+    "healthy_flights_with_alarm": 0,
+    "esc_oscillation_median_delay_s": 21.0
+   },
+   "hybrid": {
+    "detected": 98,
+    "healthy_false_alarm_events": 17,
+    "healthy_events_merged_10s": 5,
+    "healthy_flights_with_alarm": 2,
+    "esc_oscillation_median_delay_s": 26.8
+   }
+  },
+  {
+   "train_flights": 100,
+   "train_hours": 9.99,
+   "train_windows": 359567,
+   "train_time_s": 50.8,
+   "epochs": 40,
+   "best_val_loss": 0.16428,
+   "tau_ae": 1.12141,
+   "tau_hybrid": 1.4916,
+   "int8_vs_float": {
+    "score_corr": 0.6988,
+    "tau_ratio_int8_to_float": 2.362
+   },
+   "autoencoder": {
+    "detected": 96,
+    "healthy_false_alarm_events": 2,
+    "healthy_events_merged_10s": 2,
+    "healthy_flights_with_alarm": 2,
+    "esc_oscillation_median_delay_s": 20.3
+   },
+   "hybrid": {
+    "detected": 98,
+    "healthy_false_alarm_events": 17,
+    "healthy_events_merged_10s": 5,
+    "healthy_flights_with_alarm": 2,
+    "esc_oscillation_median_delay_s": 23.65
+   }
+  },
+  {
+   "train_flights": 200,
+   "train_hours": 19.93,
+   "train_windows": 717557,
+   "train_time_s": 89.8,
+   "epochs": 40,
+   "best_val_loss": 0.16064,
+   "tau_ae": 1.20249,
+   "tau_hybrid": 1.4916,
+   "int8_vs_float": {
+    "score_corr": 0.9309,
+    "tau_ratio_int8_to_float": 0.995
+   },
+   "autoencoder": {
+    "detected": 76,
+    "healthy_false_alarm_events": 1,
+    "healthy_events_merged_10s": 1,
+    "healthy_flights_with_alarm": 1,
+    "esc_oscillation_median_delay_s": 34.15
+   },
+   "hybrid": {
+    "detected": 98,
+    "healthy_false_alarm_events": 17,
+    "healthy_events_merged_10s": 5,
+    "healthy_flights_with_alarm": 2,
+    "esc_oscillation_median_delay_s": 40.3
+   }
+  },
+  {
+   "train_flights": 400,
+   "train_hours": 40.05,
+   "train_windows": 1441855,
+   "train_time_s": 71.3,
+   "epochs": 15,
+   "best_val_loss": 0.16851,
+   "tau_ae": 1.32383,
+   "tau_hybrid": 1.4916,
+   "int8_vs_float": {
+    "score_corr": 0.9219,
+    "tau_ratio_int8_to_float": 2.405
+   },
+   "autoencoder": {
+    "detected": 77,
+    "healthy_false_alarm_events": 4,
+    "healthy_events_merged_10s": 4,
+    "healthy_flights_with_alarm": 3,
+    "esc_oscillation_median_delay_s": 21.1
+   },
+   "hybrid": {
+    "detected": 98,
+    "healthy_false_alarm_events": 17,
+    "healthy_events_merged_10s": 5,
+    "healthy_flights_with_alarm": 2,
+    "esc_oscillation_median_delay_s": 26.75
+   }
+  }
+ ]
+}

@@ -1,128 +1,128 @@
 {
  "ae_only": {
   "cell_resistance_rise": {
-   "correct": 24789,
-   "windows": 24810,
-   "share": 0.9991535671100362
+   "correct": 24786,
+   "windows": 24807,
+   "share": 0.9991534647478534
   },
   "esc_oscillation": {
-   "correct": 16231,
-   "windows": 28634,
-   "share": 0.5668436124886499
+   "correct": 15284,
+   "windows": 27663,
+   "share": 0.5525069587535697
   },
   "esc_friction": {
-   "correct": 11746,
-   "windows": 26291,
-   "share": 0.4467688562625994
+   "correct": 12061,
+   "windows": 27040,
+   "share": 0.446042899408284
   },
   "payload_overcurrent": {
-   "correct": 30623,
-   "windows": 30623,
+   "correct": 30810,
+   "windows": 30810,
    "share": 1.0
   },
   "rail_degradation": {
-   "correct": 35314,
-   "windows": 35353,
-   "share": 0.9988968404378695
+   "correct": 35319,
+   "windows": 35362,
+   "share": 0.9987840054295571
   },
   "connector_intermittent": {
-   "correct": 28397,
-   "windows": 31019,
-   "share": 0.9154711628356813
+   "correct": 28403,
+   "windows": 31047,
+   "share": 0.9148387927980159
   },
   "sensor_drift": {
-   "correct": 21627,
-   "windows": 21627,
+   "correct": 18099,
+   "windows": 18099,
    "share": 1.0
   },
   "all": {
-   "correct": 168727,
-   "windows": 198357,
-   "share": 0.8506228668511825
+   "correct": 164762,
+   "windows": 194828,
+   "share": 0.8456792658139487
   }
  },
  "ae_branchfix": {
   "cell_resistance_rise": {
-   "correct": 24789,
-   "windows": 24810,
-   "share": 0.9991535671100362
+   "correct": 24786,
+   "windows": 24807,
+   "share": 0.9991534647478534
   },
   "esc_oscillation": {
-   "correct": 28538,
-   "windows": 28634,
-   "share": 0.9966473423203185
+   "correct": 27624,
+   "windows": 27663,
+   "share": 0.9985901746014532
   },
   "esc_friction": {
-   "correct": 19838,
-   "windows": 26291,
-   "share": 0.7545547906127572
+   "correct": 20289,
+   "windows": 27040,
+   "share": 0.7503328402366863
   },
   "payload_overcurrent": {
-   "correct": 30623,
-   "windows": 30623,
+   "correct": 30810,
+   "windows": 30810,
    "share": 1.0
   },
   "rail_degradation": {
-   "correct": 35314,
-   "windows": 35353,
-   "share": 0.9988968404378695
+   "correct": 35319,
+   "windows": 35362,
+   "share": 0.9987840054295571
   },
   "connector_intermittent": {
-   "correct": 28397,
-   "windows": 31019,
-   "share": 0.9154711628356813
+   "correct": 28403,
+   "windows": 31047,
+   "share": 0.9148387927980159
   },
   "sensor_drift": {
-   "correct": 21627,
-   "windows": 21627,
+   "correct": 18099,
+   "windows": 18099,
    "share": 1.0
   },
   "all": {
-   "correct": 189126,
-   "windows": 198357,
-   "share": 0.9534626960480346
+   "correct": 185330,
+   "windows": 194828,
+   "share": 0.9512493070811177
   }
  },
  "driver": {
   "cell_resistance_rise": {
-   "correct": 24810,
-   "windows": 24810,
+   "correct": 24807,
+   "windows": 24807,
    "share": 1.0
   },
   "esc_oscillation": {
-   "correct": 28545,
-   "windows": 28634,
-   "share": 0.9968918069427953
+   "correct": 27631,
+   "windows": 27663,
+   "share": 0.9988432201858077
   },
   "esc_friction": {
-   "correct": 26288,
-   "windows": 26291,
-   "share": 0.9998858925107451
+   "correct": 27037,
+   "windows": 27040,
+   "share": 0.9998890532544379
   },
   "payload_overcurrent": {
-   "correct": 30623,
-   "windows": 30623,
+   "correct": 30810,
+   "windows": 30810,
    "share": 1.0
   },
   "rail_degradation": {
-   "correct": 35353,
-   "windows": 35353,
+   "correct": 35362,
+   "windows": 35362,
    "share": 1.0
   },
   "connector_intermittent": {
-   "correct": 29064,
-   "windows": 31019,
-   "share": 0.9369741126406396
+   "correct": 28765,
+   "windows": 31047,
+   "share": 0.926498534479982
   },
   "sensor_drift": {
-   "correct": 21614,
-   "windows": 21627,
-   "share": 0.9993988995237435
+   "correct": 18087,
+   "windows": 18099,
+   "share": 0.9993369799436433
   },
   "all": {
-   "correct": 196297,
-   "windows": 198357,
-   "share": 0.9896146846342705
+   "correct": 192499,
+   "windows": 194828,
+   "share": 0.9880458660972755
   }
  },
  "first_alarm": {
@@ -138,9 +138,9 @@
     "share": 1.0
    },
    "esc_friction": {
-    "correct": 7,
+    "correct": 5,
     "flights": 14,
-    "share": 0.5
+    "share": 0.35714285714285715
    },
    "payload_overcurrent": {
     "correct": 14,
@@ -148,9 +148,9 @@
     "share": 1.0
    },
    "rail_degradation": {
-    "correct": 9,
+    "correct": 8,
     "flights": 14,
-    "share": 0.6428571428571429
+    "share": 0.5714285714285714
    },
    "connector_intermittent": {
     "correct": 4,
@@ -163,9 +163,9 @@
     "share": 1.0
    },
    "all": {
-    "correct": 75,
+    "correct": 72,
     "flights": 98,
-    "share": 0.7653061224489796
+    "share": 0.7346938775510204
    }
   },
   "ae_branchfix": {
@@ -175,14 +175,14 @@
     "share": 0.9285714285714286
    },
    "esc_oscillation": {
-    "correct": 12,
+    "correct": 14,
     "flights": 14,
-    "share": 0.8571428571428571
+    "share": 1.0
    },
    "esc_friction": {
-    "correct": 13,
+    "correct": 9,
     "flights": 14,
-    "share": 0.9285714285714286
+    "share": 0.6428571428571429
    },
    "payload_overcurrent": {
     "correct": 14,
@@ -190,9 +190,9 @@
     "share": 1.0
    },
    "rail_degradation": {
-    "correct": 9,
+    "correct": 8,
     "flights": 14,
-    "share": 0.6428571428571429
+    "share": 0.5714285714285714
    },
    "connector_intermittent": {
     "correct": 4,
@@ -205,9 +205,9 @@
     "share": 1.0
    },
    "all": {
-    "correct": 79,
+    "correct": 76,
     "flights": 98,
-    "share": 0.8061224489795918
+    "share": 0.7755102040816326
    }
   },
   "driver": {
@@ -217,9 +217,9 @@
     "share": 1.0
    },
    "esc_oscillation": {
-    "correct": 12,
+    "correct": 14,
     "flights": 14,
-    "share": 0.8571428571428571
+    "share": 1.0
    },
    "esc_friction": {
     "correct": 14,
@@ -237,9 +237,9 @@
     "share": 1.0
    },
    "connector_intermittent": {
-    "correct": 6,
+    "correct": 5,
     "flights": 14,
-    "share": 0.42857142857142855
+    "share": 0.35714285714285715
    },
    "sensor_drift": {
     "correct": 14,
@@ -247,9 +247,9 @@
     "share": 1.0
    },
    "all": {
-    "correct": 88,
+    "correct": 89,
     "flights": 98,
-    "share": 0.8979591836734694
+    "share": 0.9081632653061225
    }
   }
  },

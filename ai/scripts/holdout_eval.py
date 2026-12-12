@@ -1,10 +1,12 @@
-"""Held-out evaluation of the frozen v1.2.0 detector on flights that no method was tuned on.
+"""Held-out evaluation of the frozen detector on flights that no method was tuned on.
 
 The seed ranges below were fixed before any of these flights were simulated, and nothing in the model,
 thresholds or source logic is changed after seeing them. Re-running with the same code gives the same numbers.
 
-  faulty  : seeds 70000-70097, 14 flights per fault class, 300-420 s, random onset, ramp and severity
-  nominal : seeds 71000-71299, 300 flights x 360 s = 30.0 h (the nominal duration named in ER-6)
+  set A  faulty 70000-70097, healthy 71000-71299  (first used to check v1.2.0)
+  set B  faulty 82000-82097, healthy 83000-83299  (kept for the final check of v1.3; used once)
+  each   14 faulty flights per class, 300-420 s, random onset, ramp and severity;
+         300 healthy flights x 360 s = 30.0 h (the healthy duration named in ER-6)
 
 Every flight is run through two implementations:
   * the float Python reference (FrozenModel) for all detectors, including the two preset baselines;
@@ -14,7 +16,7 @@ Protocol v3: a false alarm is an alarm event on a fully nominal flight; alarms b
 flight are reported separately; a fault counts as detected only by an alarm event that starts at or after onset.
 All flights are simulated. These numbers say nothing on their own about a physical board.
 
-python -m scripts.holdout_eval [--workers 2]
+python -m scripts.holdout_eval --set A|B --out NAME [--workers 2] [--summary-only]
 """
 import argparse
 import json
@@ -32,20 +34,22 @@ from scripts.flight_replay import GROUPS, OUT, FrozenModel
 from scripts.explain_eval import TARGET
 from scripts.train_eval import WIN_S
 
-FAULTY_SEEDS = range(70000, 70098)
-NOMINAL_SEEDS = range(71000, 71300)
+SETS = {"A": (range(70000, 70098), range(71000, 71300)),
+        "B": (range(82000, 82098), range(83000, 83300))}
+FAULTY_SEEDS, NOMINAL_SEEDS = SETS["A"]
 NOMINAL_DURATION_S = 360.0
 FLOAT_METHODS = ("fixed_thresholds", "sag_compensated", "physics_rules", "autoencoder", "hybrid_rules_ae")
 UNKNOWN = -1                      # PMDU_UNKNOWN in pmdu_ai.h
 C_ALARM, C_GROUP = 36, 37         # column index of alarm flag and top_group in the C replay table
 
 
-def configs():
+def configs(which="A"):
+    faulty, nominal = SETS[which]
     rng = np.random.default_rng(7)
-    for i, seed in enumerate(FAULTY_SEEDS):
+    for i, seed in enumerate(faulty):
         yield FlightConfig(seed=seed, fault=FAULT_TYPES[i % len(FAULT_TYPES)],
                            duration_s=float(rng.uniform(300, 420)))
-    for seed in NOMINAL_SEEDS:
+    for seed in nominal:
         yield FlightConfig(seed=seed, duration_s=NOMINAL_DURATION_S)
 
 
@@ -185,18 +189,22 @@ def summarize(recs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--set", choices=sorted(SETS), default="A")
+    ap.add_argument("--out", default="holdout_v1_2_0.json", help="file name in out/analysis")
+    ap.add_argument("--release", default="v1.2.0", help="release label written into the report")
     ap.add_argument("--summary-only", action="store_true", help="recompute the summary from the saved flights")
     args = ap.parse_args()
-    dest = OUT / "analysis" / "holdout_v1_2_0.json"
+    dest = OUT / "analysis" / args.out
     if args.summary_only:
         recs = json.loads(dest.read_text(encoding="utf-8"))["flights"]
     else:
-        cfgs = list(configs())
+        cfgs = list(configs(args.set))
         with ProcessPoolExecutor(args.workers, initializer=_init) as ex:
             recs = list(ex.map(run_flight, cfgs, chunksize=4))
-    report = dict(synthetic=True, frozen_release="v1.2.0",
-                  faulty_seeds=[FAULTY_SEEDS.start, FAULTY_SEEDS.stop - 1],
-                  nominal_seeds=[NOMINAL_SEEDS.start, NOMINAL_SEEDS.stop - 1],
+    faulty, nominal = SETS[args.set]
+    report = dict(synthetic=True, frozen_release=args.release, set=args.set,
+                  faulty_seeds=[faulty.start, faulty.stop - 1],
+                  nominal_seeds=[nominal.start, nominal.stop - 1],
                   protocol=__doc__.strip().split("\n\n")[2].replace("\n", " "),
                   **summarize(recs), flights=recs)
     dest.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n", encoding="utf-8")

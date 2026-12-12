@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## v1.3.0 · 2026-12-13
+
+Thresholds were set again from far more healthy data with a new rule, and every training run is now logged.
+All results use simulated flights. Details and caveats are in [the v1.3 report](ai/v1.3-calibration.md).
+
+- **Data:** 400 healthy training flights (40 h) and 325 healthy threshold-setting flights (32 h), up from 80 and 25. Every earlier flight keeps its seed, so the original test set is unchanged.
+- **Calibration rule:** each threshold now sits just above the second-highest healthy threshold-setting flight. With 325 flights this predicts a 0.61 % chance of an alarm per new healthy flight; 4 of 600 new healthy flights alarmed (0.67 %).
+- **Autoencoder:** the v1.2.0 model is kept. A learning curve on 5–40 h of training data showed no gain for this 1,352-parameter model. The INT8 files of retrained models followed their float versions poorly in two of four cases. The INT8 file is byte-identical to the one validated with ST Edge AI Core.
+- **Final check on unseen flights** (98 faulty, 30 h healthy, INT8 C code): 97/98 faults detected and 2 false alarm events in 30 h (0.67 per 10 h). Over both held-out sets (60 h healthy): 1.2 per 10 h, still at the ER-6 limit. Both remaining set-B alarms fire at touchdown.
+- **Tooling:** `train_eval` logs each run to `ai/out/runs/`, training is deterministic, `export_mcu` stops when the INT8 model drifts from the float model, `holdout_eval --set A|B`, and `learning_curve`.
+
+## v1.2.1 · 2026-12-12
 
 - **Held-out check of v1.2.0** on 98 new faulty flights and 30 h of new healthy flights, run through both the float reference and the INT8 C code. All faults were detected and the C code raised the same alarms as the float reference. The hybrid raised false alarms on 3 of 300 healthy flights, 2.0 per 10 h after merging re-triggers within 10 s, so the thresholds do not yet meet ER-6. See [the held-out report](ai/holdout.md).
 - The remaining-time estimate now starts its average current at zero with a bias correction and stays blank for the first 20 s after arming. Before, the spool-up current dominated the average and the monitor showed hours of flight time after take-off. The ER-7 results changed only in the fourth decimal.

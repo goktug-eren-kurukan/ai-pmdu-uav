@@ -14,7 +14,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 from pmdu import detectors as D
 from pmdu import features as FT
 from pmdu.sim import simulate_flight, FlightConfig
-from scripts.train_eval import load, tune_tau
+from scripts.train_eval import load, tune_tau, CAL_ALLOW
 from scripts.flight_replay import Prediction
 from scripts.source_study import recent_source
 from scripts.stable_source import branch_evidence, stable_source
@@ -117,10 +117,21 @@ def main():
     sm = lambda s: np.concatenate([D.smooth(s[fv == f]) for f in val_ids])
     fv_sorted = np.concatenate([fv[fv == f] for f in val_ids])
     s_ae_vs, s_r_vs = sm(s_ae_v), sm(s_r_v)
-    tau_ae = tune_tau([s_ae_vs[fv_sorted == f] for f in val_ids])
+    tau_ae = tune_tau([s_ae_vs[fv_sorted == f] for f in val_ids], allow=CAL_ALLOW)
     hyb = np.maximum(s_r_vs, s_ae_vs / tau_ae)
-    tau_h = tune_tau([hyb[fv_sorted == f] for f in val_ids])
+    tau_h = tune_tau([hyb[fv_sorted == f] for f in val_ids], allow=CAL_ALLOW)
     print("int8 tau_ae %.4f tau_hybrid %.4f" % (tau_ae, tau_h))
+    # INT8 must track the float model on healthy calibration flights, or the AE term changes meaning on the MCU
+    import tensorflow as tf
+    ae_f = tf.keras.models.load_model(os.path.join(MOD, "pmdu_ae.keras"))
+    sub = np.random.default_rng(0).choice(len(Zv), min(200000, len(Zv)), replace=False)
+    s_f = ((Zv[sub] - ae_f.predict(Zv[sub], batch_size=8192, verbose=0)) ** 2).mean(1)
+    agree = dict(median_ratio_int8_to_float=float(np.median(s_ae_v[sub]) / np.median(s_f)),
+                 score_corr=float(np.corrcoef(s_ae_v[sub], s_f)[0, 1]),
+                 tau_ratio_int8_to_float=float(tau_ae / dep["tau"]))
+    print("int8 vs float", agree)
+    assert 0.7 < agree["median_ratio_int8_to_float"] < 1.5 and agree["score_corr"] > 0.9, \
+        f"INT8 model does not track the float model: {agree}"
 
     # ---- rules table
     kind, ri, rj, rabs, med, mad, tau = [], [], [], [], [], [], []
@@ -232,7 +243,8 @@ def main():
     # Python reference (TFLite INT8 kernels) per window, so the C test can check every alarm flag without TensorFlow
     np.savez_compressed(os.path.join(OUT, "mcu_reference.npz"),
                         **{f"{t}_{k}": v for t, d_ in refs.items() for k, v in d_.items()})
-    json.dump(dict(checks=checks, tau_ae_int8=tau_ae, tau_hybrid_int8=tau_h, flash_bytes_est=flash),
+    json.dump(dict(checks=checks, tau_ae_int8=tau_ae, tau_hybrid_int8=tau_h, flash_bytes_est=flash,
+                   int8_vs_float_on_calibration=agree),
               open(os.path.join(OUT, "mcu_check.json"), "w"), indent=1)
 
 

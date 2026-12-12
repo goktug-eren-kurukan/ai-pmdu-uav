@@ -105,13 +105,12 @@ class PhysicsRules:
         """Each rule's score divided by its own threshold (1 = that rule's alarm level)."""
         return {k: v / self.tau[k] for k, v in self.rule_scores(X).items()}
 
-    def tune(self, X_val, fid_val, margin=1.02, M=3):
+    def tune(self, X_val, fid_val, margin=1.02, M=3, allow=0):
+        """Each rule's scale: above all but `allow` healthy calibration flights (see train_eval.CAL_ALLOW)."""
         rs = self.rule_scores(X_val)
         for k, v in rs.items():
-            worst = -np.inf
-            for f in np.unique(fid_val):
-                sv = smooth(v[fid_val == f])
-                worst = max(worst, np.max(run_min(sv, M)))
+            peaks = np.sort([np.max(run_min(smooth(v[fid_val == f]), M)) for f in np.unique(fid_val)])
+            worst = peaks[-(allow + 1)] if len(peaks) > allow else peaks[-1]
             self.tau[k] = max(worst * margin, RULE_TAU_MIN)   # never below 3 robust-z units
         return self
 

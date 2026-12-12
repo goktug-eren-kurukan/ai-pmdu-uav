@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 from pmdu import detectors as D
-from scripts.train_eval import load, tune_tau, evaluate, OUT
+from scripts.train_eval import load, tune_tau, CAL_ALLOW, evaluate, OUT
 
 
 def main():
@@ -15,7 +15,7 @@ def main():
     S = lambda n: np.flatnonzero(split == n)
     tr, va = np.isin(fid, S("train")), np.isin(fid, S("val"))
     std = D.Standardizer().fit(X[tr]); Z = std(X).astype(np.float32)
-    pr = D.PhysicsRules().fit(X[tr]).tune(X[va], fid[va])
+    pr = D.PhysicsRules().fit(X[tr]).tune(X[va], fid[va], allow=CAL_ALLOW)
 
     def smooth_all(v):
         out = np.empty_like(v)
@@ -32,10 +32,10 @@ def main():
         ae.fit(Z[ti], Z[ti], validation_data=(Z[vi], Z[vi]), epochs=40, batch_size=512, verbose=0,
                callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
         s = smooth_all(((Z - ae.predict(Z, batch_size=8192, verbose=0)) ** 2).mean(1))
-        t_ae = tune_tau([s[fid == f] for f in S("val")])
+        t_ae = tune_tau([s[fid == f] for f in S("val")], allow=CAL_ALLOW)
         r_ae = evaluate("ae", s, fid, flights, S("test"), t_ae)
         h = np.maximum(s_rules, s / t_ae)
-        r_h = evaluate("hy", h, fid, flights, S("test"), tune_tau([h[fid == f] for f in S("val")]))
+        r_h = evaluate("hy", h, fid, flights, S("test"), tune_tau([h[fid == f] for f in S("val")], allow=CAL_ALLOW))
         osc = lambda r: r["per_class"]["esc_oscillation"]["median_delay_s"]
         rows.append(dict(seed=seed, ae_det=r_ae["detection_rate"], ae_fa10h=r_ae["false_alarms_per_10h"], ae_nominal_fa_events=r_ae["nominal_false_alarm_events"], hy_nominal_fa_events=r_h["nominal_false_alarm_events"],
                          hy_det=r_h["detection_rate"], hy_fa10h=r_h["false_alarms_per_10h"],

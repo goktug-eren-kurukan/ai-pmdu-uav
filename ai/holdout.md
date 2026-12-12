@@ -21,8 +21,11 @@ All flights are simulated. The results do not show how the board will behave.
 | Rules + autoencoder (float) | 98/98 | 18 | 3/300 | 21.4 s |
 | **Rules + autoencoder, INT8 C** | **98/98** | **18** | **3/300** | **21.6 s** |
 
-The 95 % interval for detecting all 98 flights is 96.2–100 %. The INT8 C code raised exactly the same
-alarms as the float reference on all 398 flights.
+The 95 % interval for detecting all 98 flights is 96.2–100 %. On every healthy flight the INT8 C code raised
+exactly the same alarms as the float reference, and it detected the same faulty flights. On 13 faulty flights,
+almost all ESC oscillation, where the autoencoder term decides, the first warning came at a different time:
+within 2 s on 12 of them, but 93 s later on one, where the INT8 model did not reproduce the float model's early
+warning. The median warning time is nearly the same (21.6 s against 21.4 s).
 
 ### What held up
 

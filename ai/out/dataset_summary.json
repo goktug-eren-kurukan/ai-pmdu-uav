@@ -1,0 +1,78 @@
+{
+ "generated_s": 598.8,
+ "total_flights": 926,
+ "splits": {
+  "train / s1000_6s / healthy": {
+   "flights": 400,
+   "hours": 40.05,
+   "windows": 1441855,
+   "seeds": [
+    1001,
+    80320
+   ]
+  },
+  "val / s1000_6s / healthy": {
+   "flights": 325,
+   "hours": 32.35,
+   "windows": 1164580,
+   "seeds": [
+    1081,
+    81300
+   ]
+  },
+  "test / s1000_6s / healthy": {
+   "flights": 30,
+   "hours": 2.99,
+   "windows": 107553,
+   "seeds": [
+    1106,
+    1135
+   ]
+  },
+  "test / s1000_6s / faulty": {
+   "flights": 98,
+   "hours": 9.77,
+   "windows": 351704,
+   "seeds": [
+    1136,
+    1233
+   ]
+  },
+  "q_train / quad_4s / healthy": {
+   "flights": 20,
+   "hours": 1.96,
+   "windows": 70494,
+   "seeds": [
+    1234,
+    1253
+   ]
+  },
+  "q_val / quad_4s / healthy": {
+   "flights": 8,
+   "hours": 0.87,
+   "windows": 31302,
+   "seeds": [
+    1254,
+    1261
+   ]
+  },
+  "q_test / quad_4s / healthy": {
+   "flights": 10,
+   "hours": 0.99,
+   "windows": 35479,
+   "seeds": [
+    1262,
+    1271
+   ]
+  },
+  "q_test / quad_4s / faulty": {
+   "flights": 35,
+   "hours": 3.52,
+   "windows": 126620,
+   "seeds": [
+    1272,
+    1306
+   ]
+  }
+ }
+}

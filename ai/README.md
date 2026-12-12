@@ -48,14 +48,15 @@ The machine-learning and energy-estimation side of the PMDU: virtual vehicle, fe
 
 ```bash
 pip install -r requirements.txt
-python -m scripts.make_dataset      # ~3 min
-python -m scripts.train_eval        # ~7 min, trains the autoencoder + INT8 model
+python -m scripts.make_dataset      # ~10 min, 926 flights (writes out/dataset_summary.json)
+python -m scripts.train_eval --keep-ae out/models_v1_2   # ~2 min, rules + thresholds (v1.3); without the flag it retrains the AE (~4 min)
 python -m scripts.reevaluate        # protocol v3 results (out/results.json); refits the rules
 python -m scripts.explain_eval      # end-to-end explanation accuracy, needed by analysis
 python -m scripts.seeds             # ~30 min, optional
 python -m scripts.export_mcu        # needs gcc
 python -m scripts.energy_eval
-python -m scripts.holdout_eval      # ~8 min, held-out check of the frozen release (holdout.md)
+python -m scripts.holdout_eval --set B --out holdout_v1_3_setB.json --release v1.3   # ~8 min, held-out check
+python -m scripts.learning_curve    # ~40 min, optional: does more training data help?
 python -m scripts.analysis
 python -m scripts.figures
 python -m scripts.ui_data
@@ -64,7 +65,7 @@ python -m pytest -q tests
 
 ## Results (simulated, S1000 class, single training run, evaluation protocol v3)
 
-**Held-out check (`holdout.md`):** on 98 new faulty flights and 30 h of new healthy flights, the hybrid detected all faults but raised false alarms on 3 of 300 healthy flights (6 alarm events in 30 h if re-triggers within 10 s count once, 2.0 per 10 h). The numbers below come from the original test set, which also guided our choices, and are therefore optimistic.
+**Current release v1.3 (`v1.3-calibration.md`):** thresholds come from 325 healthy flights (32 h). On flights never used for any choice (98 faulty, 30 h healthy), the INT8 C code detected 97/98 faults and raised 2 false alarm events in 30 h (0.67 per 10 h). Over both held-out sets (60 h healthy) the rate is 1.2 per 10 h, at the ER-6 limit. The v1.2.0 held-out check is in `holdout.md`. The table below uses the original test set, which also guided our choices, so treat it as optimistic.
 
 Learned and rule-based detectors are tuned to zero alarms on the validation flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Re-run with `python -m scripts.reevaluate`.
 

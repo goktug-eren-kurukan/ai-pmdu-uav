@@ -13,9 +13,11 @@ OUT = Path(__file__).resolve().parents[1] / "out"
 def test_holdout_seeds_were_never_used_elsewhere():
     used = {f["seed"] for f in json.loads((OUT / "flights.json").read_text())["flights"]}
     used |= set(range(1, 17)) | set(range(31000, 31098)) | set(range(42000, 42035)) | {90001, 90002}
-    held = set(H.FAULTY_SEEDS) | set(H.NOMINAL_SEEDS)
-    assert not held & used
-    assert len(H.FAULTY_SEEDS) == 98 and len(H.NOMINAL_SEEDS) * H.NOMINAL_DURATION_S / 3600 >= 30
+    sets = [set(f) | set(n) for f, n in H.SETS.values()]
+    for held, (faulty, nominal) in zip(sets, H.SETS.values()):
+        assert not held & used
+        assert len(faulty) == 98 and len(nominal) * H.NOMINAL_DURATION_S / 3600 >= 30
+    assert not sets[0] & sets[1]
 
 
 def test_retriggers_within_ten_seconds_count_once():

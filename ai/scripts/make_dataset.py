@@ -1,7 +1,12 @@
 """Generate the virtual-vehicle dataset and window features.
 
-python -m scripts.make_dataset            (≈5 min on 2 cores)
-Outputs out/dataset.npz (features per window + flight index + labels) and out/calibration.json
+python -m scripts.make_dataset            (≈15 min on 2 cores)
+Outputs out/dataset.npz (features per window + flight index + labels), out/calibration.json and
+out/dataset_summary.json (flights, hours and seed ranges per split, generation time).
+
+Since v1.3 the healthy training and threshold-setting (val) sets are much larger. The extra flights use their own
+seed ranges and are appended at the end, so every flight of the original plan keeps its seed and the test set
+is unchanged.
 """
 from __future__ import annotations
 import json, os, sys, time
@@ -37,7 +42,17 @@ def plan():
     add("q_test", "quad_4s", None, 10)
     for f in FAULT_TYPES:
         add("q_test", "quad_4s", f, 5)
+    # v1.3: more healthy flight hours, own seed ranges and random stream (the plan above is untouched)
+    rng2 = np.random.default_rng(2027)
+    for split, start, k in (("train", 80001, EXTRA_TRAIN), ("val", 81001, EXTRA_VAL)):
+        for i in range(k):
+            jobs.append(dict(split=split, preset="s1000_6s", fault=None, seed=start + i,
+                             duration_s=float(rng2.uniform(300, 420))))
     return jobs
+
+
+EXTRA_TRAIN = 320     # 80 + 320 = 400 healthy training flights, about 40 h
+EXTRA_VAL = 300       # 25 + 300 = 325 healthy threshold-setting flights, about 33 h
 
 
 CAL = None
@@ -85,6 +100,16 @@ if __name__ == "__main__":
                         soc=np.concatenate([r["soc"] for r in res]))
     json.dump(dict(features=FEATURE_NAMES, flights=flights), open(os.path.join(OUT, "flights.json"), "w"),
               indent=1, default=float)
+    summary = {}
+    for j, m in zip(jobs, flights):
+        key = f'{j["split"]} / {j["preset"]} / {"healthy" if j["fault"] is None else "faulty"}'
+        s_ = summary.setdefault(key, dict(flights=0, hours=0.0, windows=0, seeds=[j["seed"], j["seed"]]))
+        s_["flights"] += 1; s_["windows"] += m["n_win"]; s_["hours"] += m["n_win"] * 0.1 / 3600
+        s_["seeds"] = [min(s_["seeds"][0], j["seed"]), max(s_["seeds"][1], j["seed"])]
+    for v in summary.values():
+        v["hours"] = round(v["hours"], 2)
+    json.dump(dict(generated_s=round(time.time() - t0, 1), total_flights=len(jobs), splits=summary),
+              open(os.path.join(OUT, "dataset_summary.json"), "w"), indent=1)
     ex = {}
     for k, r in enumerate(res):
         if r["keep"] is not None:
