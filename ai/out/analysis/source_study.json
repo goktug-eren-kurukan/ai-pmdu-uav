@@ -1,0 +1,389 @@
+{
+  "synthetic": true,
+  "hybrid_threshold": 1.5789117050170898,
+  "first_alarm_seed_changes": {
+    "improved": [
+      1207,
+      1208,
+      1210,
+      1211,
+      1212,
+      1213,
+      1217,
+      1218
+    ],
+    "worsened": []
+  },
+  "current": {
+    "cell_resistance_rise": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 24796,
+      "correct_active_windows": 24810,
+      "active_windows": 24810
+    },
+    "all": {
+      "flights": 98,
+      "detected": 98,
+      "first": {
+        "correct": 88,
+        "available": 98
+      },
+      "after_0_5s": {
+        "correct": 76,
+        "available": 76
+      },
+      "after_1s": {
+        "correct": 72,
+        "available": 73
+      },
+      "first_event_ever_correct": 91,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 25,
+      "changes": 74,
+      "transitions": 133146,
+      "correct_active_windows": 196297,
+      "active_windows": 198357
+    },
+    "esc_oscillation": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 12,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 10,
+        "available": 10
+      },
+      "after_1s": {
+        "correct": 8,
+        "available": 9
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 7,
+      "changes": 39,
+      "transitions": 12882,
+      "correct_active_windows": 28545,
+      "active_windows": 28634
+    },
+    "esc_friction": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 11,
+        "available": 11
+      },
+      "after_1s": {
+        "correct": 11,
+        "available": 11
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 16421,
+      "correct_active_windows": 26288,
+      "active_windows": 26291
+    },
+    "payload_overcurrent": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 27470,
+      "correct_active_windows": 30623,
+      "active_windows": 30623
+    },
+    "rail_degradation": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 35339,
+      "correct_active_windows": 35353,
+      "active_windows": 35353
+    },
+    "connector_intermittent": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 6,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 2,
+        "available": 2
+      },
+      "after_1s": {
+        "correct": 0,
+        "available": 0
+      },
+      "first_event_ever_correct": 7,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 8,
+      "changes": 15,
+      "transitions": 38,
+      "correct_active_windows": 29064,
+      "active_windows": 31019
+    },
+    "sensor_drift": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 11,
+        "available": 11
+      },
+      "after_1s": {
+        "correct": 11,
+        "available": 11
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 10,
+      "changes": 20,
+      "transitions": 16200,
+      "correct_active_windows": 21614,
+      "active_windows": 21627
+    }
+  },
+  "recent": {
+    "cell_resistance_rise": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 24796,
+      "correct_active_windows": 24810,
+      "active_windows": 24810
+    },
+    "all": {
+      "flights": 98,
+      "detected": 98,
+      "first": {
+        "correct": 96,
+        "available": 98
+      },
+      "after_0_5s": {
+        "correct": 76,
+        "available": 76
+      },
+      "after_1s": {
+        "correct": 72,
+        "available": 73
+      },
+      "first_event_ever_correct": 98,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 5,
+      "changes": 36,
+      "transitions": 133146,
+      "correct_active_windows": 198284,
+      "active_windows": 198357
+    },
+    "esc_oscillation": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 12,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 10,
+        "available": 10
+      },
+      "after_1s": {
+        "correct": 8,
+        "available": 9
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 5,
+      "changes": 36,
+      "transitions": 12882,
+      "correct_active_windows": 28562,
+      "active_windows": 28634
+    },
+    "esc_friction": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 11,
+        "available": 11
+      },
+      "after_1s": {
+        "correct": 11,
+        "available": 11
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 16421,
+      "correct_active_windows": 26291,
+      "active_windows": 26291
+    },
+    "payload_overcurrent": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 27470,
+      "correct_active_windows": 30623,
+      "active_windows": 30623
+    },
+    "rail_degradation": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_1s": {
+        "correct": 14,
+        "available": 14
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 35339,
+      "correct_active_windows": 35353,
+      "active_windows": 35353
+    },
+    "connector_intermittent": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 2,
+        "available": 2
+      },
+      "after_1s": {
+        "correct": 0,
+        "available": 0
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 38,
+      "correct_active_windows": 31018,
+      "active_windows": 31019
+    },
+    "sensor_drift": {
+      "flights": 14,
+      "detected": 14,
+      "first": {
+        "correct": 14,
+        "available": 14
+      },
+      "after_0_5s": {
+        "correct": 11,
+        "available": 11
+      },
+      "after_1s": {
+        "correct": 11,
+        "available": 11
+      },
+      "first_event_ever_correct": 14,
+      "median_time_to_correct_s": 0.0,
+      "first_events_with_changes": 0,
+      "changes": 0,
+      "transitions": 16200,
+      "correct_active_windows": 21627,
+      "active_windows": 21627
+    }
+  }
+}
