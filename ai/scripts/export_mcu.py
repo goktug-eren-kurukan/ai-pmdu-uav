@@ -15,6 +15,9 @@ from pmdu import detectors as D
 from pmdu import features as FT
 from pmdu.sim import simulate_flight, FlightConfig
 from scripts.train_eval import load, tune_tau
+from scripts.flight_replay import Prediction
+from scripts.source_study import recent_source
+from scripts.stable_source import branch_evidence, stable_source
 
 OUT = os.path.join(ROOT, "out"); MOD = os.path.join(OUT, "models"); FW = os.path.join(ROOT, "firmware_ref")
 
@@ -199,7 +202,9 @@ def main():
         # Python explanation (driver rule) with the INT8 AE's group, for window-by-window comparison with C
         groups_ = [g for g in FT.GROUPS if g != "context"]
         top_py = ae_int8_top(tfl, Zp, groups_)
-        expl_py = D.explain_driver(top_py, pr.normalized(Xp), groups_, s_r_s, s_ae_s / tau_ae)
+        pred = Prediction({"physics_rules": s_r_s}, pr.normalized(Xp), top_py, s_ae_s / tau_ae)
+        candidates = branch_evidence(pred, recent_source(pred), alarm_py)
+        expl_py = np.where(alarm_py, stable_source(candidates, alarm_py), candidates)
         # build + run C
         exe = os.path.join(FW, "pmdu_test")
         subprocess.run(["gcc", "-O2", "-std=c99", "-Wall", "-o", exe, os.path.join(FW, "test_main.c"),
