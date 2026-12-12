@@ -1,0 +1,5 @@
+# Offline experiments on the checked-in float model. No training stack required.
+numpy>=2.0
+scipy>=1.13
+pyfive==0.9.0
+pytest>=8
