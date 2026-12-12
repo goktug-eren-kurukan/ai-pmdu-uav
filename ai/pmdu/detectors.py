@@ -56,6 +56,11 @@ def sag_compensated(X):
 
 
 # ----------------------------------------------------------------- physics rules (tuned)
+# Floor on a rule's scale: a count that is always 0 in nominal data (voltage dips) would otherwise get MAD ~ 1e-6,
+# and a single event would score ~1e12. With the floor one dip = 1 unit of scale.
+RULE_MAD_MIN = {"voltage dips": 1.0}
+RULE_TAU_MIN = 3.0   # a rule never alarms below 3 scale units, even if validation never moved it
+
 RULES = {
     # name: (function of X, side)   'hi' -> large values are bad, 'abs' -> both sides
     "R_int high": (lambda X: X[:, F["r_pack_mohm"]], "hi"),
@@ -83,7 +88,7 @@ class PhysicsRules:
         for k, (f, side) in RULES.items():
             v = f(X)
             med = np.median(v)
-            mad = np.median(np.abs(v - med)) * 1.4826 + 1e-6
+            mad = max(np.median(np.abs(v - med)) * 1.4826, RULE_MAD_MIN.get(k, 1e-3 * abs(med) + 1e-6))
             self.stats[k] = (med, mad, side)
         self.tau = {k: 1.0 for k in RULES}
         return self
@@ -107,7 +112,7 @@ class PhysicsRules:
             for f in np.unique(fid_val):
                 sv = smooth(v[fid_val == f])
                 worst = max(worst, np.max(run_min(sv, M)))
-            self.tau[k] = max(worst * margin, 1e-6)
+            self.tau[k] = max(worst * margin, RULE_TAU_MIN)   # never below 3 robust-z units
         return self
 
     def __call__(self, X):
@@ -146,7 +151,7 @@ def smooth(s, k=5):
 def run_min(s, M=3):
     """Value that must be exceeded for an alarm: s > tau for M consecutive windows <=> runmin > tau."""
     if len(s) < M:
-        return s.copy()
+        return np.full(len(s), -np.inf)        # too short for M consecutive windows: no alarm possible
     w = np.lib.stride_tricks.sliding_window_view(s, M).min(1)
     return np.r_[np.full(M - 1, -np.inf), w]
 
@@ -155,6 +160,20 @@ def first_alarm(score, tau, M=3, start=0):
     rm = run_min(score, M)
     idx = np.flatnonzero(rm[start:] > tau)
     return None if idx.size == 0 else int(idx[0] + start)
+
+
+def alarm_onsets(score, tau, M=3):
+    """Indices where an alarm event starts (rising edge of the persisted alarm condition)."""
+    a = run_min(score, M) > tau
+    return np.flatnonzero(a & ~np.r_[False, a[:-1]])
+
+
+def first_new_alarm(score, tau, start, M=3):
+    """First alarm event that STARTS at or after `start`. An alarm already running before `start`
+    does not count as a detection at `start`."""
+    on = alarm_onsets(score, tau, M)
+    on = on[on >= start]
+    return None if on.size == 0 else int(on[0])
 
 
 def count_alarm_events(score, tau, M=3, refractory=100):

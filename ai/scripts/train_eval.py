@@ -49,24 +49,29 @@ def tune_tau(score_by_flight, M=M_PERSIST, margin=1.02):
 
 
 def evaluate(name, score, fid, flights, idx_test, tau, X=None, groups_fn=None):
+    """Flight-level evaluation (protocol v3).
+    - Primary false-alarm rate: alarm events on fully nominal test flights / their armed-or-not recording hours.
+    - Pre-onset false alarms on faulty flights: reported separately with their own hours.
+    - Detection: an alarm event that STARTS at or after the fault onset (an alarm running from before onset is not a
+      detection). Zero observed events: one-sided 95 % upper bound -10 ln(0.05) / T per 10 h (constant-rate assumption)."""
     res = {"per_class": {}, "nominal": {}}
-    fa_events, hours = 0, 0.0
+    nom_events, nom_hours, pre_events, pre_hours = 0, 0.0, 0, 0.0
     per = {f: [] for f in FAULT_TYPES}
     expl_ok, expl_n = 0, 0
     for k in idx_test:
         m = flights[k]
         sel = np.flatnonzero(fid == k)
         s = score[sel]
-        hours += len(sel) * WIN_S / 3600
         if m["fault"] is None:
-            fa_events += D.count_alarm_events(s, tau)
+            nom_events += D.count_alarm_events(s, tau)
+            nom_hours += len(sel) * WIN_S / 3600
             continue
         on = int(m["onset_s"] / WIN_S)
-        pre = D.first_alarm(s[:on], tau)
-        if pre is not None:
-            fa_events += 1
-        a = D.first_alarm(s, tau, start=on)
-        rec = dict(detected=a is not None, false_alarm_before=pre is not None)
+        pre_hours += on * WIN_S / 3600
+        npre = D.count_alarm_events(s[:on], tau)
+        pre_events += npre
+        a = D.first_new_alarm(s, tau, start=on)
+        rec = dict(detected=a is not None, false_alarm_before=npre > 0, seed=m.get("seed"))
         if a is not None:
             rec["delay_s"] = (a - on) * WIN_S
             rec["progress_at_alarm"] = float(min(1.0, (a - on) * WIN_S / m["ramp_s"]))
@@ -83,14 +88,18 @@ def evaluate(name, score, fid, flights, idx_test, tau, X=None, groups_fn=None):
             n=len(recs), detected=len(det),
             median_delay_s=float(np.median([r["delay_s"] for r in det])) if det else None,
             median_progress=float(np.median([r["progress_at_alarm"] for r in det])) if det else None)
-    nom_h = sum(flights[k]["n_win"] for k in idx_test if flights[k]["fault"] is None) * WIN_S / 3600
-    res["false_alarm_events"] = fa_events
-    res["test_hours"] = hours
-    res["false_alarms_per_10h"] = fa_events / hours * 10
+    res["nominal_false_alarm_events"] = nom_events
+    res["nominal_hours"] = nom_hours
+    res["false_alarms_per_10h"] = nom_events / nom_hours * 10
+    res["false_alarms_per_10h_upper95"] = float(-np.log(0.05) / nom_hours * 10) if nom_events == 0 else None
+    res["preonset_false_alarm_events"] = pre_events
+    res["preonset_hours"] = pre_hours
     tot = sum(v["n"] for v in res["per_class"].values())
     res["detection_rate"] = sum(v["detected"] for v in res["per_class"].values()) / tot
+    res["detected"] = sum(v["detected"] for v in res["per_class"].values())
+    res["n_faulty"] = tot
     if expl_n:
-        res["explanation_accuracy"] = expl_ok / expl_n
+        res["explanation_accuracy_first5"] = expl_ok / expl_n
     res["tau"] = float(tau)
     res["_recs"] = per
     return res

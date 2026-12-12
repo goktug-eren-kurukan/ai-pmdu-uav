@@ -9,7 +9,7 @@
 % Executive summary: one paragraph for the software side
 % ---------------------------------------------------------------------
 \paragraph{Diagnostic software (summary paragraph).}
-The diagnostic layer was developed and verified before the hardware exists. A virtual vehicle with seven injected fault types produced 306 simulated flights; 32 window features feed 13 physics rules and an INT8 autoencoder whose scores are combined into one advisory alarm. At an equal false-alarm target, this hybrid detected every simulated fault class with no false alarms over five training seeds and warned of ESC oscillation about 24~s earlier than the rules alone, while fixed thresholds found 59\% of faulty flights with 18 false alarms per 10~h. ST Edge AI Core confirms that the network needs 1.6~kB of flash and 0.4~kB of RAM on an STM32 and that the generated code matches the reference exactly. All results are simulated and will be repeated on bench data.
+The diagnostic layer was developed and verified before the hardware exists. A virtual vehicle with seven injected fault types produced 306 simulated flights; 32 window features feed 13 physics rules and an INT8 autoencoder whose scores are combined into one advisory alarm. Tuned to zero alarms on nominal validation flights, the hybrid detected all 98 simulated faulty test flights without an alarm in 2.99~h of nominal test flights, and warned of ESC oscillation on every such flight before the rules alone (median gain 26.6~s); preset fixed thresholds found 56 of 98 and raised 19 alarms on the same nominal flights. The nominal test time is far too short to show ER-6's false-alarm limit, which needs at least 30~h of bench data. ST Edge AI Core confirms that the network needs 1.6~kB of flash and 0.4~kB of RAM on an STM32 and that the generated code matches the reference exactly. All results are simulated and will be repeated on bench data.
 
 % ---------------------------------------------------------------------
 % Section 7: work packages (software, data, interface)
@@ -80,9 +80,11 @@ Risk & L / I & Plan B & Plan C \\
 \midrule
 Model tuned on simulation gives false alarms on real data & H / H & Re-tune thresholds on bench nominal runs; update simulator noise from measurements & Rules and energy estimator only; autoencoder logs scores without raising alarms \\
 Board arrives late; little bench data & M / H & Public data sets and simulator; ADC logging on a development board & HIL shown in SITL; bench tests limited to key fault classes \\
+Too few nominal hours to bound false alarms (zero events in 3~h only bounds the rate at about 10 per 10~h) & H / H & At least 30~h of nominal test data over several days and packs & Report the measured upper bound honestly; keep the AI advisory only \\
+Raw sample buffers exceed the RAM budget & M / M & 16-bit storage and running feature sums & Lower sampling rate or fewer monitored channels \\
 Vendor AI tool chain unusable on the final MCU & L / M & Own verified C99 implementation & Smaller network (32--8--32) or rules only \\
 Motor commands not available from the flight controller & M / M & Residual features replaced by current-only statistics; retrain & Rules on currents and voltages only \\
-Remaining-time part of ER-7 missed on aged packs & M / M & Capacity learned over the last three flights (implemented) & Restate ER-7 as an absolute time bound \\
+Remaining-time part of ER-7 missed on aged packs & M / M & Capacity learned from measured current over the last three flights & Report over- and under-estimates separately; warn when the capacity estimate is uncertain \\
 Unsafe fault injection (oscillation, friction) & M / M & Dynamometer and test ESC on the bench & Keep those classes in simulation and state it \\
 \bottomrule
 \end{tabularx}

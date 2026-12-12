@@ -85,3 +85,32 @@ def test_energy_coulomb_counting():
     for _ in range(3600 * 10):                            # 1 hour at 1 A in 0.1 s steps
         est.step(6 * 4.0, 1.0, 0.0, True)
     assert soc0 - est.soc == pytest.approx(0.1, abs=1e-3)  # 1 Ah of 10 Ah
+
+
+# --- event-definition tests (protocol v3) ---
+def test_two_windows_above_threshold_do_not_alarm():
+    s = np.zeros(20); s[5:7] = 5.0
+    assert D.first_new_alarm(s, 1.0, start=0) is None
+
+
+def test_alarm_running_before_onset_is_not_a_detection():
+    s = np.zeros(40); s[5:30] = 5.0            # one continuous alarm that starts before onset (index 20)
+    assert D.first_new_alarm(s, 1.0, start=20) is None
+    s[33:37] = 5.0                              # a new event after onset is a detection
+    assert D.first_new_alarm(s, 1.0, start=20) == 35
+
+
+def test_single_spike_spread_by_smoothing_is_one_event():
+    s = np.zeros(22); s[8] = 1e12
+    sm = D.smooth(s, 5)
+    assert len(D.alarm_onsets(sm, 1.0)) == 1 and D.count_alarm_events(sm, 1.0) == 1
+
+
+def test_short_sequence_never_alarms():
+    assert not (D.run_min(np.array([9.0, 9.0]), 3) > 1).any()
+
+
+def test_voltage_dip_rule_has_a_scale_floor():
+    X = np.random.default_rng(1).normal(size=(500, 32)); X[:, FEATURE_NAMES.index("v_dip_cnt")] = 0
+    pr = D.PhysicsRules().fit(X)
+    assert pr.stats["voltage dips"][1] >= 1.0

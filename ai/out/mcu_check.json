@@ -5,7 +5,7 @@
    "max_rel_feature_err": 0.01737840182146911,
    "p999_rel_feature_err": 0.0028705364614367655,
    "ae_score_max_abs_diff": 0.003722235097023019,
-   "hybrid_max_abs_diff": 3.4601601272443716e-05,
+   "hybrid_max_abs_diff": 0.0008176960917377074,
    "alarm_windows_python": 0,
    "alarm_windows_c": 0,
    "first_alarm_python_s": null,
@@ -26,6 +26,6 @@
   }
  },
  "tau_ae_int8": 0.8606312483847142,
- "tau_hybrid_int8": 1.5789117000085207,
+ "tau_hybrid_int8": 1.57891168768219,
  "flash_bytes_est": 2340
 }

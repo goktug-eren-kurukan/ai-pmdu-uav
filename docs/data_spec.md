@@ -17,8 +17,14 @@ For every 100 ms window the board writes the raw samples and commands to a binar
 | `i_tel` | A | 5 kHz | telemetry rail |
 | `i_cam`, `v_cam` | A, V | 5 kHz | buck-boost camera rail |
 | `t_board` | °C | 5 kHz (or 10 Hz) | board temperature |
+| `t_batt` | °C | 10 Hz | battery temperature (ER-2) |
+| `v_tel` | V | 5 kHz | telemetry rail voltage (ER-2) |
 | `cmd_a`, `cmd_b`, `cmd_mean`, `cmd_p15` | 0–1 | 50 Hz | motor commands from the flight controller |
 | `armed` | 0/1 | 50 Hz | flight controller |
+
+**Motor commands (flight controller → PMDU)** are an open interface decision: fields, rate, timestamps, a validity flag and the behaviour on loss must be agreed. A missing command is never treated as zero; the detector falls back to a model trained without commands.
+
+**Channel limits:** values outside a sensor's range (for example pack current above the 100 A range of ER-1) are flagged as saturated, not clipped silently.
 
 File name: `YYYYMMDD_HHMM_<platform>_<experiment-id>_<repeat>.bin`, with a `.json` metadata file of the same name.
 
@@ -40,6 +46,8 @@ File name: `YYYYMMDD_HHMM_<platform>_<experiment-id>_<repeat>.bin`, with a `.jso
 ## 2. Labelling
 
 * **Window label:** every window after the onset is `1`, before it `0`. For ramped faults the onset is the start of the ramp.
+* **Events:** an alarm event starts when the persisted alarm condition becomes true. A fault counts as detected only by an event that starts at or after its onset; an alarm running from before the onset is a false alarm, not a detection.
+* **False-alarm rate:** events on fully nominal recordings divided by their duration; pre-onset alarms on fault runs are reported separately. With zero events, report the one-sided 95 % upper bound 10 × 3.0 / T (T in hours).
 * **Onset time** is marked with a button by the person injecting the fault (board GPIO → log), never typed by hand.
 * **Class** = `fault.type`: one of the simulator's seven types, or `other`.
 * **Train/validation/test splits are made by flight, not by window.** Runs with the same pack on the same day stay in the same set.
@@ -50,13 +58,13 @@ File name: `YYYYMMDD_HHMM_<platform>_<experiment-id>_<repeat>.bin`, with a `.jso
 | Code | Fault | How (proposal) | Severity levels | Repeats |
 |---|---|---|---|---|
 | E01 | Cell resistance rise | 5–30 mΩ power resistor in series with the pack (switched by relay) | 3 | 5 |
-| E02 | ESC oscillation | 2–8 Hz disturbance added to the PWM command (test ESC) | 3 | 5 |
+| E02 | ESC oscillation | disturbance in the test ESC's control loop that produces an 8–40 Hz current oscillation, as in the simulator (a 2–8 Hz disturbance on the command is a different case: label it separately) | 3 | 5 |
 | E03 | Motor friction | brake / belt on the dynamometer | 3 | 5 |
 | E04 | Payload over-current | programmable electronic load on the camera rail | 3 | 5 |
 | E05 | Rail degradation | adjustable series resistance / ripple injection on the FC rail | 3 | 5 |
 | E06 | Intermittent connector | 5–50 ms MOSFET interruptions at random intervals | 3 | 5 |
 | E07 | Sensor drift | slow offset (DAC) added at the ADC input | 3 | 5 |
-| N | Nominal | same profiles, no fault | — | ≥ 40 |
+| N | Nominal | same profiles, no fault, spread over several days and packs | — | ≥ 30 h of test data (zero events in T hours only bound the rate at 30/T per 10 h) |
 
 No faults are injected in propeller flights; flights provide nominal data only (and alignment with the flight-controller logs).
 

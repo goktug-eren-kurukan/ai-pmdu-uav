@@ -3,9 +3,9 @@
   "per_class": {
    "cell_resistance_rise": {
     "n": 14,
-    "detected": 12,
-    "median_delay_s": 38.25,
-    "median_progress": 0.59025527352547
+    "detected": 11,
+    "median_delay_s": 38.800000000000004,
+    "median_progress": 0.5920703754366068
    },
    "esc_oscillation": {
     "n": 14,
@@ -21,9 +21,9 @@
    },
    "payload_overcurrent": {
     "n": 14,
-    "detected": 11,
-    "median_delay_s": 52.1,
-    "median_progress": 0.7024910292292116
+    "detected": 10,
+    "median_delay_s": 56.8,
+    "median_progress": 0.7132529056732408
    },
    "rail_degradation": {
     "n": 14,
@@ -34,8 +34,8 @@
    "connector_intermittent": {
     "n": 14,
     "detected": 14,
-    "median_delay_s": 17.25,
-    "median_progress": 0.24013313355241322
+    "median_delay_s": 19.15,
+    "median_progress": 0.25564036111868327
    },
    "sensor_drift": {
     "n": 14,
@@ -45,11 +45,17 @@
    }
   },
   "nominal": {},
-  "false_alarm_events": 23,
-  "test_hours": 12.757138888888885,
-  "false_alarms_per_10h": 18.029120949707902,
-  "detection_rate": 0.5918367346938775,
+  "nominal_false_alarm_events": 19,
+  "nominal_hours": 2.9875833333333324,
+  "false_alarms_per_10h": 63.596552397422684,
+  "false_alarms_per_10h_upper95": null,
+  "preonset_false_alarm_events": 5,
+  "preonset_hours": 3.2320277777777773,
+  "detection_rate": 0.5714285714285714,
+  "detected": 56,
+  "n_faulty": 98,
   "tau": 0.5,
+  "calibration": "preset limits (not tuned on validation)",
   "window_auroc": 0.6506952778056658
  },
  "sag_compensated": {
@@ -98,11 +104,17 @@
    }
   },
   "nominal": {},
-  "false_alarm_events": 2,
-  "test_hours": 12.757138888888885,
-  "false_alarms_per_10h": 1.5677496478006872,
+  "nominal_false_alarm_events": 2,
+  "nominal_hours": 2.9875833333333324,
+  "false_alarms_per_10h": 6.694373936570809,
+  "false_alarms_per_10h_upper95": null,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 0.23469387755102042,
+  "detected": 23,
+  "n_faulty": 98,
   "tau": 0.5,
+  "calibration": "preset limits (not tuned on validation)",
   "window_auroc": 0.5446729530347687
  },
  "physics_rules": {
@@ -134,8 +146,8 @@
    "rail_degradation": {
     "n": 14,
     "detected": 14,
-    "median_delay_s": 2.25,
-    "median_progress": 0.03253650315227927
+    "median_delay_s": 3.1,
+    "median_progress": 0.04525532250384369
    },
    "connector_intermittent": {
     "n": 14,
@@ -146,16 +158,22 @@
    "sensor_drift": {
     "n": 14,
     "detected": 14,
-    "median_delay_s": 49.1,
-    "median_progress": 0.6479707182376608
+    "median_delay_s": 53.150000000000006,
+    "median_progress": 0.6980068722323829
    }
   },
   "nominal": {},
-  "false_alarm_events": 0,
-  "test_hours": 12.757138888888885,
+  "nominal_false_alarm_events": 0,
+  "nominal_hours": 2.9875833333333324,
   "false_alarms_per_10h": 0.0,
+  "false_alarms_per_10h_upper95": 10.027276026511924,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 1.0,
-  "tau": 1.5789117000085207,
+  "detected": 98,
+  "n_faulty": 98,
+  "tau": 1.5789117050170898,
+  "calibration": "validation-tuned",
   "window_auroc": 0.9486425933116439
  },
  "zscore_max": {
@@ -204,11 +222,17 @@
    }
   },
   "nominal": {},
-  "false_alarm_events": 0,
-  "test_hours": 12.757138888888885,
+  "nominal_false_alarm_events": 0,
+  "nominal_hours": 2.9875833333333324,
   "false_alarms_per_10h": 0.0,
+  "false_alarms_per_10h_upper95": 10.027276026511924,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 0.826530612244898,
-  "tau": 12.917734508575089,
+  "detected": 81,
+  "n_faulty": 98,
+  "tau": 12.917734794616699,
+  "calibration": "validation-tuned",
   "window_auroc": 0.9437934500867228
  },
  "isolation_forest": {
@@ -257,11 +281,17 @@
    }
   },
   "nominal": {},
-  "false_alarm_events": 0,
-  "test_hours": 12.757138888888885,
+  "nominal_false_alarm_events": 0,
+  "nominal_hours": 2.9875833333333324,
   "false_alarms_per_10h": 0.0,
+  "false_alarms_per_10h_upper95": 10.027276026511924,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 0.01020408163265306,
-  "tau": 0.6521220090826717,
+  "detected": 1,
+  "n_faulty": 98,
+  "tau": 0.6521219801902771,
+  "calibration": "validation-tuned",
   "window_auroc": 0.8447869820560594
  },
  "autoencoder": {
@@ -310,13 +340,19 @@
    }
   },
   "nominal": {},
-  "false_alarm_events": 0,
-  "test_hours": 12.757138888888885,
+  "nominal_false_alarm_events": 0,
+  "nominal_hours": 2.9875833333333324,
   "false_alarms_per_10h": 0.0,
+  "false_alarms_per_10h_upper95": 10.027276026511924,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 1.0,
-  "explanation_accuracy": 0.8877551020408163,
+  "detected": 98,
+  "n_faulty": 98,
   "tau": 0.7992765319347381,
-  "window_auroc": 0.9469601966889745
+  "calibration": "validation-tuned",
+  "window_auroc": 0.9469601966889745,
+  "explanation_accuracy_first5": null
  },
  "hybrid_rules_ae": {
   "per_class": {
@@ -347,8 +383,8 @@
    "rail_degradation": {
     "n": 14,
     "detected": 14,
-    "median_delay_s": 2.25,
-    "median_progress": 0.03253650315227927
+    "median_delay_s": 3.1,
+    "median_progress": 0.04525532250384369
    },
    "connector_intermittent": {
     "n": 14,
@@ -359,89 +395,23 @@
    "sensor_drift": {
     "n": 14,
     "detected": 14,
-    "median_delay_s": 49.1,
-    "median_progress": 0.6479707182376608
+    "median_delay_s": 53.150000000000006,
+    "median_progress": 0.6980068722323829
    }
   },
   "nominal": {},
-  "false_alarm_events": 0,
-  "test_hours": 12.757138888888885,
+  "nominal_false_alarm_events": 0,
+  "nominal_hours": 2.9875833333333324,
   "false_alarms_per_10h": 0.0,
+  "false_alarms_per_10h_upper95": 10.027276026511924,
+  "preonset_false_alarm_events": 0,
+  "preonset_hours": 3.2320277777777773,
   "detection_rate": 1.0,
-  "tau": 1.5789117000085207,
+  "detected": 98,
+  "n_faulty": 98,
+  "tau": 1.5789117050170898,
+  "calibration": "validation-tuned",
   "window_auroc": 0.9512766670089398
- },
- "lead_vs_rules": {
-  "cell_resistance_rise": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 0.5999999999999996
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  },
-  "esc_oscillation": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": -30.199999999999996
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": -26.599999999999998
-   }
-  },
-  "esc_friction": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 23.45
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  },
-  "payload_overcurrent": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 0.6999999999999993
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  },
-  "rail_degradation": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 4.85
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  },
-  "connector_intermittent": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  },
-  "sensor_drift": {
-   "autoencoder": {
-    "n": 14,
-    "median_minus_rules_s": 14.000000000000002
-   },
-   "hybrid_rules_ae": {
-    "n": 14,
-    "median_minus_rules_s": 0.0
-   }
-  }
  },
  "int8": {
   "bytes": 6056,
@@ -470,706 +440,1004 @@
    "sensor_drift": 1.0
   }
  },
+ "paired_hybrid": {
+  "cell_resistance_rise": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 6,
+    "b_earlier": 2,
+    "tie": 0,
+    "only_a": 6,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     9.6,
+     -64.1,
+     29.8,
+     -51.1,
+     38.8,
+     49.2,
+     20.0,
+     33.3
+    ],
+    "median_gain_s": 24.9
+   }
+  },
+  "esc_oscillation": {
+   "vs_rules": {
+    "a_earlier": 14,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     21.2,
+     24.8,
+     19.7,
+     58.6,
+     11.5,
+     34.7,
+     28.3,
+     65.3,
+     24.9,
+     32.9,
+     20.8,
+     38.7,
+     20.5,
+     32.0
+    ],
+    "median_gain_s": 26.6
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 14,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [],
+    "median_gain_s": null
+   }
+  },
+  "esc_friction": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 2,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 12,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     121.4,
+     179.2
+    ],
+    "median_gain_s": 150.3
+   }
+  },
+  "payload_overcurrent": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 8,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 6,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     14.3,
+     71.7,
+     46.8,
+     35.1,
+     30.4,
+     26.7,
+     36.2,
+     64.6
+    ],
+    "median_gain_s": 35.650000000000006
+   }
+  },
+  "rail_degradation": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 1,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 13,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     217.0
+    ],
+    "median_gain_s": 217.0
+   }
+  },
+  "connector_intermittent": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 3,
+    "b_earlier": 0,
+    "tie": 0,
+    "only_a": 11,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     220.1,
+     134.4,
+     72.5
+    ],
+    "median_gain_s": 134.4
+   }
+  },
+  "sensor_drift": {
+   "vs_rules": {
+    "a_earlier": 0,
+    "b_earlier": 0,
+    "tie": 14,
+    "only_a": 0,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "median_gain_s": 0.0
+   },
+   "vs_sag_compensated": {
+    "a_earlier": 0,
+    "b_earlier": 1,
+    "tie": 0,
+    "only_a": 13,
+    "only_b": 0,
+    "neither": 0,
+    "gains": [
+     -43.0
+    ],
+    "median_gain_s": -43.0
+   }
+  }
+ },
+ "er6_earlier_than_sag": {
+  "n_progressive": 98,
+  "both_detected_hybrid_first": 20,
+  "share_strict": 0.20408163265306123,
+  "plus_only_hybrid": 95,
+  "share_lenient": 0.9693877551020408
+ },
+ "protocol": "v3: nominal-only FA rate; pre-onset FA separate; detection = alarm event starting at/after onset",
  "_details": {
   "autoencoder": {
    "cell_resistance_rise": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1136,
      "delay_s": 281.8,
-     "progress_at_alarm": 1.0,
-     "explained_as": "battery"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1137,
      "delay_s": 38.6,
-     "progress_at_alarm": 0.6545760986833795,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.6545760986833795
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1138,
      "delay_s": 18.1,
-     "progress_at_alarm": 0.2642799770163,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.2642799770163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1139,
      "delay_s": 113.9,
-     "progress_at_alarm": 1.0,
-     "explained_as": "battery"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1140,
      "delay_s": 35.1,
-     "progress_at_alarm": 0.35504909358989023,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.35504909358989023
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1141,
      "delay_s": 172.10000000000002,
-     "progress_at_alarm": 1.0,
-     "explained_as": "battery"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1142,
      "delay_s": 23.700000000000003,
-     "progress_at_alarm": 0.23082234901705556,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.23082234901705556
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1143,
      "delay_s": 75.10000000000001,
-     "progress_at_alarm": 0.7707709296281541,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.7707709296281541
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1144,
      "delay_s": 21.6,
-     "progress_at_alarm": 0.29437533402195376,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.29437533402195376
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1145,
      "delay_s": 17.2,
-     "progress_at_alarm": 0.256983614303265,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.256983614303265
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1146,
      "delay_s": 7.4,
-     "progress_at_alarm": 0.08717891375115647,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.08717891375115647
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1147,
      "delay_s": 16.7,
-     "progress_at_alarm": 0.41027283277142457,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.41027283277142457
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1148,
      "delay_s": 19.700000000000003,
-     "progress_at_alarm": 0.253622122366329,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.253622122366329
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1149,
      "delay_s": 41.900000000000006,
-     "progress_at_alarm": 0.5211087634302142,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.5211087634302142
     }
    ],
    "esc_oscillation": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1150,
      "delay_s": 15.8,
-     "progress_at_alarm": 0.18140359269701442,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.18140359269701442
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1151,
      "delay_s": 15.200000000000001,
-     "progress_at_alarm": 0.2222556893938421,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.2222556893938421
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1152,
      "delay_s": 11.8,
-     "progress_at_alarm": 0.14604639089348018,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.14604639089348018
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1153,
      "delay_s": 20.8,
-     "progress_at_alarm": 0.22468141967948055,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.22468141967948055
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1154,
      "delay_s": 11.4,
-     "progress_at_alarm": 0.24358381736553109,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.24358381736553109
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1155,
      "delay_s": 15.0,
-     "progress_at_alarm": 0.14169877756704846,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.14169877756704846
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1156,
      "delay_s": 16.400000000000002,
-     "progress_at_alarm": 0.19891871079987733,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.19891871079987733
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1157,
      "delay_s": 13.3,
-     "progress_at_alarm": 0.1278612355881559,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.1278612355881559
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1158,
      "delay_s": 11.200000000000001,
-     "progress_at_alarm": 0.2012554882472793,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.2012554882472793
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1159,
      "delay_s": 16.400000000000002,
-     "progress_at_alarm": 0.16420289130727161,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.16420289130727161
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1160,
      "delay_s": 10.700000000000001,
-     "progress_at_alarm": 0.15565007599836952,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.15565007599836952
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1161,
      "delay_s": 20.5,
-     "progress_at_alarm": 0.23228054787441546,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.23228054787441546
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1162,
      "delay_s": 13.700000000000001,
-     "progress_at_alarm": 0.32131331523475865,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.32131331523475865
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1163,
      "delay_s": 9.8,
-     "progress_at_alarm": 0.11820115524286096,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.11820115524286096
     }
    ],
    "esc_friction": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1164,
      "delay_s": 37.4,
-     "progress_at_alarm": 0.6786741660246092,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.6786741660246092
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1165,
      "delay_s": 152.20000000000002,
-     "progress_at_alarm": 1.0,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1166,
      "delay_s": 73.2,
-     "progress_at_alarm": 0.8815492182084829,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.8815492182084829
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1167,
      "delay_s": 42.800000000000004,
-     "progress_at_alarm": 0.8994694600192179,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.8994694600192179
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1168,
      "delay_s": 56.6,
-     "progress_at_alarm": 0.5773215613462712,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.5773215613462712
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1169,
      "delay_s": 50.0,
-     "progress_at_alarm": 0.7050650427625179,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.7050650427625179
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1170,
      "delay_s": 92.10000000000001,
-     "progress_at_alarm": 1.0,
-     "explained_as": "ESC balance"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1171,
      "delay_s": 51.6,
-     "progress_at_alarm": 0.5594115803311098,
-     "explained_as": "ESC balance"
+     "progress_at_alarm": 0.5594115803311098
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1172,
      "delay_s": 87.4,
-     "progress_at_alarm": 0.9957836042919121,
-     "explained_as": "ESC balance"
+     "progress_at_alarm": 0.9957836042919121
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1173,
      "delay_s": 81.5,
-     "progress_at_alarm": 0.870474028539145,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.870474028539145
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1174,
      "delay_s": 77.0,
-     "progress_at_alarm": 0.8835755413151178,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.8835755413151178
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1175,
      "delay_s": 34.4,
-     "progress_at_alarm": 0.4111200603164047,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.4111200603164047
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1176,
      "delay_s": 28.3,
-     "progress_at_alarm": 0.7051816616943077,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.7051816616943077
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1177,
      "delay_s": 59.1,
-     "progress_at_alarm": 0.6276255642753978,
-     "explained_as": "ESC balance"
+     "progress_at_alarm": 0.6276255642753978
     }
    ],
    "payload_overcurrent": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1178,
      "delay_s": 12.5,
-     "progress_at_alarm": 0.2515402469724317,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.2515402469724317
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1179,
      "delay_s": 14.9,
-     "progress_at_alarm": 0.17466595159793658,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.17466595159793658
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1180,
      "delay_s": 16.3,
-     "progress_at_alarm": 0.1861886792916447,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.1861886792916447
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1181,
      "delay_s": 17.6,
-     "progress_at_alarm": 0.19365782905077364,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.19365782905077364
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1182,
      "delay_s": 9.700000000000001,
-     "progress_at_alarm": 0.2401688092566946,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.2401688092566946
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1183,
      "delay_s": 11.8,
-     "progress_at_alarm": 0.18492152443687854,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.18492152443687854
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1184,
      "delay_s": 26.900000000000002,
-     "progress_at_alarm": 0.27104263334967976,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.27104263334967976
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1185,
      "delay_s": 24.3,
-     "progress_at_alarm": 0.2988035283433795,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.2988035283433795
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1186,
      "delay_s": 24.900000000000002,
-     "progress_at_alarm": 0.3477470795760681,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.3477470795760681
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1187,
      "delay_s": 29.0,
-     "progress_at_alarm": 0.34938780923473,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.34938780923473
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1188,
      "delay_s": 6.800000000000001,
-     "progress_at_alarm": 0.06505751658736214,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.06505751658736214
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1189,
      "delay_s": 28.8,
-     "progress_at_alarm": 0.41683715405486915,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.41683715405486915
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1190,
      "delay_s": 30.900000000000002,
-     "progress_at_alarm": 0.3181066860621507,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.3181066860621507
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1191,
      "delay_s": 8.9,
-     "progress_at_alarm": 0.08409894648279577,
-     "explained_as": "camera rail"
+     "progress_at_alarm": 0.08409894648279577
     }
    ],
    "rail_degradation": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1192,
      "delay_s": 11.5,
-     "progress_at_alarm": 0.1438565634478907,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.1438565634478907
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1193,
      "delay_s": 5.1000000000000005,
-     "progress_at_alarm": 0.09176787427837134,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.09176787427837134
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1194,
      "delay_s": 6.7,
-     "progress_at_alarm": 0.14597511202908078,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.14597511202908078
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1195,
      "delay_s": 7.6000000000000005,
-     "progress_at_alarm": 0.11989193291898495,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.11989193291898495
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1196,
      "delay_s": 7.2,
-     "progress_at_alarm": 0.081664674105428,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.081664674105428
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1197,
      "delay_s": 9.9,
-     "progress_at_alarm": 0.1571101991489051,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.1571101991489051
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1198,
      "delay_s": 9.5,
-     "progress_at_alarm": 0.09034432840180776,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.09034432840180776
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1199,
      "delay_s": 10.100000000000001,
-     "progress_at_alarm": 0.10561536244331306,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.10561536244331306
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1200,
      "delay_s": 6.5,
-     "progress_at_alarm": 0.08232525109833254,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.08232525109833254
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1201,
      "delay_s": 6.9,
-     "progress_at_alarm": 0.13451177481006146,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.13451177481006146
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1202,
      "delay_s": 6.5,
-     "progress_at_alarm": 0.08184614465180505,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.08184614465180505
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1203,
      "delay_s": 5.800000000000001,
-     "progress_at_alarm": 0.11452269433304692,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.11452269433304692
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1204,
      "delay_s": 9.600000000000001,
-     "progress_at_alarm": 0.0971229385275639,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.0971229385275639
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1205,
      "delay_s": 5.6000000000000005,
-     "progress_at_alarm": 0.13170454151235006,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.13170454151235006
     }
    ],
    "connector_intermittent": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1206,
      "delay_s": 4.6000000000000005,
-     "progress_at_alarm": 0.048035826478658214,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.048035826478658214
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1207,
      "delay_s": 5.0,
-     "progress_at_alarm": 0.10436966873927901,
-     "explained_as": "telemetry rail"
+     "progress_at_alarm": 0.10436966873927901
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1208,
      "delay_s": 1.7000000000000002,
-     "progress_at_alarm": 0.027742180123440527,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.027742180123440527
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1209,
      "delay_s": 1.3,
-     "progress_at_alarm": 0.02395030513347553,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.02395030513347553
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1210,
      "delay_s": 3.5,
-     "progress_at_alarm": 0.0413838088323605,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.0413838088323605
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1211,
      "delay_s": 0.4,
-     "progress_at_alarm": 0.004247390797848472,
-     "explained_as": "ESC B"
+     "progress_at_alarm": 0.004247390797848472
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1212,
      "delay_s": 1.3,
-     "progress_at_alarm": 0.016576932419053163,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.016576932419053163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1213,
      "delay_s": 1.0,
-     "progress_at_alarm": 0.013633391929665074,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.013633391929665074
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1214,
      "delay_s": 1.7000000000000002,
-     "progress_at_alarm": 0.016656901182689945,
-     "explained_as": "ESC A"
+     "progress_at_alarm": 0.016656901182689945
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1215,
      "delay_s": 2.2,
-     "progress_at_alarm": 0.04949637537490001,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.04949637537490001
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1216,
      "delay_s": 1.7000000000000002,
-     "progress_at_alarm": 0.019655161179512163,
-     "explained_as": "telemetry rail"
+     "progress_at_alarm": 0.019655161179512163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1217,
      "delay_s": 2.4000000000000004,
-     "progress_at_alarm": 0.0318935338341362,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.0318935338341362
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1218,
      "delay_s": 5.7,
-     "progress_at_alarm": 0.05939388561198379,
-     "explained_as": "battery"
+     "progress_at_alarm": 0.05939388561198379
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1219,
      "delay_s": 2.6,
-     "progress_at_alarm": 0.04067274490869669,
-     "explained_as": "FC rail"
+     "progress_at_alarm": 0.04067274490869669
     }
    ],
    "sensor_drift": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1220,
      "delay_s": 55.400000000000006,
-     "progress_at_alarm": 0.6148137712872942,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.6148137712872942
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1221,
      "delay_s": 22.400000000000002,
-     "progress_at_alarm": 0.5399950644667251,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.5399950644667251
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1222,
      "delay_s": 53.2,
-     "progress_at_alarm": 0.6160022469032589,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.6160022469032589
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1223,
      "delay_s": 48.1,
-     "progress_at_alarm": 0.9122569273754308,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.9122569273754308
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1224,
      "delay_s": 152.4,
-     "progress_at_alarm": 1.0,
-     "explained_as": "pack current"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1225,
      "delay_s": 56.7,
-     "progress_at_alarm": 0.5837071626315311,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.5837071626315311
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1226,
      "delay_s": 170.70000000000002,
-     "progress_at_alarm": 1.0,
-     "explained_as": "pack current"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1227,
      "delay_s": 44.2,
-     "progress_at_alarm": 0.80955358604116,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.80955358604116
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1228,
      "delay_s": 66.8,
-     "progress_at_alarm": 0.9144062261709873,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.9144062261709873
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1229,
      "delay_s": 103.2,
-     "progress_at_alarm": 0.9679805904279414,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.9679805904279414
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1230,
      "delay_s": 152.3,
-     "progress_at_alarm": 1.0,
-     "explained_as": "pack current"
+     "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1231,
      "delay_s": 86.5,
-     "progress_at_alarm": 0.8353912865503531,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.8353912865503531
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1232,
      "delay_s": 41.7,
-     "progress_at_alarm": 0.6558365696817717,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.6558365696817717
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1233,
      "delay_s": 33.1,
-     "progress_at_alarm": 0.7341738293662495,
-     "explained_as": "pack current"
+     "progress_at_alarm": 0.7341738293662495
     }
    ]
   },
@@ -1178,84 +1446,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1136,
      "delay_s": 281.7,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1137,
      "delay_s": 37.800000000000004,
      "progress_at_alarm": 0.6410097546692162
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1138,
      "delay_s": 17.7,
      "progress_at_alarm": 0.25843953553527677
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1139,
      "delay_s": 113.9,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1140,
      "delay_s": 24.900000000000002,
      "progress_at_alarm": 0.2518724339141956
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1141,
      "delay_s": 171.9,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1142,
      "delay_s": 23.5,
      "progress_at_alarm": 0.22887448109286096
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1143,
      "delay_s": 58.2,
      "progress_at_alarm": 0.5973218123083698
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1144,
      "delay_s": 11.3,
      "progress_at_alarm": 0.15400191085407766
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1145,
      "delay_s": 16.8,
      "progress_at_alarm": 0.2510072511799333
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1146,
      "delay_s": 5.9,
      "progress_at_alarm": 0.06950751231511125
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1147,
      "delay_s": 11.8,
      "progress_at_alarm": 0.2898933788444797
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1148,
      "delay_s": 11.100000000000001,
      "progress_at_alarm": 0.14290383544498741
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1149,
      "delay_s": 41.7,
      "progress_at_alarm": 0.5186213707646762
     }
@@ -1264,84 +1546,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1150,
      "delay_s": 42.400000000000006,
      "progress_at_alarm": 0.48680457787046916
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1151,
      "delay_s": 44.0,
      "progress_at_alarm": 0.6433717324558587
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1152,
      "delay_s": 34.800000000000004,
      "progress_at_alarm": 0.43071308500789074
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1153,
      "delay_s": 80.80000000000001,
      "progress_at_alarm": 0.872800899524136
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1154,
      "delay_s": 26.0,
      "progress_at_alarm": 0.5555420396055972
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1155,
      "delay_s": 53.7,
      "progress_at_alarm": 0.5072816236900336
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1156,
      "delay_s": 48.0,
      "progress_at_alarm": 0.5822011047801287
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1157,
      "delay_s": 91.10000000000001,
      "progress_at_alarm": 0.8758013956451883
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1158,
      "delay_s": 37.9,
      "progress_at_alarm": 0.6810341968367754
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1159,
      "delay_s": 53.300000000000004,
      "progress_at_alarm": 0.5336593967486327
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1160,
      "delay_s": 33.9,
      "progress_at_alarm": 0.49313435292941366
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1161,
      "delay_s": 65.5,
      "progress_at_alarm": 0.7421646773548396
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1162,
      "delay_s": 36.4,
      "progress_at_alarm": 0.8537083704047601
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1163,
      "delay_s": 44.1,
      "progress_at_alarm": 0.5319051985928742
     }
@@ -1350,84 +1646,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1164,
      "delay_s": 32.7,
      "progress_at_alarm": 0.593386236069645
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1165,
      "delay_s": 55.7,
      "progress_at_alarm": 0.6237610175144898
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1166,
      "delay_s": 50.400000000000006,
      "progress_at_alarm": 0.6069683141763325
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1167,
      "delay_s": 17.8,
      "progress_at_alarm": 0.3740784202883663
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1168,
      "delay_s": 50.1,
      "progress_at_alarm": 0.5110213820397207
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1169,
      "delay_s": 21.1,
      "progress_at_alarm": 0.2975374480457826
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1170,
      "delay_s": 30.8,
      "progress_at_alarm": 0.5724796000645687
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1171,
      "delay_s": 49.900000000000006,
      "progress_at_alarm": 0.540981353847333
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1172,
      "delay_s": 63.300000000000004,
      "progress_at_alarm": 0.7212025417812132
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1173,
      "delay_s": 49.900000000000006,
      "progress_at_alarm": 0.5329650800503477
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1174,
      "delay_s": 28.3,
      "progress_at_alarm": 0.324742698950881
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1175,
      "delay_s": 32.6,
      "progress_at_alarm": 0.38960796413705795
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1176,
      "delay_s": 24.5,
      "progress_at_alarm": 0.6104929580039059
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1177,
      "delay_s": 48.900000000000006,
      "progress_at_alarm": 0.5193044008979181
     }
@@ -1436,84 +1746,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1178,
      "delay_s": 10.4,
      "progress_at_alarm": 0.20928148548106318
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1179,
      "delay_s": 14.200000000000001,
      "progress_at_alarm": 0.1664601686369597
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1180,
      "delay_s": 14.700000000000001,
      "progress_at_alarm": 0.16791248991332375
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1181,
      "delay_s": 19.3,
      "progress_at_alarm": 0.2123634148113597
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1182,
      "delay_s": 9.700000000000001,
      "progress_at_alarm": 0.2401688092566946
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1183,
      "delay_s": 11.100000000000001,
      "progress_at_alarm": 0.1739516034957078
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1184,
      "delay_s": 21.700000000000003,
      "progress_at_alarm": 0.21864777485829184
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1185,
      "delay_s": 19.200000000000003,
      "progress_at_alarm": 0.23609167671575662
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 22.3,
-     "progress_at_alarm": 0.31143613954001276
+     "seed": 1186,
+     "delay_s": 22.6,
+     "progress_at_alarm": 0.31562586339032683
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1187,
      "delay_s": 30.0,
      "progress_at_alarm": 0.36143566472558275
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1188,
      "delay_s": 7.7,
      "progress_at_alarm": 0.07366807025333653
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1189,
      "delay_s": 25.5,
      "progress_at_alarm": 0.3690745634860821
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1190,
      "delay_s": 36.7,
      "progress_at_alarm": 0.37781603166604955
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1191,
      "delay_s": 9.0,
      "progress_at_alarm": 0.08504387846574853
     }
@@ -1522,170 +1846,198 @@
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 3.3000000000000003,
-     "progress_at_alarm": 0.04128057907635124
+     "seed": 1192,
+     "delay_s": 4.9,
+     "progress_at_alarm": 0.06129540529518821
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.6,
-     "progress_at_alarm": 0.028789921342234147
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.1,
-     "progress_at_alarm": 0.04575339332254771
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.3000000000000003,
-     "progress_at_alarm": 0.036283084962324394
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.2,
-     "progress_at_alarm": 0.02495309486554745
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 3.1,
-     "progress_at_alarm": 0.04919612296581877
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.8000000000000003,
-     "progress_at_alarm": 0.02662780205526966
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.7,
-     "progress_at_alarm": 0.028233809762073785
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.1,
-     "progress_at_alarm": 0.02659738881638436
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
+     "seed": 1193,
      "delay_s": 2.4000000000000004,
-     "progress_at_alarm": 0.04678670428176051
+     "progress_at_alarm": 0.043184882013351224
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.8,
-     "progress_at_alarm": 0.022665086211269093
+     "seed": 1194,
+     "delay_s": 2.5,
+     "progress_at_alarm": 0.05446832538398536
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.9000000000000001,
-     "progress_at_alarm": 0.03751605504013606
+     "seed": 1195,
+     "delay_s": 3.0,
+     "progress_at_alarm": 0.04732576299433616
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 2.7,
-     "progress_at_alarm": 0.027315826460877345
+     "seed": 1196,
+     "delay_s": 3.4000000000000004,
+     "progress_at_alarm": 0.038563873883118785
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.9000000000000001,
-     "progress_at_alarm": 0.0446854694416902
+     "seed": 1197,
+     "delay_s": 3.9000000000000004,
+     "progress_at_alarm": 0.061891896634417166
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1198,
+     "delay_s": 4.0,
+     "progress_at_alarm": 0.03803971722181379
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1199,
+     "delay_s": 3.6,
+     "progress_at_alarm": 0.037645079682765044
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1200,
+     "delay_s": 2.5,
+     "progress_at_alarm": 0.031663558114743286
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1201,
+     "delay_s": 3.2,
+     "progress_at_alarm": 0.06238227237568068
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1202,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.030220114948358794
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1203,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.04738870110332976
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1204,
+     "delay_s": 3.9000000000000004,
+     "progress_at_alarm": 0.039456193776822836
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1205,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.0517410698798518
     }
    ],
    "connector_intermittent": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1206,
      "delay_s": 4.6000000000000005,
      "progress_at_alarm": 0.048035826478658214
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1207,
      "delay_s": 2.6,
      "progress_at_alarm": 0.05427222774442508
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1208,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.027742180123440527
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1209,
      "delay_s": 1.3,
      "progress_at_alarm": 0.02395030513347553
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1210,
      "delay_s": 2.0,
      "progress_at_alarm": 0.023647890761348857
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1211,
      "delay_s": 0.4,
      "progress_at_alarm": 0.004247390797848472
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1212,
      "delay_s": 1.3,
      "progress_at_alarm": 0.016576932419053163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1213,
      "delay_s": 1.0,
      "progress_at_alarm": 0.013633391929665074
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1214,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.016656901182689945
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1215,
      "delay_s": 2.2,
      "progress_at_alarm": 0.04949637537490001
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1216,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.019655161179512163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1217,
      "delay_s": 2.4000000000000004,
      "progress_at_alarm": 0.0318935338341362
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1218,
      "delay_s": 3.0,
      "progress_at_alarm": 0.03125993979578094
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1219,
      "delay_s": 2.4000000000000004,
      "progress_at_alarm": 0.037544072223412335
     }
@@ -1694,86 +2046,100 @@
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 41.7,
-     "progress_at_alarm": 0.4627749866909778
+     "seed": 1220,
+     "delay_s": 45.1,
+     "progress_at_alarm": 0.5005072398024724
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 17.1,
-     "progress_at_alarm": 0.41222837510629456
+     "seed": 1221,
+     "delay_s": 18.6,
+     "progress_at_alarm": 0.4483887588875485
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 35.7,
-     "progress_at_alarm": 0.4133699288429764
+     "seed": 1222,
+     "delay_s": 39.900000000000006,
+     "progress_at_alarm": 0.4620016851774442
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 211.60000000000002,
+     "seed": 1223,
+     "delay_s": 213.5,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 220.10000000000002,
+     "seed": 1224,
+     "delay_s": 222.10000000000002,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 33.6,
-     "progress_at_alarm": 0.3459005408186851
+     "seed": 1225,
+     "delay_s": 38.6,
+     "progress_at_alarm": 0.39737383558337036
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 81.60000000000001,
-     "progress_at_alarm": 0.8016113524070885
+     "seed": 1226,
+     "delay_s": 85.30000000000001,
+     "progress_at_alarm": 0.8379589259843707
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 34.9,
-     "progress_at_alarm": 0.6392176505166625
+     "seed": 1227,
+     "delay_s": 37.2,
+     "progress_at_alarm": 0.6813437420979899
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 56.5,
-     "progress_at_alarm": 0.7734124517763591
+     "seed": 1228,
+     "delay_s": 61.2,
+     "progress_at_alarm": 0.8377494167913837
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 93.10000000000001,
-     "progress_at_alarm": 0.8732460558996255
+     "seed": 1229,
+     "delay_s": 98.30000000000001,
+     "progress_at_alarm": 0.9220202716963822
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 64.5,
-     "progress_at_alarm": 0.7053811836786488
+     "seed": 1230,
+     "delay_s": 69.3,
+     "progress_at_alarm": 0.7578746671151994
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 68.0,
-     "progress_at_alarm": 0.6567237859586591
+     "seed": 1231,
+     "delay_s": 74.0,
+     "progress_at_alarm": 0.714670002366776
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 27.400000000000002,
-     "progress_at_alarm": 0.4309333815175191
+     "seed": 1232,
+     "delay_s": 30.1,
+     "progress_at_alarm": 0.4733976198422381
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 18.2,
-     "progress_at_alarm": 0.40368470376029425
+     "seed": 1233,
+     "delay_s": 21.400000000000002,
+     "progress_at_alarm": 0.4746622340917746
     }
    ]
   },
@@ -1782,84 +2148,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1136,
      "delay_s": 281.7,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1137,
      "delay_s": 37.800000000000004,
      "progress_at_alarm": 0.6410097546692162
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1138,
      "delay_s": 17.7,
      "progress_at_alarm": 0.25843953553527677
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1139,
      "delay_s": 113.9,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1140,
      "delay_s": 24.900000000000002,
      "progress_at_alarm": 0.2518724339141956
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1141,
      "delay_s": 171.9,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1142,
      "delay_s": 23.5,
      "progress_at_alarm": 0.22887448109286096
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1143,
      "delay_s": 58.2,
      "progress_at_alarm": 0.5973218123083698
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1144,
      "delay_s": 11.3,
      "progress_at_alarm": 0.15400191085407766
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1145,
      "delay_s": 16.8,
      "progress_at_alarm": 0.2510072511799333
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1146,
      "delay_s": 5.9,
      "progress_at_alarm": 0.06950751231511125
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1147,
      "delay_s": 11.8,
      "progress_at_alarm": 0.2898933788444797
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1148,
      "delay_s": 11.100000000000001,
      "progress_at_alarm": 0.14290383544498741
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1149,
      "delay_s": 41.7,
      "progress_at_alarm": 0.5186213707646762
     }
@@ -1868,84 +2248,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1150,
      "delay_s": 21.200000000000003,
      "progress_at_alarm": 0.24340228893523458
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1151,
      "delay_s": 19.200000000000003,
      "progress_at_alarm": 0.2807440287080111
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1152,
      "delay_s": 15.100000000000001,
      "progress_at_alarm": 0.1868898730925043
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1153,
      "delay_s": 22.200000000000003,
      "progress_at_alarm": 0.23980420754252252
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1154,
      "delay_s": 14.5,
      "progress_at_alarm": 0.3098215220877369
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1155,
      "delay_s": 19.0,
      "progress_at_alarm": 0.17948511825159474
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1156,
      "delay_s": 19.700000000000003,
      "progress_at_alarm": 0.23894503675351117
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1157,
      "delay_s": 25.8,
      "progress_at_alarm": 0.24803156978755056
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1158,
      "delay_s": 13.0,
      "progress_at_alarm": 0.2336001202870206
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1159,
      "delay_s": 20.400000000000002,
      "progress_at_alarm": 0.204252376991972
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1160,
      "delay_s": 13.100000000000001,
      "progress_at_alarm": 0.19056224257744306
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1161,
      "delay_s": 26.8,
      "progress_at_alarm": 0.30366432600167487
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1162,
      "delay_s": 15.9,
      "progress_at_alarm": 0.3729110738855958
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1163,
      "delay_s": 12.100000000000001,
      "progress_at_alarm": 0.1459422426978181
     }
@@ -1954,84 +2348,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1164,
      "delay_s": 32.7,
      "progress_at_alarm": 0.593386236069645
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1165,
      "delay_s": 55.7,
      "progress_at_alarm": 0.6237610175144898
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1166,
      "delay_s": 50.400000000000006,
      "progress_at_alarm": 0.6069683141763325
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1167,
      "delay_s": 17.8,
      "progress_at_alarm": 0.3740784202883663
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1168,
      "delay_s": 50.1,
      "progress_at_alarm": 0.5110213820397207
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1169,
      "delay_s": 21.1,
      "progress_at_alarm": 0.2975374480457826
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1170,
      "delay_s": 30.8,
      "progress_at_alarm": 0.5724796000645687
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1171,
      "delay_s": 49.900000000000006,
      "progress_at_alarm": 0.540981353847333
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1172,
      "delay_s": 63.300000000000004,
      "progress_at_alarm": 0.7212025417812132
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1173,
      "delay_s": 49.900000000000006,
      "progress_at_alarm": 0.5329650800503477
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1174,
      "delay_s": 28.3,
      "progress_at_alarm": 0.324742698950881
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1175,
      "delay_s": 32.6,
      "progress_at_alarm": 0.38960796413705795
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1176,
      "delay_s": 24.5,
      "progress_at_alarm": 0.6104929580039059
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1177,
      "delay_s": 48.900000000000006,
      "progress_at_alarm": 0.5193044008979181
     }
@@ -2040,84 +2448,98 @@
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1178,
      "delay_s": 10.4,
      "progress_at_alarm": 0.20928148548106318
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1179,
      "delay_s": 14.200000000000001,
      "progress_at_alarm": 0.1664601686369597
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1180,
      "delay_s": 14.700000000000001,
      "progress_at_alarm": 0.16791248991332375
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1181,
      "delay_s": 19.3,
      "progress_at_alarm": 0.2123634148113597
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1182,
      "delay_s": 9.700000000000001,
      "progress_at_alarm": 0.2401688092566946
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1183,
      "delay_s": 11.100000000000001,
      "progress_at_alarm": 0.1739516034957078
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1184,
      "delay_s": 21.700000000000003,
      "progress_at_alarm": 0.21864777485829184
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1185,
      "delay_s": 19.200000000000003,
      "progress_at_alarm": 0.23609167671575662
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 22.3,
-     "progress_at_alarm": 0.31143613954001276
+     "seed": 1186,
+     "delay_s": 22.6,
+     "progress_at_alarm": 0.31562586339032683
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1187,
      "delay_s": 30.0,
      "progress_at_alarm": 0.36143566472558275
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1188,
      "delay_s": 7.7,
      "progress_at_alarm": 0.07366807025333653
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1189,
      "delay_s": 25.5,
      "progress_at_alarm": 0.3690745634860821
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1190,
      "delay_s": 36.7,
      "progress_at_alarm": 0.37781603166604955
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1191,
      "delay_s": 9.0,
      "progress_at_alarm": 0.08504387846574853
     }
@@ -2126,170 +2548,198 @@
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 3.3000000000000003,
-     "progress_at_alarm": 0.04128057907635124
+     "seed": 1192,
+     "delay_s": 4.9,
+     "progress_at_alarm": 0.06129540529518821
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.6,
-     "progress_at_alarm": 0.028789921342234147
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.1,
-     "progress_at_alarm": 0.04575339332254771
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.3000000000000003,
-     "progress_at_alarm": 0.036283084962324394
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.2,
-     "progress_at_alarm": 0.02495309486554745
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 3.1,
-     "progress_at_alarm": 0.04919612296581877
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.8000000000000003,
-     "progress_at_alarm": 0.02662780205526966
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.7,
-     "progress_at_alarm": 0.028233809762073785
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
-     "delay_s": 2.1,
-     "progress_at_alarm": 0.02659738881638436
-    },
-    {
-     "detected": true,
-     "false_alarm_before": false,
+     "seed": 1193,
      "delay_s": 2.4000000000000004,
-     "progress_at_alarm": 0.04678670428176051
+     "progress_at_alarm": 0.043184882013351224
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.8,
-     "progress_at_alarm": 0.022665086211269093
+     "seed": 1194,
+     "delay_s": 2.5,
+     "progress_at_alarm": 0.05446832538398536
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.9000000000000001,
-     "progress_at_alarm": 0.03751605504013606
+     "seed": 1195,
+     "delay_s": 3.0,
+     "progress_at_alarm": 0.04732576299433616
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 2.7,
-     "progress_at_alarm": 0.027315826460877345
+     "seed": 1196,
+     "delay_s": 3.4000000000000004,
+     "progress_at_alarm": 0.038563873883118785
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 1.9000000000000001,
-     "progress_at_alarm": 0.0446854694416902
+     "seed": 1197,
+     "delay_s": 3.9000000000000004,
+     "progress_at_alarm": 0.061891896634417166
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1198,
+     "delay_s": 4.0,
+     "progress_at_alarm": 0.03803971722181379
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1199,
+     "delay_s": 3.6,
+     "progress_at_alarm": 0.037645079682765044
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1200,
+     "delay_s": 2.5,
+     "progress_at_alarm": 0.031663558114743286
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1201,
+     "delay_s": 3.2,
+     "progress_at_alarm": 0.06238227237568068
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1202,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.030220114948358794
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1203,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.04738870110332976
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1204,
+     "delay_s": 3.9000000000000004,
+     "progress_at_alarm": 0.039456193776822836
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1205,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.0517410698798518
     }
    ],
    "connector_intermittent": [
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1206,
      "delay_s": 4.6000000000000005,
      "progress_at_alarm": 0.048035826478658214
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1207,
      "delay_s": 2.6,
      "progress_at_alarm": 0.05427222774442508
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1208,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.027742180123440527
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1209,
      "delay_s": 1.3,
      "progress_at_alarm": 0.02395030513347553
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1210,
      "delay_s": 2.0,
      "progress_at_alarm": 0.023647890761348857
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1211,
      "delay_s": 0.4,
      "progress_at_alarm": 0.004247390797848472
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1212,
      "delay_s": 1.3,
      "progress_at_alarm": 0.016576932419053163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1213,
      "delay_s": 1.0,
      "progress_at_alarm": 0.013633391929665074
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1214,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.016656901182689945
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1215,
      "delay_s": 2.2,
      "progress_at_alarm": 0.04949637537490001
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1216,
      "delay_s": 1.7000000000000002,
      "progress_at_alarm": 0.019655161179512163
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1217,
      "delay_s": 2.4000000000000004,
      "progress_at_alarm": 0.0318935338341362
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1218,
      "delay_s": 3.0,
      "progress_at_alarm": 0.03125993979578094
     },
     {
      "detected": true,
      "false_alarm_before": false,
+     "seed": 1219,
      "delay_s": 2.4000000000000004,
      "progress_at_alarm": 0.037544072223412335
     }
@@ -2298,86 +2748,652 @@
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 41.7,
-     "progress_at_alarm": 0.4627749866909778
+     "seed": 1220,
+     "delay_s": 45.1,
+     "progress_at_alarm": 0.5005072398024724
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 17.1,
-     "progress_at_alarm": 0.41222837510629456
+     "seed": 1221,
+     "delay_s": 18.6,
+     "progress_at_alarm": 0.4483887588875485
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 35.7,
-     "progress_at_alarm": 0.4133699288429764
+     "seed": 1222,
+     "delay_s": 39.900000000000006,
+     "progress_at_alarm": 0.4620016851774442
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 211.60000000000002,
+     "seed": 1223,
+     "delay_s": 213.5,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 220.10000000000002,
+     "seed": 1224,
+     "delay_s": 222.10000000000002,
      "progress_at_alarm": 1.0
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 33.6,
-     "progress_at_alarm": 0.3459005408186851
+     "seed": 1225,
+     "delay_s": 38.6,
+     "progress_at_alarm": 0.39737383558337036
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 81.60000000000001,
-     "progress_at_alarm": 0.8016113524070885
+     "seed": 1226,
+     "delay_s": 85.30000000000001,
+     "progress_at_alarm": 0.8379589259843707
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 34.9,
-     "progress_at_alarm": 0.6392176505166625
+     "seed": 1227,
+     "delay_s": 37.2,
+     "progress_at_alarm": 0.6813437420979899
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 56.5,
-     "progress_at_alarm": 0.7734124517763591
+     "seed": 1228,
+     "delay_s": 61.2,
+     "progress_at_alarm": 0.8377494167913837
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 93.10000000000001,
-     "progress_at_alarm": 0.8732460558996255
+     "seed": 1229,
+     "delay_s": 98.30000000000001,
+     "progress_at_alarm": 0.9220202716963822
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 64.5,
-     "progress_at_alarm": 0.7053811836786488
+     "seed": 1230,
+     "delay_s": 69.3,
+     "progress_at_alarm": 0.7578746671151994
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 68.0,
-     "progress_at_alarm": 0.6567237859586591
+     "seed": 1231,
+     "delay_s": 74.0,
+     "progress_at_alarm": 0.714670002366776
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 27.400000000000002,
-     "progress_at_alarm": 0.4309333815175191
+     "seed": 1232,
+     "delay_s": 30.1,
+     "progress_at_alarm": 0.4733976198422381
     },
     {
      "detected": true,
      "false_alarm_before": false,
-     "delay_s": 18.2,
-     "progress_at_alarm": 0.40368470376029425
+     "seed": 1233,
+     "delay_s": 21.400000000000002,
+     "progress_at_alarm": 0.4746622340917746
+    }
+   ]
+  },
+  "sag_compensated": {
+   "cell_resistance_rise": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1136
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1137,
+     "delay_s": 47.400000000000006,
+     "progress_at_alarm": 0.8038058828391759
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1138
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1139,
+     "delay_s": 49.800000000000004,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1140,
+     "delay_s": 54.7,
+     "progress_at_alarm": 0.5533101259078916
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1141,
+     "delay_s": 120.80000000000001,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1142,
+     "delay_s": 62.300000000000004,
+     "progress_at_alarm": 0.6067608583866059
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1143,
+     "delay_s": 107.4,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1144
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1145
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1146,
+     "delay_s": 25.900000000000002,
+     "progress_at_alarm": 0.3051261981290477
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1147
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1148
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1149,
+     "delay_s": 75.0,
+     "progress_at_alarm": 0.9327722495767556
+    }
+   ],
+   "esc_oscillation": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1150
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1151
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1152
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1153
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1154
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1155
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1156
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1157
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1158
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1159
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1160
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1161
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1162
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1163
+    }
+   ],
+   "esc_friction": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1164
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1165
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1166
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1167
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1168
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1169,
+     "delay_s": 142.5,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1170
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1171
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1172
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1173
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1174
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1175
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1176
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1177,
+     "delay_s": 228.10000000000002,
+     "progress_at_alarm": 1.0
+    }
+   ],
+   "payload_overcurrent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1178,
+     "delay_s": 24.700000000000003,
+     "progress_at_alarm": 0.4970435280175251
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1179,
+     "delay_s": 85.9,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1180,
+     "delay_s": 61.5,
+     "progress_at_alarm": 0.7024910292292116
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1181
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1182
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1183,
+     "delay_s": 46.2,
+     "progress_at_alarm": 0.7240147821172702
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1184,
+     "delay_s": 52.1,
+     "progress_at_alarm": 0.5249561783464057
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1185,
+     "delay_s": 45.900000000000006,
+     "progress_at_alarm": 0.5644066646486057
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1186
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1187
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1188
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1189,
+     "delay_s": 61.7,
+     "progress_at_alarm": 0.893015708513383
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1190
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1191,
+     "delay_s": 73.60000000000001,
+     "progress_at_alarm": 0.6954699394532325
+    }
+   ],
+   "rail_degradation": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1192
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1193
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1194
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1195
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1196
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1197
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1198
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1199
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1200
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1201
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1202,
+     "delay_s": 219.4,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1203
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1204
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1205
+    }
+   ],
+   "connector_intermittent": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1206
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1207
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1208
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1209,
+     "delay_s": 221.4,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1210,
+     "delay_s": 136.4,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1211
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1212
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1213
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1214
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1215
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1216,
+     "delay_s": 74.2,
+     "progress_at_alarm": 0.857889976188119
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1217
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1218
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1219
+    }
+   ],
+   "sensor_drift": [
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1220
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1221
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1222
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "seed": 1223,
+     "delay_s": 170.5,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1224
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1225
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1226
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1227
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1228
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1229
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1230
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1231
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1232
+    },
+    {
+     "detected": false,
+     "false_alarm_before": false,
+     "seed": 1233
     }
    ]
   }

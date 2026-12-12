@@ -103,7 +103,7 @@
  ],
  "z_clip": 8.0,
  "tau": 0.7992765319347381,
- "tau_hybrid": 1.5789117000085207,
+ "tau_hybrid": 1.5789117050170898,
  "smooth_windows": 5,
  "persist_windows": 3,
  "window_ms": 100,

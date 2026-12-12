@@ -1,0 +1,2385 @@
+{
+ "fixed_thresholds": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 12,
+    "median_delay_s": 38.25,
+    "median_progress": 0.59025527352547
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 6,
+    "median_delay_s": 99.15,
+    "median_progress": 1.0
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 3,
+    "median_delay_s": 36.800000000000004,
+    "median_progress": 0.5362959559375227
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 11,
+    "median_delay_s": 52.1,
+    "median_progress": 0.7024910292292116
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 4,
+    "median_delay_s": 100.55000000000001,
+    "median_progress": 0.8566223489545043
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 17.25,
+    "median_progress": 0.24013313355241322
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 8,
+    "median_delay_s": 119.4,
+    "median_progress": 1.0
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 23,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 18.029120949707902,
+  "detection_rate": 0.5918367346938775,
+  "tau": 0.5,
+  "window_auroc": 0.6506952778056658
+ },
+ "sag_compensated": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 8,
+    "median_delay_s": 58.5,
+    "median_progress": 0.8682890662079658
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 2,
+    "median_delay_s": 185.3,
+    "median_progress": 1.0
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 8,
+    "median_delay_s": 56.8,
+    "median_progress": 0.6989804843412221
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 1,
+    "median_delay_s": 219.4,
+    "median_progress": 1.0
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 3,
+    "median_delay_s": 136.4,
+    "median_progress": 1.0
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 1,
+    "median_delay_s": 170.5,
+    "median_progress": 1.0
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 2,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 1.5677496478006872,
+  "detection_rate": 0.23469387755102042,
+  "tau": 0.5,
+  "window_auroc": 0.5446729530347687
+ },
+ "physics_rules": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 24.200000000000003,
+    "median_progress": 0.2741664571898782
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 44.05,
+    "median_progress": 0.568871572192863
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 40.800000000000004,
+    "median_progress": 0.5369732169488404
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 16.950000000000003,
+    "median_progress": 0.2155055948348258
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 2.25,
+    "median_progress": 0.03253650315227927
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 1.85,
+    "median_progress": 0.025846242628458027
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 49.1,
+    "median_progress": 0.6479707182376608
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 0,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 0.0,
+  "detection_rate": 1.0,
+  "tau": 1.5789117000085207,
+  "window_auroc": 0.9486425933116439
+ },
+ "zscore_max": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 13,
+    "median_delay_s": 40.800000000000004,
+    "median_progress": 0.5855042584725763
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 28.450000000000003,
+    "median_progress": 0.36202462227164417
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 12,
+    "median_delay_s": 66.6,
+    "median_progress": 0.8648955351242968
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 45.10000000000001,
+    "median_progress": 0.5185525065920047
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 16.200000000000003,
+    "median_progress": 0.2341350574194368
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 5.2,
+    "median_progress": 0.05975777755112814
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 0,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 0.0,
+  "detection_rate": 0.826530612244898,
+  "tau": 12.917734508575089,
+  "window_auroc": 0.9437934500867228
+ },
+ "isolation_forest": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 1,
+    "median_delay_s": 129.5,
+    "median_progress": 1.0
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 0,
+    "median_delay_s": null,
+    "median_progress": null
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 0,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 0.0,
+  "detection_rate": 0.01020408163265306,
+  "tau": 0.6521220090826717,
+  "window_auroc": 0.8447869820560594
+ },
+ "autoencoder": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 29.400000000000002,
+    "median_progress": 0.3826609631806574
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 14.350000000000001,
+    "median_progress": 0.1901611517484459
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 57.85,
+    "median_progress": 0.7878278451167264
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 16.950000000000003,
+    "median_progress": 0.24585452811456315
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 7.050000000000001,
+    "median_progress": 0.11006902838817999
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 1.9500000000000002,
+    "median_progress": 0.029817856978788363
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 56.050000000000004,
+    "median_progress": 0.8224724362957565
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 0,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 0.0,
+  "detection_rate": 1.0,
+  "explanation_accuracy": 0.8877551020408163,
+  "tau": 0.7992765319347381,
+  "window_auroc": 0.9469601966889745
+ },
+ "hybrid_rules_ae": {
+  "per_class": {
+   "cell_resistance_rise": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 24.200000000000003,
+    "median_progress": 0.2741664571898782
+   },
+   "esc_oscillation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 19.1,
+    "median_progress": 0.23937462214801686
+   },
+   "esc_friction": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 40.800000000000004,
+    "median_progress": 0.5369732169488404
+   },
+   "payload_overcurrent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 16.950000000000003,
+    "median_progress": 0.2155055948348258
+   },
+   "rail_degradation": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 2.25,
+    "median_progress": 0.03253650315227927
+   },
+   "connector_intermittent": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 1.85,
+    "median_progress": 0.025846242628458027
+   },
+   "sensor_drift": {
+    "n": 14,
+    "detected": 14,
+    "median_delay_s": 49.1,
+    "median_progress": 0.6479707182376608
+   }
+  },
+  "nominal": {},
+  "false_alarm_events": 0,
+  "test_hours": 12.757138888888885,
+  "false_alarms_per_10h": 0.0,
+  "detection_rate": 1.0,
+  "tau": 1.5789117000085207,
+  "window_auroc": 0.9512766670089398
+ },
+ "lead_vs_rules": {
+  "cell_resistance_rise": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 0.5999999999999996
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  },
+  "esc_oscillation": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": -30.199999999999996
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": -26.599999999999998
+   }
+  },
+  "esc_friction": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 23.45
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  },
+  "payload_overcurrent": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 0.6999999999999993
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  },
+  "rail_degradation": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 4.85
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  },
+  "connector_intermittent": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  },
+  "sensor_drift": {
+   "autoencoder": {
+    "n": 14,
+    "median_minus_rules_s": 14.000000000000002
+   },
+   "hybrid_rules_ae": {
+    "n": 14,
+    "median_minus_rules_s": 0.0
+   }
+  }
+ },
+ "int8": {
+  "bytes": 6056,
+  "score_corr": 0.9988905220870472,
+  "auroc_float": 0.9411052450931567,
+  "auroc_int8": 0.941285768220289,
+  "params": 1352,
+  "macs": 1280
+ },
+ "portability": {
+  "s1000_model_on_quad": {
+   "detection_rate": 1.0,
+   "false_alarms_per_10h": 22.208650269279886
+  },
+  "retrained_on_20_quad_flights": {
+   "detection_rate": 0.9714285714285714,
+   "false_alarms_per_10h": 13.32519016156793
+  },
+  "retrained_per_class": {
+   "cell_resistance_rise": 0.8,
+   "esc_oscillation": 1.0,
+   "esc_friction": 1.0,
+   "payload_overcurrent": 1.0,
+   "rail_degradation": 1.0,
+   "connector_intermittent": 1.0,
+   "sensor_drift": 1.0
+  }
+ },
+ "_details": {
+  "autoencoder": {
+   "cell_resistance_rise": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 281.8,
+     "progress_at_alarm": 1.0,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 38.6,
+     "progress_at_alarm": 0.6545760986833795,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 18.1,
+     "progress_at_alarm": 0.2642799770163,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 113.9,
+     "progress_at_alarm": 1.0,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 35.1,
+     "progress_at_alarm": 0.35504909358989023,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 172.10000000000002,
+     "progress_at_alarm": 1.0,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 23.700000000000003,
+     "progress_at_alarm": 0.23082234901705556,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 75.10000000000001,
+     "progress_at_alarm": 0.7707709296281541,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.6,
+     "progress_at_alarm": 0.29437533402195376,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.2,
+     "progress_at_alarm": 0.256983614303265,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 7.4,
+     "progress_at_alarm": 0.08717891375115647,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.7,
+     "progress_at_alarm": 0.41027283277142457,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.700000000000003,
+     "progress_at_alarm": 0.253622122366329,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.900000000000006,
+     "progress_at_alarm": 0.5211087634302142,
+     "explained_as": "battery"
+    }
+   ],
+   "esc_oscillation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 15.8,
+     "progress_at_alarm": 0.18140359269701442,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 15.200000000000001,
+     "progress_at_alarm": 0.2222556893938421,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.8,
+     "progress_at_alarm": 0.14604639089348018,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 20.8,
+     "progress_at_alarm": 0.22468141967948055,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.4,
+     "progress_at_alarm": 0.24358381736553109,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 15.0,
+     "progress_at_alarm": 0.14169877756704846,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.400000000000002,
+     "progress_at_alarm": 0.19891871079987733,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 13.3,
+     "progress_at_alarm": 0.1278612355881559,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.200000000000001,
+     "progress_at_alarm": 0.2012554882472793,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.400000000000002,
+     "progress_at_alarm": 0.16420289130727161,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 10.700000000000001,
+     "progress_at_alarm": 0.15565007599836952,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 20.5,
+     "progress_at_alarm": 0.23228054787441546,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 13.700000000000001,
+     "progress_at_alarm": 0.32131331523475865,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.8,
+     "progress_at_alarm": 0.11820115524286096,
+     "explained_as": "ESC B"
+    }
+   ],
+   "esc_friction": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 37.4,
+     "progress_at_alarm": 0.6786741660246092,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 152.20000000000002,
+     "progress_at_alarm": 1.0,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 73.2,
+     "progress_at_alarm": 0.8815492182084829,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 42.800000000000004,
+     "progress_at_alarm": 0.8994694600192179,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 56.6,
+     "progress_at_alarm": 0.5773215613462712,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 50.0,
+     "progress_at_alarm": 0.7050650427625179,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 92.10000000000001,
+     "progress_at_alarm": 1.0,
+     "explained_as": "ESC balance"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 51.6,
+     "progress_at_alarm": 0.5594115803311098,
+     "explained_as": "ESC balance"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 87.4,
+     "progress_at_alarm": 0.9957836042919121,
+     "explained_as": "ESC balance"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 81.5,
+     "progress_at_alarm": 0.870474028539145,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 77.0,
+     "progress_at_alarm": 0.8835755413151178,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 34.4,
+     "progress_at_alarm": 0.4111200603164047,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 28.3,
+     "progress_at_alarm": 0.7051816616943077,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 59.1,
+     "progress_at_alarm": 0.6276255642753978,
+     "explained_as": "ESC balance"
+    }
+   ],
+   "payload_overcurrent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 12.5,
+     "progress_at_alarm": 0.2515402469724317,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.9,
+     "progress_at_alarm": 0.17466595159793658,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.3,
+     "progress_at_alarm": 0.1861886792916447,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.6,
+     "progress_at_alarm": 0.19365782905077364,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.700000000000001,
+     "progress_at_alarm": 0.2401688092566946,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.8,
+     "progress_at_alarm": 0.18492152443687854,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 26.900000000000002,
+     "progress_at_alarm": 0.27104263334967976,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.3,
+     "progress_at_alarm": 0.2988035283433795,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.900000000000002,
+     "progress_at_alarm": 0.3477470795760681,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 29.0,
+     "progress_at_alarm": 0.34938780923473,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 6.800000000000001,
+     "progress_at_alarm": 0.06505751658736214,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 28.8,
+     "progress_at_alarm": 0.41683715405486915,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 30.900000000000002,
+     "progress_at_alarm": 0.3181066860621507,
+     "explained_as": "camera rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 8.9,
+     "progress_at_alarm": 0.08409894648279577,
+     "explained_as": "camera rail"
+    }
+   ],
+   "rail_degradation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.5,
+     "progress_at_alarm": 0.1438565634478907,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.1000000000000005,
+     "progress_at_alarm": 0.09176787427837134,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 6.7,
+     "progress_at_alarm": 0.14597511202908078,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 7.6000000000000005,
+     "progress_at_alarm": 0.11989193291898495,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 7.2,
+     "progress_at_alarm": 0.081664674105428,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.9,
+     "progress_at_alarm": 0.1571101991489051,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.5,
+     "progress_at_alarm": 0.09034432840180776,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 10.100000000000001,
+     "progress_at_alarm": 0.10561536244331306,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 6.5,
+     "progress_at_alarm": 0.08232525109833254,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 6.9,
+     "progress_at_alarm": 0.13451177481006146,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 6.5,
+     "progress_at_alarm": 0.08184614465180505,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.800000000000001,
+     "progress_at_alarm": 0.11452269433304692,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.600000000000001,
+     "progress_at_alarm": 0.0971229385275639,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.6000000000000005,
+     "progress_at_alarm": 0.13170454151235006,
+     "explained_as": "FC rail"
+    }
+   ],
+   "connector_intermittent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 4.6000000000000005,
+     "progress_at_alarm": 0.048035826478658214,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.0,
+     "progress_at_alarm": 0.10436966873927901,
+     "explained_as": "telemetry rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.027742180123440527,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.02395030513347553,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.5,
+     "progress_at_alarm": 0.0413838088323605,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 0.4,
+     "progress_at_alarm": 0.004247390797848472,
+     "explained_as": "ESC B"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.016576932419053163,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.0,
+     "progress_at_alarm": 0.013633391929665074,
+     "explained_as": "FC rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.016656901182689945,
+     "explained_as": "ESC A"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.04949637537490001,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.019655161179512163,
+     "explained_as": "telemetry rail"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.0318935338341362,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.7,
+     "progress_at_alarm": 0.05939388561198379,
+     "explained_as": "battery"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.6,
+     "progress_at_alarm": 0.04067274490869669,
+     "explained_as": "FC rail"
+    }
+   ],
+   "sensor_drift": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 55.400000000000006,
+     "progress_at_alarm": 0.6148137712872942,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 22.400000000000002,
+     "progress_at_alarm": 0.5399950644667251,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 53.2,
+     "progress_at_alarm": 0.6160022469032589,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 48.1,
+     "progress_at_alarm": 0.9122569273754308,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 152.4,
+     "progress_at_alarm": 1.0,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 56.7,
+     "progress_at_alarm": 0.5837071626315311,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 170.70000000000002,
+     "progress_at_alarm": 1.0,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 44.2,
+     "progress_at_alarm": 0.80955358604116,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 66.8,
+     "progress_at_alarm": 0.9144062261709873,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 103.2,
+     "progress_at_alarm": 0.9679805904279414,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 152.3,
+     "progress_at_alarm": 1.0,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 86.5,
+     "progress_at_alarm": 0.8353912865503531,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.7,
+     "progress_at_alarm": 0.6558365696817717,
+     "explained_as": "pack current"
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 33.1,
+     "progress_at_alarm": 0.7341738293662495,
+     "explained_as": "pack current"
+    }
+   ]
+  },
+  "physics_rules": {
+   "cell_resistance_rise": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 281.7,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 37.800000000000004,
+     "progress_at_alarm": 0.6410097546692162
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.7,
+     "progress_at_alarm": 0.25843953553527677
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 113.9,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.900000000000002,
+     "progress_at_alarm": 0.2518724339141956
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 171.9,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 23.5,
+     "progress_at_alarm": 0.22887448109286096
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 58.2,
+     "progress_at_alarm": 0.5973218123083698
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.3,
+     "progress_at_alarm": 0.15400191085407766
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.8,
+     "progress_at_alarm": 0.2510072511799333
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.9,
+     "progress_at_alarm": 0.06950751231511125
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.8,
+     "progress_at_alarm": 0.2898933788444797
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.100000000000001,
+     "progress_at_alarm": 0.14290383544498741
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.7,
+     "progress_at_alarm": 0.5186213707646762
+    }
+   ],
+   "esc_oscillation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 42.400000000000006,
+     "progress_at_alarm": 0.48680457787046916
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 44.0,
+     "progress_at_alarm": 0.6433717324558587
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 34.800000000000004,
+     "progress_at_alarm": 0.43071308500789074
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 80.80000000000001,
+     "progress_at_alarm": 0.872800899524136
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 26.0,
+     "progress_at_alarm": 0.5555420396055972
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 53.7,
+     "progress_at_alarm": 0.5072816236900336
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 48.0,
+     "progress_at_alarm": 0.5822011047801287
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 91.10000000000001,
+     "progress_at_alarm": 0.8758013956451883
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 37.9,
+     "progress_at_alarm": 0.6810341968367754
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 53.300000000000004,
+     "progress_at_alarm": 0.5336593967486327
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 33.9,
+     "progress_at_alarm": 0.49313435292941366
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 65.5,
+     "progress_at_alarm": 0.7421646773548396
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 36.4,
+     "progress_at_alarm": 0.8537083704047601
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 44.1,
+     "progress_at_alarm": 0.5319051985928742
+    }
+   ],
+   "esc_friction": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 32.7,
+     "progress_at_alarm": 0.593386236069645
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 55.7,
+     "progress_at_alarm": 0.6237610175144898
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 50.400000000000006,
+     "progress_at_alarm": 0.6069683141763325
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.8,
+     "progress_at_alarm": 0.3740784202883663
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 50.1,
+     "progress_at_alarm": 0.5110213820397207
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.1,
+     "progress_at_alarm": 0.2975374480457826
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 30.8,
+     "progress_at_alarm": 0.5724796000645687
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 49.900000000000006,
+     "progress_at_alarm": 0.540981353847333
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 63.300000000000004,
+     "progress_at_alarm": 0.7212025417812132
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 49.900000000000006,
+     "progress_at_alarm": 0.5329650800503477
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 28.3,
+     "progress_at_alarm": 0.324742698950881
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 32.6,
+     "progress_at_alarm": 0.38960796413705795
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.5,
+     "progress_at_alarm": 0.6104929580039059
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 48.900000000000006,
+     "progress_at_alarm": 0.5193044008979181
+    }
+   ],
+   "payload_overcurrent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 10.4,
+     "progress_at_alarm": 0.20928148548106318
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.200000000000001,
+     "progress_at_alarm": 0.1664601686369597
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.700000000000001,
+     "progress_at_alarm": 0.16791248991332375
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.3,
+     "progress_at_alarm": 0.2123634148113597
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.700000000000001,
+     "progress_at_alarm": 0.2401688092566946
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.100000000000001,
+     "progress_at_alarm": 0.1739516034957078
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.700000000000003,
+     "progress_at_alarm": 0.21864777485829184
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.200000000000003,
+     "progress_at_alarm": 0.23609167671575662
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 22.3,
+     "progress_at_alarm": 0.31143613954001276
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 30.0,
+     "progress_at_alarm": 0.36143566472558275
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 7.7,
+     "progress_at_alarm": 0.07366807025333653
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 25.5,
+     "progress_at_alarm": 0.3690745634860821
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 36.7,
+     "progress_at_alarm": 0.37781603166604955
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.0,
+     "progress_at_alarm": 0.08504387846574853
+    }
+   ],
+   "rail_degradation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.3000000000000003,
+     "progress_at_alarm": 0.04128057907635124
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.6,
+     "progress_at_alarm": 0.028789921342234147
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.1,
+     "progress_at_alarm": 0.04575339332254771
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.3000000000000003,
+     "progress_at_alarm": 0.036283084962324394
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.02495309486554745
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.1,
+     "progress_at_alarm": 0.04919612296581877
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.8000000000000003,
+     "progress_at_alarm": 0.02662780205526966
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.7,
+     "progress_at_alarm": 0.028233809762073785
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.1,
+     "progress_at_alarm": 0.02659738881638436
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.04678670428176051
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.8,
+     "progress_at_alarm": 0.022665086211269093
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.9000000000000001,
+     "progress_at_alarm": 0.03751605504013606
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.7,
+     "progress_at_alarm": 0.027315826460877345
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.9000000000000001,
+     "progress_at_alarm": 0.0446854694416902
+    }
+   ],
+   "connector_intermittent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 4.6000000000000005,
+     "progress_at_alarm": 0.048035826478658214
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.6,
+     "progress_at_alarm": 0.05427222774442508
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.027742180123440527
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.02395030513347553
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.0,
+     "progress_at_alarm": 0.023647890761348857
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 0.4,
+     "progress_at_alarm": 0.004247390797848472
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.016576932419053163
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.0,
+     "progress_at_alarm": 0.013633391929665074
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.016656901182689945
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.04949637537490001
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.019655161179512163
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.0318935338341362
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.0,
+     "progress_at_alarm": 0.03125993979578094
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.037544072223412335
+    }
+   ],
+   "sensor_drift": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.7,
+     "progress_at_alarm": 0.4627749866909778
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.1,
+     "progress_at_alarm": 0.41222837510629456
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 35.7,
+     "progress_at_alarm": 0.4133699288429764
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 211.60000000000002,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 220.10000000000002,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 33.6,
+     "progress_at_alarm": 0.3459005408186851
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 81.60000000000001,
+     "progress_at_alarm": 0.8016113524070885
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 34.9,
+     "progress_at_alarm": 0.6392176505166625
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 56.5,
+     "progress_at_alarm": 0.7734124517763591
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 93.10000000000001,
+     "progress_at_alarm": 0.8732460558996255
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 64.5,
+     "progress_at_alarm": 0.7053811836786488
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 68.0,
+     "progress_at_alarm": 0.6567237859586591
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 27.400000000000002,
+     "progress_at_alarm": 0.4309333815175191
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 18.2,
+     "progress_at_alarm": 0.40368470376029425
+    }
+   ]
+  },
+  "hybrid_rules_ae": {
+   "cell_resistance_rise": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 281.7,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 37.800000000000004,
+     "progress_at_alarm": 0.6410097546692162
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.7,
+     "progress_at_alarm": 0.25843953553527677
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 113.9,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.900000000000002,
+     "progress_at_alarm": 0.2518724339141956
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 171.9,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 23.5,
+     "progress_at_alarm": 0.22887448109286096
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 58.2,
+     "progress_at_alarm": 0.5973218123083698
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.3,
+     "progress_at_alarm": 0.15400191085407766
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 16.8,
+     "progress_at_alarm": 0.2510072511799333
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 5.9,
+     "progress_at_alarm": 0.06950751231511125
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.8,
+     "progress_at_alarm": 0.2898933788444797
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.100000000000001,
+     "progress_at_alarm": 0.14290383544498741
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.7,
+     "progress_at_alarm": 0.5186213707646762
+    }
+   ],
+   "esc_oscillation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.200000000000003,
+     "progress_at_alarm": 0.24340228893523458
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.200000000000003,
+     "progress_at_alarm": 0.2807440287080111
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 15.100000000000001,
+     "progress_at_alarm": 0.1868898730925043
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 22.200000000000003,
+     "progress_at_alarm": 0.23980420754252252
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.5,
+     "progress_at_alarm": 0.3098215220877369
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.0,
+     "progress_at_alarm": 0.17948511825159474
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.700000000000003,
+     "progress_at_alarm": 0.23894503675351117
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 25.8,
+     "progress_at_alarm": 0.24803156978755056
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 13.0,
+     "progress_at_alarm": 0.2336001202870206
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 20.400000000000002,
+     "progress_at_alarm": 0.204252376991972
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 13.100000000000001,
+     "progress_at_alarm": 0.19056224257744306
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 26.8,
+     "progress_at_alarm": 0.30366432600167487
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 15.9,
+     "progress_at_alarm": 0.3729110738855958
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 12.100000000000001,
+     "progress_at_alarm": 0.1459422426978181
+    }
+   ],
+   "esc_friction": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 32.7,
+     "progress_at_alarm": 0.593386236069645
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 55.7,
+     "progress_at_alarm": 0.6237610175144898
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 50.400000000000006,
+     "progress_at_alarm": 0.6069683141763325
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.8,
+     "progress_at_alarm": 0.3740784202883663
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 50.1,
+     "progress_at_alarm": 0.5110213820397207
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.1,
+     "progress_at_alarm": 0.2975374480457826
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 30.8,
+     "progress_at_alarm": 0.5724796000645687
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 49.900000000000006,
+     "progress_at_alarm": 0.540981353847333
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 63.300000000000004,
+     "progress_at_alarm": 0.7212025417812132
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 49.900000000000006,
+     "progress_at_alarm": 0.5329650800503477
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 28.3,
+     "progress_at_alarm": 0.324742698950881
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 32.6,
+     "progress_at_alarm": 0.38960796413705795
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 24.5,
+     "progress_at_alarm": 0.6104929580039059
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 48.900000000000006,
+     "progress_at_alarm": 0.5193044008979181
+    }
+   ],
+   "payload_overcurrent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 10.4,
+     "progress_at_alarm": 0.20928148548106318
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.200000000000001,
+     "progress_at_alarm": 0.1664601686369597
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 14.700000000000001,
+     "progress_at_alarm": 0.16791248991332375
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.3,
+     "progress_at_alarm": 0.2123634148113597
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.700000000000001,
+     "progress_at_alarm": 0.2401688092566946
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 11.100000000000001,
+     "progress_at_alarm": 0.1739516034957078
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 21.700000000000003,
+     "progress_at_alarm": 0.21864777485829184
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 19.200000000000003,
+     "progress_at_alarm": 0.23609167671575662
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 22.3,
+     "progress_at_alarm": 0.31143613954001276
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 30.0,
+     "progress_at_alarm": 0.36143566472558275
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 7.7,
+     "progress_at_alarm": 0.07366807025333653
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 25.5,
+     "progress_at_alarm": 0.3690745634860821
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 36.7,
+     "progress_at_alarm": 0.37781603166604955
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 9.0,
+     "progress_at_alarm": 0.08504387846574853
+    }
+   ],
+   "rail_degradation": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.3000000000000003,
+     "progress_at_alarm": 0.04128057907635124
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.6,
+     "progress_at_alarm": 0.028789921342234147
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.1,
+     "progress_at_alarm": 0.04575339332254771
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.3000000000000003,
+     "progress_at_alarm": 0.036283084962324394
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.02495309486554745
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.1,
+     "progress_at_alarm": 0.04919612296581877
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.8000000000000003,
+     "progress_at_alarm": 0.02662780205526966
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.7,
+     "progress_at_alarm": 0.028233809762073785
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.1,
+     "progress_at_alarm": 0.02659738881638436
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.04678670428176051
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.8,
+     "progress_at_alarm": 0.022665086211269093
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.9000000000000001,
+     "progress_at_alarm": 0.03751605504013606
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.7,
+     "progress_at_alarm": 0.027315826460877345
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.9000000000000001,
+     "progress_at_alarm": 0.0446854694416902
+    }
+   ],
+   "connector_intermittent": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 4.6000000000000005,
+     "progress_at_alarm": 0.048035826478658214
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.6,
+     "progress_at_alarm": 0.05427222774442508
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.027742180123440527
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.02395030513347553
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.0,
+     "progress_at_alarm": 0.023647890761348857
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 0.4,
+     "progress_at_alarm": 0.004247390797848472
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.3,
+     "progress_at_alarm": 0.016576932419053163
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.0,
+     "progress_at_alarm": 0.013633391929665074
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.016656901182689945
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.2,
+     "progress_at_alarm": 0.04949637537490001
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 1.7000000000000002,
+     "progress_at_alarm": 0.019655161179512163
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.0318935338341362
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 3.0,
+     "progress_at_alarm": 0.03125993979578094
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 2.4000000000000004,
+     "progress_at_alarm": 0.037544072223412335
+    }
+   ],
+   "sensor_drift": [
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 41.7,
+     "progress_at_alarm": 0.4627749866909778
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 17.1,
+     "progress_at_alarm": 0.41222837510629456
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 35.7,
+     "progress_at_alarm": 0.4133699288429764
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 211.60000000000002,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 220.10000000000002,
+     "progress_at_alarm": 1.0
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 33.6,
+     "progress_at_alarm": 0.3459005408186851
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 81.60000000000001,
+     "progress_at_alarm": 0.8016113524070885
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 34.9,
+     "progress_at_alarm": 0.6392176505166625
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 56.5,
+     "progress_at_alarm": 0.7734124517763591
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 93.10000000000001,
+     "progress_at_alarm": 0.8732460558996255
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 64.5,
+     "progress_at_alarm": 0.7053811836786488
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 68.0,
+     "progress_at_alarm": 0.6567237859586591
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 27.400000000000002,
+     "progress_at_alarm": 0.4309333815175191
+    },
+    {
+     "detected": true,
+     "false_alarm_before": false,
+     "delay_s": 18.2,
+     "progress_at_alarm": 0.40368470376029425
+    }
+   ]
+  }
+ }
+}

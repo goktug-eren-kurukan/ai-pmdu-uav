@@ -24,6 +24,7 @@ The machine-learning and energy-estimation side of the PMDU: virtual vehicle, fe
 | `seeds.py` | Retrains the autoencoder with five seeds (mean ± s.d.) | `out/seeds.json` |
 | `export_mcu.py` | Writes INT8 weights and all constants to a C header, compiles the C code and compares it with Python | `firmware_ref/pmdu_model_data.h`, `out/mcu_check.json` |
 | `energy_eval.py` | Checks the energy estimator against ER-7 in four scenarios | `out/energy_results.json`, `out/figures/fig_energy.png` |
+| `reevaluate.py` | Re-evaluates every detector with protocol v3 without retraining the autoencoder; refits the physics rules | `out/results.json` (previous kept as `results_v2.json`) |
 | `analysis.py` | Data-analysis functions (effect sizes, correlation, threshold sensitivity, explanation accuracy) | `out/analysis/*` |
 | `figures.py` | Report figures | `out/figures/*` |
 | `ui_data.py` | Data of six flights for the interface replay | `../ui/demo_data.js` |
@@ -57,23 +58,28 @@ python -m scripts.ui_data
 python -m pytest -q tests
 ```
 
-## Results (simulated, 12.8 h of test flights, S1000 class)
+## Results (simulated, S1000 class, single training run, evaluation protocol v3)
 
-Every detector was tuned with the same rule: zero false alarms on the validation flights, 5-window smoothing, 3-window persistence.
+Learned and rule-based detectors are tuned to zero alarms on the validation flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Re-run with `python -m scripts.reevaluate`.
 
-| Detector | Faulty flights detected | False alarms / 10 h | Delay on ESC oscillation |
+| Detector | Faulty flights detected | Nominal false alarms (2.99 h) | Delay on ESC oscillation |
 |---|---|---|---|
-| Fixed thresholds | 0.59 | 18.0 | 99 s |
-| Sag-compensated thresholds | 0.23 | 1.6 | not detected |
-| Isolation forest | 0.01 | 0 | not detected |
-| z-score (max) | 0.83 | 0 | 28 s |
-| Autoencoder (5 seeds) | 0.97 ± 0.02 | 1.3 ± 1.1 | 15 ± 1 s |
-| Physics rules | 1.00 | 0 | 44 s |
-| **Hybrid (5 seeds)** | **1.00 ± 0** | **0 ± 0** | **20 ± 1 s** |
+| Fixed thresholds (preset) | 56/98 | 19 | 99 s (6/14) |
+| Sag-compensated (preset) | 23/98 | 2 | not detected |
+| Isolation forest | 1/98 | 0 | not detected |
+| z-score (max) | 81/98 | 0 | 28 s |
+| Autoencoder | 98/98 | 0 | 14 s |
+| Physics rules | 98/98 | 0 | 44 s |
+| **Hybrid** | **98/98** | **0** | **19 s** |
 
-**MCU (ST Edge AI Core v4.1.0, STM32):** 1,352 MACC, 1,568 B of weights, 400 B of RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Report: `../docs/st_reports/`.
+- Zero events in 2.99 h only bound the false-alarm rate at about 10 per 10 h (one-sided 95 %). ER-6 (≤ 1 per 10 h) needs at least 30 h of nominal bench data.
+- Hybrid vs rules, paired per flight: earlier on all 14 ESC-oscillation flights (median gain 26.6 s), same time on the other 84.
+- Hybrid vs sag-compensated thresholds (ER-6 clause 3): earlier in 20/98 flights counting only flights both detected; 95/98 counting flights only the hybrid detected.
+- Five-seed study (`seeds.py`, earlier protocol): autoencoder alone 0.97 ± 0.02 detection, hybrid 1.00 in every seed.
 
-**Energy (ER-7):** with a known capacity, SoC error ≤ 1.3 % and remaining-time error ≤ 7 %. With an 8 % aged pack the capacity must be learned from the last three flights (mean 9 %, worst 21 %).
+**MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
+
+**Energy (ER-7):** remaining-time target met in 6/6 discharges with a known capacity, 0/6 with the label capacity of an 8 % aged pack, 4/6 with capacity learned over three flights (worst over-estimate 15 s). The capacity learner still uses the simulator's reference current.
 
 ## Known limits
 
@@ -82,3 +88,6 @@ Every detector was tuned with the same rule: zero false alarms on the validation
 3. The S1000 model applied to the 4S quadcopter without retraining gave about 22 false alarms per 10 h. Each vehicle must be recalibrated on its own nominal flights.
 4. The autoencoder alone names the right ESC branch in only 61–70 % of alarmed windows, so the branch is taken from the rules (`detectors.explain`, `pmdu_step` in C); the combined explanation is right in 99.5–100 %.
 5. Execution time on the board has not been measured yet.
+6. Faults in the simulated set start after 70 s and the resistance reference freezes at 60 s; earlier faults are not covered.
+7. INT8 inputs above about +6.3 saturate; alarm-level float/INT8 differences over the whole test set are still to be checked.
+8. The simulated ESC oscillation is an 8–40 Hz current modulation; bench tests must produce the same kind of fault or be labelled separately.
