@@ -125,5 +125,133 @@
    "share": 0.9896146846342705
   }
  },
- "definition": "On every S1000 test fault flight, take the windows where the deployed hybrid alarm is active after onset\n(hybrid score above tau_hybrid for 3 consecutive windows) and check the sub-system the explanation names:\n  * ae_only      : group with the largest autoencoder error\n  * ae_branchfix : D.explain  - AE group, ESC branch taken from the rules when the AE names an ESC group\n  * driver       : D.explain_driver - the branch that drives the hybrid score explains it\n                   (top rule's sub-system if the rules are the larger term, otherwise ae_branchfix)\nA window is correct only if the named group is the faulty one; for ESC faults it must also be the faulty branch\n(ESC A or ESC B). Results go to out/analysis/explanation_end_to_end.json."
+ "first_alarm": {
+  "ae_only": {
+   "cell_resistance_rise": {
+    "correct": 13,
+    "flights": 14,
+    "share": 0.9285714285714286
+   },
+   "esc_oscillation": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "esc_friction": {
+    "correct": 7,
+    "flights": 14,
+    "share": 0.5
+   },
+   "payload_overcurrent": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "rail_degradation": {
+    "correct": 9,
+    "flights": 14,
+    "share": 0.6428571428571429
+   },
+   "connector_intermittent": {
+    "correct": 4,
+    "flights": 14,
+    "share": 0.2857142857142857
+   },
+   "sensor_drift": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "all": {
+    "correct": 75,
+    "flights": 98,
+    "share": 0.7653061224489796
+   }
+  },
+  "ae_branchfix": {
+   "cell_resistance_rise": {
+    "correct": 13,
+    "flights": 14,
+    "share": 0.9285714285714286
+   },
+   "esc_oscillation": {
+    "correct": 12,
+    "flights": 14,
+    "share": 0.8571428571428571
+   },
+   "esc_friction": {
+    "correct": 13,
+    "flights": 14,
+    "share": 0.9285714285714286
+   },
+   "payload_overcurrent": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "rail_degradation": {
+    "correct": 9,
+    "flights": 14,
+    "share": 0.6428571428571429
+   },
+   "connector_intermittent": {
+    "correct": 4,
+    "flights": 14,
+    "share": 0.2857142857142857
+   },
+   "sensor_drift": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "all": {
+    "correct": 79,
+    "flights": 98,
+    "share": 0.8061224489795918
+   }
+  },
+  "driver": {
+   "cell_resistance_rise": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "esc_oscillation": {
+    "correct": 12,
+    "flights": 14,
+    "share": 0.8571428571428571
+   },
+   "esc_friction": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "payload_overcurrent": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "rail_degradation": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "connector_intermittent": {
+    "correct": 6,
+    "flights": 14,
+    "share": 0.42857142857142855
+   },
+   "sensor_drift": {
+    "correct": 14,
+    "flights": 14,
+    "share": 1.0
+   },
+   "all": {
+    "correct": 88,
+    "flights": 98,
+    "share": 0.8979591836734694
+   }
+  }
+ },
+ "definition": "On every S1000 test fault flight, take the windows where the deployed hybrid alarm is active after onset\n(hybrid score above tau_hybrid for 3 consecutive windows) and check the sub-system the explanation names:\n  * ae_only      : group with the largest autoencoder error\n  * ae_branchfix : D.explain  - AE group, ESC branch taken from the rules when the AE names an ESC group\n  * driver       : D.explain_driver - the branch that drives the hybrid score explains it\n                   (top rule's sub-system if the rules are the larger term, otherwise ae_branchfix)\nA window is correct only if the named group is the faulty one; for ESC faults it must also be the faulty branch\n(ESC A or ESC B). Two views: all active alarm windows, and the FIRST window of the first alarm event after onset\n(what the operator sees when the warning appears; one sample per detected flight).\nResults go to out/analysis/explanation_end_to_end.json."
 }

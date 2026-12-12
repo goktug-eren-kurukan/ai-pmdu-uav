@@ -952,6 +952,38 @@
    "all": 0.9896146846342705
   }
  },
+ "explanation_first_alarm": {
+  "ae_only": {
+   "cell_resistance_rise": "13/14",
+   "esc_oscillation": "14/14",
+   "esc_friction": "7/14",
+   "payload_overcurrent": "14/14",
+   "rail_degradation": "9/14",
+   "connector_intermittent": "4/14",
+   "sensor_drift": "14/14",
+   "all": "75/98"
+  },
+  "ae_branchfix": {
+   "cell_resistance_rise": "13/14",
+   "esc_oscillation": "12/14",
+   "esc_friction": "13/14",
+   "payload_overcurrent": "14/14",
+   "rail_degradation": "9/14",
+   "connector_intermittent": "4/14",
+   "sensor_drift": "14/14",
+   "all": "79/98"
+  },
+  "driver": {
+   "cell_resistance_rise": "14/14",
+   "esc_oscillation": "12/14",
+   "esc_friction": "14/14",
+   "payload_overcurrent": "14/14",
+   "rail_degradation": "14/14",
+   "connector_intermittent": "6/14",
+   "sensor_drift": "14/14",
+   "all": "88/98"
+  }
+ },
  "window_auroc": {
   "fixed_thresholds": 0.6506952778056658,
   "sag_compensated": 0.5446729530347687,

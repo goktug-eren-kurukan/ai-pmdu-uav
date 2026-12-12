@@ -334,8 +334,12 @@ def main():
     S["esc_branch_accuracy_given_esc"] = esc_branch_accuracy(A)   # branch only, ESC family assumed known
     e2e = os.path.join(AN, "explanation_end_to_end.json")
     if os.path.exists(e2e):                                         # from scripts/explain_eval.py
-        S["explanation_end_to_end"] = {m: {k: v["share"] for k, v in d.items()}
-                                       for m, d in json.load(open(e2e)).items() if m != "definition"}
+        E2 = json.load(open(e2e))
+        S["explanation_end_to_end"] = {m: {k: v["share"] for k, v in E2[m].items()}
+                                       for m in ("ae_only", "ae_branchfix", "driver")}
+        if "first_alarm" in E2:
+            S["explanation_first_alarm"] = {m: {k: f'{v["correct"]}/{v["flights"]}' for k, v in d.items()}
+                                            for m, d in E2["first_alarm"].items()}
     S["window_auroc"] = {k: A["results"][k].get("window_auroc") for k in
                          ["fixed_thresholds", "sag_compensated", "zscore_max", "isolation_forest", "physics_rules",
                           "autoencoder", "hybrid_rules_ae"]}

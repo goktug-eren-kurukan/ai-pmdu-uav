@@ -49,7 +49,9 @@ The machine-learning and energy-estimation side of the PMDU: virtual vehicle, fe
 ```bash
 pip install -r requirements.txt
 python -m scripts.make_dataset      # ~3 min
-python -m scripts.train_eval        # ~7 min
+python -m scripts.train_eval        # ~7 min, trains the autoencoder + INT8 model
+python -m scripts.reevaluate        # protocol v3 results (out/results.json); refits the rules
+python -m scripts.explain_eval      # end-to-end explanation accuracy, needed by analysis
 python -m scripts.seeds             # ~30 min, optional
 python -m scripts.export_mcu        # needs gcc
 python -m scripts.energy_eval
@@ -77,7 +79,7 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 - Hybrid vs rules, paired per flight: earlier on all 14 ESC-oscillation flights (median gain 26.6 s), same time on the other 84.
 - Hybrid vs sag-compensated thresholds (ER-6 clause 3): earlier in 20/98 flights counting only flights both detected; 95/98 counting flights only the hybrid detected.
 - Five-seed study (`seeds.py`, protocol v3): autoencoder alone 0.998 ± 0.004 detection but 1.2 ± 1.0 nominal alarms in 2.99 h; hybrid 1.00 detection and no nominal alarm in any seed.
-- Explanation, end to end (`explain_eval.py`): in active hybrid-alarm windows the named sub-system (and the ESC branch for ESC faults) is right in 85 % with the AE's top group alone, 95 % with the ESC branch taken from the rules, and 99.0 % with the deployed rule "the term that drives the hybrid score explains it" (`explain_driver`; intermittent connector 93.7 %, every other class ≥ 99.7 %). That rule was added after a review; confirm it on bench data.
+- Explanation, end to end (`explain_eval.py`): in active hybrid-alarm windows the named sub-system (and the ESC branch for ESC faults) is right in 85 % with the AE's top group alone, 95 % with the ESC branch taken from the rules, and 99.0 % with the deployed rule "the term that drives the hybrid score explains it" (`explain_driver`; 196,297 of 198,357 windows; intermittent connector 93.7 %, every other class ≥ 99.7 %). At the first alarm window it is right in 88 of 98 flights. That rule was added after a review; confirm it on bench data.
 - Portability (protocol v3): the S1000 autoencoder on the 4S quad raised 5 alarms in 1.0 h of nominal flights; retrained on 20 quad flights, 7. The model does not transfer; each vehicle needs its own nominal data.
 
 **MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Our own C reference (`firmware_ref/`) gives the same alarm flag as Python in every window of two 150 s test flights (0 of 3000 differ) and the same sub-system in 822 of 823 alarm windows; `tests/test_c_reference.py` checks this in CI. Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
@@ -89,7 +91,7 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 1. Fault models and noise levels are our assumptions.
 2. The physics rules were written with knowledge of the simulator and may perform worse on real data.
 3. The autoencoder does not transfer between vehicles (see Portability above). Each vehicle must be recalibrated on its own nominal flights.
-4. The autoencoder alone names the right ESC branch in only 61–70 % of alarmed windows, so the branch is taken from the rules (`detectors.explain`, `pmdu_step` in C); the combined explanation is right in 99.5–100 %.
+4. The explanation is less reliable at the very first alarm window (right in 88 of 98 flights; intermittent connector 6 of 14) than over the whole alarm (99.0 % of active alarm windows). Treat the first second of an alarm as provisional.
 5. Execution time on the board has not been measured yet.
 6. Faults in the simulated set start after 70 s and the resistance reference freezes at 60 s; earlier faults are not covered.
 7. INT8 inputs above about +6.3 saturate; alarm-level float/INT8 differences over the whole test set are still to be checked.

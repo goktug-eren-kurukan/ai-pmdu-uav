@@ -7,7 +7,9 @@ On every S1000 test fault flight, take the windows where the deployed hybrid ala
   * driver       : D.explain_driver - the branch that drives the hybrid score explains it
                    (top rule's sub-system if the rules are the larger term, otherwise ae_branchfix)
 A window is correct only if the named group is the faulty one; for ESC faults it must also be the faulty branch
-(ESC A or ESC B). Results go to out/analysis/explanation_end_to_end.json.
+(ESC A or ESC B). Two views: all active alarm windows, and the FIRST window of the first alarm event after onset
+(what the operator sees when the warning appears; one sample per detected flight).
+Results go to out/analysis/explanation_end_to_end.json.
 
 python -m scripts.explain_eval
 """
@@ -36,8 +38,10 @@ def main():
     groups = [g for g in D.GROUPS if g != "context"]
 
     res = {m: {} for m in ("ae_only", "ae_branchfix", "driver")}
+    first = {m: {} for m in res}
     for c in FAULT_TYPES:
         ok = {m: 0 for m in res}; n = 0
+        f_ok = {m: 0 for m in res}; f_n = 0
         for i, f in enumerate(flights):
             if f["split"] != "test" or f["preset"] != "s1000_6s" or f["fault"] != c:
                 continue
@@ -62,17 +66,32 @@ def main():
             ok["ae_branchfix"] += int(np.isin(fixed, wi).sum())
             ok["driver"] += int(np.isin(drv, wi).sum())
             n += len(w)
+            # first window of the first alarm event that starts after onset (w is in time order)
+            a0 = D.first_new_alarm(h, t_h, start=on)
+            if a0 is not None:
+                j = int(np.searchsorted(w, sel[a0]))
+                if j < len(w) and w[j] == sel[a0]:
+                    f_n += 1
+                    for m, v in (("ae_only", top), ("ae_branchfix", fixed), ("driver", drv)):
+                        f_ok[m] += int(v[j] in wi)
         for m in res:
             res[m][c] = dict(correct=ok[m], windows=n, share=ok[m] / max(n, 1))
+            first[m][c] = dict(correct=f_ok[m], flights=f_n, share=f_ok[m] / max(f_n, 1))
     for m in res:
         tot = sum(v["windows"] for v in res[m].values())
         res[m]["all"] = dict(correct=sum(v["correct"] for k, v in res[m].items()), windows=tot,
                              share=sum(v["correct"] for k, v in res[m].items()) / max(tot, 1))
+    for m in first:
+        tot = sum(v["flights"] for v in first[m].values())
+        first[m]["all"] = dict(correct=sum(v["correct"] for v in first[m].values()), flights=tot,
+                               share=sum(v["correct"] for v in first[m].values()) / max(tot, 1))
+    res["first_alarm"] = first
     res["definition"] = __doc__.strip().split("\n\n")[1]
     os.makedirs(os.path.join(OUT, "analysis"), exist_ok=True)
     json.dump(res, open(os.path.join(OUT, "analysis", "explanation_end_to_end.json"), "w"), indent=1)
     for m in ("ae_only", "ae_branchfix", "driver"):
         print(f"{m:13s}", "  ".join(f"{c[:10]} {v['share']:.3f}" for c, v in res[m].items()))
+        print(f"{'  first':13s}", "  ".join(f"{c[:10]} {v['correct']}/{v['flights']}" for c, v in first[m].items()))
 
 
 if __name__ == "__main__":

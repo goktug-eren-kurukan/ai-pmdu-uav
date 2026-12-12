@@ -35,6 +35,8 @@ cd ai
 pip install -r requirements.txt
 python -m scripts.make_dataset   # ~3 min, 306 simulated flights
 python -m scripts.train_eval     # ~7 min, all detectors + INT8 model
+python -m scripts.reevaluate     # protocol v3 results used in the report
+python -m scripts.explain_eval   # end-to-end explanation accuracy
 python -m pytest -q tests        # unit tests (seconds)
 ```
 

@@ -274,13 +274,20 @@ function render(){const r=rows[idx];if(!r)return;
   const st=$("stTxt");st.textContent=a?"WARNING":caution?"CAUTION":"NOMINAL";st.style.color=a?"var(--rd)":caution?"var(--am)":"var(--gr)";
   $("tHealth").textContent=st.textContent;$("tHealth").style.color=st.style.color;
   const crit=["ESC A","ESC B","FC rail","ESC balance"].includes(gn);
-  $("stSub").textContent=a?`${gn} anomaly · ${src}. ${crit?"Flight-critical: advise landing, power stays on.":"Isolation of the non-critical output requested."}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
+  /* what the alarm asks for depends on the sub-system: only the camera is a sheddable output */
+  const ACT={"camera rail":["Isolation of the camera output requested.","isolation requested"],
+    "battery":["Pack anomaly: advise landing, no output to isolate.","advise land"],
+    "pack current":["Current-sensor anomaly: energy estimate may be wrong, no output to isolate.","check current sensor"],
+    "telemetry rail":["Telemetry is P0: power stays on, check the radio.","telemetry kept on"],
+    "board":["Board temperature anomaly: no output to isolate.","check board"]};
+  const act=crit?["Flight-critical: advise landing, power stays on.","advise land"]:(ACT[gn]||["No output to isolate.","monitor"]);
+  $("stSub").textContent=a?`${gn} anomaly · ${src}. ${act[0]}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
   const ge=r[C.group_err_pct];
   GL.forEach((_,i)=>{const el=$("an"+i);el.className="an"+(a&&i===g?" w":caution&&i===g?" c":"");$("ab"+i).style.width=(ge?ge[i]:0)+"%";});
   CH.forEach((c,i)=>{const v=r[C[c.k]],[cl,tx]=chState(c,r,a);$("v"+i).textContent=v.toFixed(c.max>5?1:2)+" A";const t=$("t"+i);t.className="pill m "+cl;t.textContent=tx;spark(i,c);});
   const armed=!!r[C.armed];$("arm").textContent=armed?"ARMED":"DISARMED";$("arm").className="m"+(armed?" on":"");
   if(r[C.armed]!==lastArmed&&lastArmed!==-1)msg(r[C.t],0,armed?"Vehicle armed · parameters locked":"Vehicle disarmed · parameters unlocked");
-  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${src} · ${crit?"advise land":"isolation requested"}`);
+  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${src} · ${act[1]}`);
   if(!a&&lastAlarm)msg(r[C.t],0,"Alarm cleared");
   if(caution&&!lastCaution&&!a)msg(r[C.t],1,`Rising score · ${gn}`);
   lastAlarm=a;lastArmed=r[C.armed];lastCaution=caution;

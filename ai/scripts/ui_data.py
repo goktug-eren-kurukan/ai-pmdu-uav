@@ -51,8 +51,10 @@ def main():
         gm = np.vstack([D.smooth(ge[g]) for g in groups])
         r_term = D.smooth(pr(Xf)); a_term = D.smooth(((Z - Rr) ** 2).mean(1)) / tau_ae
         top_ae = np.argmax(np.vstack([ge[g] for g in groups]), 0)             # per window, as on the MCU
-        top_final = D.explain_driver(top_ae, pr.normalized(Xf), groups, r_term, a_term)
-        top_rule = np.where(r_term >= a_term, np.argmax(rmat, 0), -1)        # -1: the autoencoder drives the score
+        rn = pr.normalized(Xf)
+        top_final = D.explain_driver(top_ae, rn, groups, r_term, a_term)
+        # same per-window rule ranking as explain_driver / the MCU, so the shown rule matches the named sub-system
+        top_rule = np.where(r_term >= a_term, np.argmax(np.vstack([rn[k] for k in D.RULE_GROUP]), 0), -1)
         # energy estimate
         cells = 6
         est = EnergyEstimator(cells, meta["cap_ah"])
