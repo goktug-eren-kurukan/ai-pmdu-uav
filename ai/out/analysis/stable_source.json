@@ -1,0 +1,290 @@
+{
+  "synthetic": true,
+  "confirm_windows": 5,
+  "original": {
+    "flights": 98,
+    "misses": [],
+    "recent": {
+      "first_correct": 96,
+      "windows": 133244,
+      "changes": 36,
+      "wrong": 36,
+      "unknown": 0,
+      "never_correct": 0
+    },
+    "confirmed": {
+      "first_correct": 98,
+      "windows": 133244,
+      "changes": 0,
+      "wrong": 0,
+      "unknown": 0,
+      "never_correct": 0
+    },
+    "changed_or_incorrect": [
+      {
+        "seed": 1153,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": true,
+          "changes": 6,
+          "first_correct_s": 0.0,
+          "windows": 1834,
+          "wrong": 3,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 1834,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 1157,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": false,
+          "changes": 21,
+          "first_correct_s": 0.2,
+          "windows": 40,
+          "wrong": 27,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 40,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 1158,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": true,
+          "changes": 2,
+          "first_correct_s": 0.0,
+          "windows": 2502,
+          "wrong": 1,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 2502,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 1161,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": true,
+          "changes": 2,
+          "first_correct_s": 0.0,
+          "windows": 1961,
+          "wrong": 1,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 1961,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 1163,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": false,
+          "changes": 5,
+          "first_correct_s": 0.1,
+          "windows": 1861,
+          "wrong": 4,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 1861,
+          "wrong": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  },
+  "fresh": {
+    "flights": 98,
+    "misses": [],
+    "recent": {
+      "first_correct": 96,
+      "windows": 131231,
+      "changes": 126,
+      "wrong": 183,
+      "unknown": 0,
+      "never_correct": 1
+    },
+    "confirmed": {
+      "first_correct": 98,
+      "windows": 131231,
+      "changes": 17,
+      "wrong": 23,
+      "unknown": 65,
+      "never_correct": 0
+    },
+    "changed_or_incorrect": [
+      {
+        "seed": 31005,
+        "fault": "connector_intermittent",
+        "recent": {
+          "first_correct": true,
+          "changes": 1,
+          "first_correct_s": 0.0,
+          "windows": 5,
+          "wrong": 4,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 1,
+          "first_correct_s": 0.0,
+          "windows": 5,
+          "wrong": 0,
+          "unknown": 1
+        }
+      },
+      {
+        "seed": 31022,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": false,
+          "changes": 2,
+          "first_correct_s": null,
+          "windows": 8,
+          "wrong": 8,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 8,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 31064,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": false,
+          "changes": 121,
+          "first_correct_s": 4.5,
+          "windows": 2070,
+          "wrong": 170,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 16,
+          "first_correct_s": 0.0,
+          "windows": 2070,
+          "wrong": 23,
+          "unknown": 64
+        }
+      },
+      {
+        "seed": 31092,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": true,
+          "changes": 2,
+          "first_correct_s": 0.0,
+          "windows": 2490,
+          "wrong": 1,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 2490,
+          "wrong": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  },
+  "holdout": {
+    "flights": 35,
+    "misses": [],
+    "recent": {
+      "first_correct": 34,
+      "windows": 43271,
+      "changes": 7,
+      "wrong": 5,
+      "unknown": 0,
+      "never_correct": 0
+    },
+    "confirmed": {
+      "first_correct": 35,
+      "windows": 43271,
+      "changes": 0,
+      "wrong": 0,
+      "unknown": 0,
+      "never_correct": 0
+    },
+    "changed_or_incorrect": [
+      {
+        "seed": 42022,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": true,
+          "changes": 4,
+          "first_correct_s": 0.0,
+          "windows": 2200,
+          "wrong": 3,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 2200,
+          "wrong": 0,
+          "unknown": 0
+        }
+      },
+      {
+        "seed": 42029,
+        "fault": "esc_oscillation",
+        "recent": {
+          "first_correct": false,
+          "changes": 3,
+          "first_correct_s": 0.1,
+          "windows": 5,
+          "wrong": 2,
+          "unknown": 0
+        },
+        "confirmed": {
+          "first_correct": true,
+          "changes": 0,
+          "first_correct_s": 0.0,
+          "windows": 5,
+          "wrong": 0,
+          "unknown": 0
+        }
+      }
+    ]
+  }
+}
