@@ -1,0 +1,607 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+%  EEE 491 - Conceptual Design Report
+%  AI-Assisted Fault-Tolerant PMDU for Autonomous UAVs
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,multirow,array,xltabular}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[labelfont=bf]{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{pifont}
+\usepackage{microtype}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\titleformat*{\section}{\Large\bfseries\raggedright}
+\titleformat*{\subsection}{\large\bfseries\raggedright}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 2pt}{3pt plus 1pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 2pt minus 1pt}{2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+\setlength{\cftbeforesecskip}{2pt}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{6pt}
+\emergencystretch=1.5em
+
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{--}
+\newcommand{\pmark}{(\ding{51})}
+
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% colours for diagrams
+\definecolor{cPow}{HTML}{DCEBFA}   \definecolor{dPow}{HTML}{2F6DB5}
+\definecolor{cSen}{HTML}{FDE8D3}   \definecolor{dSen}{HTML}{D1741F}
+\definecolor{cPro}{HTML}{F9D9D9}   \definecolor{dPro}{HTML}{B53A3A}
+\definecolor{cCtl}{HTML}{DFF1DC}   \definecolor{dCtl}{HTML}{3C8A36}
+\definecolor{cAI}{HTML}{E9E1F6}    \definecolor{dAI}{HTML}{6E4AA8}
+\definecolor{cCom}{HTML}{D9F0F0}   \definecolor{dCom}{HTML}{2A8585}
+\definecolor{cExt}{HTML}{F2F2F2}   \definecolor{dExt}{HTML}{666666}
+
+\begin{document}
+
+% ======================= TITLE PAGE =============================
+\begin{titlepage}
+\centering
+{\large Gazi University\par}
+{\large Department of Electrical and Electronics Engineering\par}
+\vspace{2.2cm}
+{\Large\bfseries EEE 491 Conceptual Design Report\par}
+\vspace{2.0cm}
+{\LARGE\bfseries AI-Assisted Fault-Tolerant Power Management\\[4pt] and Distribution Unit for Autonomous UAVs\par}
+\vspace{2.2cm}
+{\large\bfseries Team Members\par}
+\vspace{0.4cm}
+{\large
+Melih ULUBA\c{S} (22111010070)\\[3pt]
+G\"oktu\u{g} Eren KURUKAN (23111010056)\\[3pt]
+Yusuf \c{C}EL\.{I}K (22111010074)\\[3pt]
+Ahmet Efe G\"URSOY (22111010027)\par}
+\vspace{1.6cm}
+{\large\textbf{Advisor:} Assoc.\ Prof.\ Dr.\ Korhan KAYI\c{S}LI\par}
+\vfill
+{\large November 22, 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ======================= CONTENTS ===============================
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{CONTENTS}
+\tableofcontents
+\thispagestyle{plain}
+\vspace{0.2cm}
+
+% ======================= SUMMARY ================================
+\section*{SUMMARY}
+\addcontentsline{toc}{section}{SUMMARY}
+
+Autonomous unmanned aerial vehicles (UAVs) draw all on-board power from a single battery, while conventional power distribution boards and power modules only measure the battery or trip at fixed thresholds, so developing faults (rising cell resistance, abnormal electronic speed controller (ESC) or motor current, overloaded payload lines) are noticed only when they become critical. This report presents the conceptual design of an AI-assisted, fault-tolerant Power Management and Distribution Unit (PMDU) for 3S--6S multirotors, with the DJI S1000 octocopter as 6S reference, that closes this gap.
+
+The selected concept has two layers. The deterministic layer uses eFuse current limits and on-chip comparators that are locked at start-up, so short-circuit, over-current, under-voltage and over-temperature faults are isolated without depending on the AI or the running firmware. The diagnostic layer is a quantized anomaly model (TinyML) on the same microcontroller (MCU); it learns normal electrical behaviour and warns when the signals drift. An energy estimator and a priority table drive load shedding, and health data are sent to the flight controller.
+
+No public dataset contains UAV power-bus branch currents with injected electrical faults, so the model will use public battery, flight-log and motor-current data plus an openly released fault-injection dataset recorded by the PMDU. Ten engineering and seven marketing requirements are set as preliminary targets, nine sub-systems are defined, and the concept was selected from three alternatives with weighted decision matrices. Validation will use bench fault injection and hardware-in-the-loop (HIL) runs against threshold-based monitoring.
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ================================================================
+\section{INTRODUCTION, NEEDS IDENTIFICATION, PROBLEM STATEMENT AND OBJECTIVES}
+
+\subsection{Needs Identification}
+Multirotor and small fixed-wing UAVs are increasingly used for inspection, logistics and emergency response. Propulsion, flight control, telemetry, navigation and payload are all supplied from one lithium-polymer (LiPo) battery through a power distribution board (PDB). A failure on this path usually ends the flight. In US military UAV mishap data summarized in \cite{allouch2019}, loss of electrical power was a factor in 37\% of accidents, more often than autopilot failures (26\%) or pilot error (17\%).
+
+Commercial power modules measure only battery voltage and total current \cite{pm02d}, autopilots trigger a return-to-launch (RTL) or landing at voltage or capacity thresholds, at best sag-compensated with an internal-resistance estimate \cite{apfailsafe,px4battery}, and ESC telemetry reports per-motor current without protecting the branch \cite{esctelem}. None of them switches branches or recognizes a developing electrical fault.
+
+\subsection{Problem Statement}
+Reliable power distribution and management are critical for the safe operation of autonomous UAVs. Conventional power distribution systems route power to the on-board subsystems but monitor only the total battery voltage and current. Without branch-level sensing, active load control and fault diagnosis, developing problems such as abnormal power draw, voltage fluctuations and progressive electrical faults often stay unnoticed until they become critical failures that affect the avionics and flight safety.
+
+This project addresses these limitations with a configurable, AI-assisted PMDU for autonomous multirotor UAVs using 3S--6S LiPo batteries. Instead of targeting a single aircraft, the PMDU is a flexible power architecture for the voltage and load profiles of this class. The DJI S1000 octocopter (6S, 40~A ESCs, 1500~W hover, 4000~W peak) \cite{s1000} serves only as the 6S upper-bound reference for realistic electrical values, with the avionics of the S1000 research UAV in \cite{douklias2022}. The prototype does not reproduce the S1000 power bus, which would need eight propulsion branches and about 200~A. It has five independently monitored outputs: two ESC outputs, one flight-controller (FC) output, one telemetry-radio output and one camera/payload output. Two ESC branches keep the board current within a manageable rating while still allowing branch-to-branch comparison, and the architecture can be extended to four or eight branches. All ratings at this stage are preliminary.
+
+The core engineering problem is to integrate real-time monitoring, power regulation, deterministic protection and intelligent diagnostics into a compact, reliable and experimentally verifiable PCB-based system that
+\begin{itemize}[nosep]
+  \item measures pack and branch voltages, currents and temperatures continuously;
+  \item provides regulated avionics rails, including an MCU-adjustable camera output, and protects all outputs with deterministic hardware;
+  \item detects developing abnormal electrical patterns earlier than fixed thresholds with an embedded TinyML model;
+  \item disconnects non-critical loads by priority and transmits power and health information to the flight controller.
+\end{itemize}
+Since machine-learning (ML) inference is neither deterministic nor guaranteed to be correct, the AI layer stays strictly advisory and never delays or overrides the hardware protection.
+
+\subsection{Goals And Objectives}
+The goal is to develop and validate a PMDU prototype, raised to technology readiness level (TRL) 4 (validation in a laboratory/HIL environment), or TRL~5 if a motor test stand is added. The specific objectives are:
+\begin{enumerate}
+  \item \textbf{Hardware:} a PMDU board with a monitored battery input, two ESC branches and three regulated avionics outputs (one MCU-adjustable), with soft start and deterministic protection independent of the AI task.
+  \item \textbf{Sensing:} voltage, current and temperature for diagnosis, with a separate analog path for protection.
+  \item \textbf{TinyML:} a dataset from public sources and own fault-injection recordings, and a quantized unsupervised model running on the MCU.
+  \item \textbf{Energy and integration:} state of charge (SoC), internal resistance and remaining time, prioritized load shedding, data exchange with the flight controller, and a monitoring/configuration interface.
+  \item \textbf{Validation:} a fault-injection bench and HIL set-up comparing detection, false alarms and lead time with threshold-based monitoring.
+\end{enumerate}
+
+The team and responsibilities are: \textbf{Melih Ulubaş}: power architecture, MOSFET/eFuse switching and analog stages; \textbf{Göktuğ Eren Kurukan}: data pipeline, anomaly-detection model and its deployment on the MCU; \textbf{Yusuf Çelik}: flight-controller telemetry, load-shedding logic and ArduPilot software-in-the-loop (SITL) and HIL tests; \textbf{Ahmet Efe Gürsoy}: PCB layout, assembly and laboratory measurements.
+
+% ================================================================
+\section{RESEARCH AND TECHNOLOGY SURVEY (STATE OF THE ART)}
+
+\subsection{Background}
+A small UAV power system consists of the battery, a power module measuring battery voltage and current, a PDB feeding the ESCs, and regulators (BECs) for the avionics. Protection is usually a fuse or fixed current limit, and the autopilot failsafe reacts to pack-level thresholds \cite{apfailsafe}, ignoring the health of individual branches.
+
+\subsection{Existing Technologies And Solutions}
+\textbf{UAV power modules and PDBs.} The Holybro PM02D (INA228 over I\textsuperscript{2}C) \cite{pm02d} and the Matek PDB-HEX 12S with an analog current sensor \cite{matek} report battery voltage and current. These products measure and at most protect their own BEC outputs; they do not switch individual loads or diagnose faults.
+
+\textbf{Intelligent solid-state PDUs.} For military ground vehicles and larger UAVs, Redler's Power Rider family offers solid-state channels with real-time diagnostics and fast hardware cut-off \cite{redlerM12}. These units use fixed protection logic and target vehicles and larger platforms. The S1000-based research UAV of NTUA/ICCS ORs two 6S packs with MOSFET ideal diodes and measures each pack, but leaves failsafes to the autopilot and has no power diagnosis \cite{douklias2022}.
+
+\textbf{Enabling components.} Digital power monitors \cite{ina228}, integrated eFuses \cite{tps1663} and mixed-signal MCUs with comparators and DACs \cite{stm32g474} allow a compact sensing and protection path.
+
+\textbf{Data-driven battery and propulsion health.} Xie \emph{et al.} estimated battery health from flight logs with a ResNet-50 \cite{xie2026}, and Pace \emph{et al.} detected injected anomalies on a propulsion test bed without labels \cite{pace2022}. Chaoraingern and Numsomran ran a quantized LiPo life estimator on an RP2040 microcontroller \cite{chaoraingern2025}.
+
+\textbf{TinyML.} TensorFlow Lite Micro made inference practical on microcontrollers \cite{tflm2021,warden2020}; ST tools deploy anomaly detectors on STM32, including an STM32G4 detector on current and vibration \cite{stedgeai}.
+
+\subsection{Open Datasets}\label{sec:data}
+A data-driven detector needs representative data, so the public datasets that match the PMDU signals were reviewed (Table~\ref{tab:data}). \emph{Battery-ageing datasets} suit the energy estimator and internal-resistance features; \emph{flight-log datasets} give real load profiles and nominal behaviour (UAV-SEAD also labels anomalies); \emph{propulsion-fault datasets} contain motor, propeller and system faults.
+
+\begin{table}[!htb]
+\centering
+\caption{Public datasets relevant to the PMDU and their planned use.}\label{tab:data}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}LL@{}}
+\toprule
+Dataset & Content & Planned use \\
+\midrule
+CMU eVTOL battery \cite{bills2023} & 22 cells, 21\,392 cycles; $V$, $I$, $T$ under take-off/cruise/landing profiles & Energy estimator, $\hat R_{\mathrm{int}}$ and ageing features \\
+CMU M100 delivery flights \cite{rodrigues2021} & 209 quadcopter flights; battery $V/I$, payload, wind & Load profiles replayed on the bench (HIL) \\
+PX4 public logs \cite{px4logs}, UAV-SEAD \cite{uavsead} & Thousands of PX4 logs (CC-BY); UAV-SEAD: 1\,396 labelled logs, 47 mechanical/electrical & Nominal profiles; system-level anomaly test \\
+RflyMAD \cite{rflymad} & 5\,629 SIL/HIL/real PX4 cases; motor, propeller, low-voltage, load-loss and sensor faults & Definition of HIL fault scenarios \\
+NASA ADAPT / DXC \cite{adapt} & Aerospace power-system testbed: 128 sensors ($V$, $I$, $T$, switch states) at 2~Hz; abrupt, drift and intermittent faults & Benchmark of the state machine and fault-isolation logic \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To our knowledge, none of these datasets contains branch currents of a UAV power-distribution bus sampled at a high rate together with injected electrical faults, and propulsion datasets such as ALFA \cite{alfa} hold only flight-dynamics or inertial signals. The project therefore uses public data for feature design and the energy model, and a bench dataset recorded by the PMDU for training and evaluation: flight profiles from \cite{rodrigues2021,px4logs} are replayed on an electronic load with injected faults (series resistance, ESC current oscillation or imbalance, payload over-current, intermittent connectors, sags), and the dataset will be released openly. Until hardware exists, a virtual vehicle (ArduPilot SITL, battery model, ESC currents scaled to the S1000 hover power \cite{s1000}) supplies labelled data in the same format.
+
+\subsection{State Of The Art And Novelty}
+None of the existing solutions covers the whole problem (Table~\ref{tab:bench}): power modules measure but do not protect branches, solid-state PDUs use fixed thresholds on larger platforms, and health-monitoring studies run offline, apart from protection and load management. This project combines these functions in one small PMDU. Its main contributions are:
+\begin{enumerate}[nosep]
+  \item deterministic hardware protection that stays independent of the AI;
+  \item unsupervised anomaly detection on electrical signals on the same low-cost MCU;
+  \item anomaly and energy estimates linked to load shedding and flight-controller telemetry;
+  \item a fair comparison with sag-compensated and branch-balance rules;
+  \item to our knowledge, the first open dataset of UAV power-bus branch currents with injected electrical faults.
+\end{enumerate}
+
+% ================================================================
+\section{REQUIREMENTS SPECIFICATIONS}
+The requirements follow from the needs in Section~1 and the constraints in Section~4. All numerical values below are preliminary targets derived from the target class; they will be refined, and may change, in the Detailed Design Report as components are selected and the circuits are simulated.
+
+\subsection{Engineering Requirements}
+The engineering requirements (ER) are given in Table~\ref{tab:er}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Engineering requirements (preliminary targets).}\label{tab:er}
+\begin{tabularx}{\textwidth}{@{}lLc@{}}
+\toprule
+ID & Requirement & Verif. \\
+\midrule
+
+ER-1 & The PMDU shall operate from a 3S--6S LiPo battery (9--25.2~V, configured cell count), withstand reverse polarity and $\geq$50~V input transients (DO-160G Sec.~17), measure up to 100~A in total, carry each branch's hover current continuously (${\approx}$8.5~A per S1000 ESC) and the motor peak (${\approx}$22.5~A) during climbs, and keep the logic supply regulated down to 7~V. & TB \\
+ER-2 & It shall measure pack voltage (0--30~V, $\pm$0.5\%), total current (0--100~A, $\pm$0.5\% of reading + 50~mA), each ESC-branch current (0--50~A, $\pm$1\% of reading + 50~mA), the voltage and current of every avionics output, and battery and board temperatures ($\pm$2~$^\circ$C), sampling branch currents at $\geq$5~kHz. & TB \\
+ER-3 & It shall provide the five outputs of Table~\ref{tab:budget}: ESC branches monitored only by default (optional hard short-circuit trip), never switched for energy management; fixed 5.2~V rails; a buck-boost camera rail that the MCU may set only to 6.5, 9 or 11.5~V ($\pm$3\%), starting off, with a hardware clamp above 12~V; soft start on avionics outputs. & TB \\
+ER-4 & Deterministic protection shall isolate a short-circuit within 10~\textmu s and a 150\% over-current within 1~ms on every avionics output, cut the non-critical (P2) outputs at a deep pack-level under-voltage ($\leq$3.0~V per configured cell for $\geq$0.5~s), apply an 85~$^\circ$C board limit, and keep working when the AI task is disabled or has crashed; sag-compensated 3.5/3.3~V warnings come from firmware. & TB \\
+ER-5 & Feature extraction and inference shall stay below 20\% CPU load, use $\leq$32~kB RAM and $\leq$64~kB flash, and never delay protection interrupts. & M \\
+ER-6 & On the PMDU fault-injection dataset ($\geq$30~h nominal operation incl.\ replayed profiles, $\geq$5 fault classes), anomaly detection shall reach a detection rate $\geq$90\% with $\leq$1 false alarm per 10 flight hours, and warn earlier than sag-compensated thresholds in $\geq$80\% of progressive faults. & TB, HIL \\
+ER-7 & The SoC estimate shall be within 5\% and the remaining-flight-time estimate within 10\% (at 20\% SoC) of the reference on recorded discharge profiles; an internal-resistance health index shall be reported. & TB \\
+ER-8 & Prioritized load shedding shall be completed within 100~ms of its trigger, critical outputs shall never be shed automatically, and the usable-energy and RTL-reserve estimates shall be reported to the flight controller. & HIL \\
+ER-9 & The PMDU shall send battery state, fault flags and health data to the flight controller at $\geq$1~Hz over a standard serial or CAN interface (protocol set in detailed design), log extended health data, and accept shed/restore commands. & HIL \\
+ER-10 & Mass shall be $\leq$90~g without wires, footprint $\leq$90$\times$70~mm, self-consumption $\leq$1.5~W with outputs unloaded, operating range $-$10 to +50~$^\circ$C. & I, M \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\textit{Verif.: verification method. TB: laboratory test bench; HIL: hardware- or software-in-the-loop run with ArduPilot; M: measurement on the target; I: inspection.}
+\end{table}
+
+Table~\ref{tab:budget} lists design capacities from the reference components \cite{s1000,cubeorange,rfd868,sonyfcb}, not measured consumption (ESC power = rated current $\times$ 22.2~V); the total stays within the 100~A range of ER-1.
+\begin{table}[!htb]
+\centering
+\caption{Preliminary output power budget (design capacities at 6S nominal, not measurements).}\label{tab:budget}
+\begin{tabularx}{\textwidth}{@{}lXXr@{}}
+\toprule
+Output & Set-point & Reference current / capacity & Max.\ output power \\
+\midrule
+ESC 1 / ESC 2 & Battery (22.2~V nominal) & 40~A ESC class each & 888~W each \\
+Flight controller & 5.2~V & 2.5~A output capacity & 13~W \\
+Telemetry & 5.2~V & 1.5~A output capacity & 7.8~W \\
+Camera & 6.5 / 9 / 11.5~V & 1~A output capacity & $\leq$11.5~W \\
+\midrule
+\textbf{Total} & & ${\approx}$82~A from a 6S pack & ${\approx}$1.81~kW \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Marketing Requirements}
+The marketing requirements (MR) are given in Table~\ref{tab:mr}.
+\begin{table}[H]
+\centering
+\caption{Marketing requirements.}\label{tab:mr}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+ID & Requirement \\
+\midrule
+MR-1 & Plug-and-play with common open autopilots (ArduPilot, PX4) through standard messages; no custom ground station needed. \\
+MR-2 & Higher mission safety: early warnings and automatic protection visible to the operator during flight. \\
+MR-3 & Low size, weight, power and cost (SWaP-C), comparable to commercial power modules. \\
+MR-4 & Configurable channel priorities, limits and thresholds through parameters, without reprogramming. \\
+MR-5 & Prototype bill of materials (BOM) below about USD~150, using commercially available components. \\
+MR-6 & Domestic, modular design that can be scaled to other UAV classes (cell count, channel count). \\
+MR-7 & Open dataset and analysis code, so that users can retrain the detector for their own vehicles. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ================================================================
+\section{CONSTRAINTS, STANDARDS AND CERTIFICATION}
+
+\textbf{Economic:} The prototype is funded by the team and the department, so off-the-shelf parts and one PCB revision with one re-spin are planned (MR-5). University laboratory equipment (DC supply, electronic load, oscilloscope) replaces motors and ESCs on the bench, starting at low current; destructive and flight tests are too costly and risky, so validation relies on the bench and HIL.
+
+\textbf{Environmental and sustainability:} End-of-life LiPo packs are discharged and returned to collection points, RoHS parts are preferred, and the health index supports condition-based replacement; the open dataset allows retraining for new vehicles.
+
+\textbf{Manufacturability:} A multilayer FR-4 board with heavy copper for the power paths, connectors rated for the channel currents (types chosen in detailed design) and hand/reflow-solderable packages is planned. Conductor widths and clearances follow IPC-2221C and IPC-2152 \cite{ipc2221}.
+
+\textbf{Social and safety aspects:} The AI may only advise and shed non-critical loads; protection stays deterministic. Tests use LiPo-safe containers and current-limited supplies; no personal data is processed.
+
+\textbf{Standards and certification:} MIL-STD-704F, written for 28~V aircraft buses \cite{milstd704}, is used only as qualitative guidance; RTCA DO-160G Sections 16 and 17 \cite{do160} set the power-input and voltage-spike targets (ER-1, ER-4). The power-line tests CE102 and CS101 of MIL-STD-461H \cite{milstd461} are design targets for emissions and susceptibility. UAV operation in Türkiye is governed by the SHGM UAV Systems Instruction (SHT-\.{I}HA), renewed in July 2026 \cite{shtiha}. As a TRL~4--5 research prototype, the PMDU needs no certification; compliance tests are left for a product stage.
+
+% ================================================================
+\section{SUSTAINABLE DEVELOPMENT GOALS (SDG)}
+The project is aligned with the following UN Sustainable Development Goals \cite{sdg}:
+\begin{itemize}
+  \item \textbf{SDG 9 (Industry, Innovation and Infrastructure), Target 9.5:} Developing a custom PMDU with real-time monitoring, fault protection and embedded AI supports innovation and domestic know-how in UAV power electronics.
+  \item \textbf{SDG 11 (Sustainable Cities and Communities), Target 11.5:} Early fault detection and reliable power distribution improve UAV safety in disaster response and infrastructure inspection.
+  \item \textbf{SDG 12 (Responsible Consumption and Production), Target 12.5:} Energy monitoring and battery health estimation support responsible battery management and condition-based replacement instead of early disposal.
+\end{itemize}
+
+% ================================================================
+\section{INTERDISCIPLINARY AND MULTIDISCIPLINARY ASPECTS}
+Besides electrical and electronics engineering (power, sensing, protection and PCB design: Melih Ulubaş, Ahmet Efe Gürsoy), the project draws on two disciplines:
+\begin{itemize}
+  \item \textbf{Computer/software engineering (Göktuğ Eren Kurukan, Yusuf Çelik):} data pipeline, anomaly model, quantization and MCU deployment, real-time firmware, flight-controller link and the user interface.
+  \item \textbf{Aerospace/mechanical engineering (Melih Ulubaş, Yusuf Çelik, drawing on their TEKNOFEST fighting-UAV experience):} mission power profiles, propulsion loads, mass and thermal limits, and realistic fault and failsafe scenarios in ArduPilot SITL, which set ER-1, ER-8, ER-10 and the ER-6 scenarios.
+\end{itemize}
+
+% ================================================================
+\section{CONCEPT GENERATION AND EVALUATION}\label{sec:cg}
+
+\subsection{Level 0 Design}
+At the highest level the PMDU takes battery power, the flight controller's commands and a configuration (priority table, limits) as inputs. It delivers protected power to the propulsion bus and to critical and non-critical loads, and it outputs health telemetry: voltages, currents, temperatures, SoC, health index, remaining time, anomaly score and fault flags (Fig.~\ref{fig:l0}); the decomposition of the requirements into sub-system requirements is given in Table~\ref{tab:trace}.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\small, >=Stealth,
+  blk/.style={draw=dExt, fill=cExt, rounded corners=2pt, align=center, inner sep=4pt},
+  main/.style={draw=dPow, fill=cPow, very thick, rounded corners=3pt, align=center, minimum width=4.6cm, minimum height=2.2cm}]
+\node[main] (p) {\textbf{PMDU}\\ sensing, deterministic protection,\\ load switching, TinyML diagnosis,\\ energy estimation, telemetry};
+\node[blk, left=1.5cm of p, yshift=0.6cm] (bat) {Battery\\3S--6S LiPo};
+\node[blk, left=1.5cm of p, yshift=-0.7cm] (cfg) {Configuration\\(priorities, limits)};
+\node[blk, above=0.45cm of p] (fc) {Flight controller /\\ monitoring interface};
+\node[blk, right=1.2cm of p, yshift=0.85cm] (o1) {Propulsion bus (ESCs)};
+\node[blk, right=1.2cm of p, yshift=0cm] (o2) {Critical loads (P0)};
+\node[blk, right=1.2cm of p, yshift=-0.85cm] (o3) {Non-critical loads (P2)};
+\node[blk, below=0.45cm of p] (tl) {Health telemetry: $V, I, T$, SoC, $\hat R_{\mathrm{int}}$,\\ remaining time, anomaly score, fault flags};
+\draw[->, very thick, dPow] (bat) -- (p.west|-bat);
+\draw[->] (cfg) -- (p.west|-cfg);
+\draw[<->] (fc) -- (p);
+\draw[->, very thick, dPow] (p.east|-o1) -- (o1);
+\draw[->, very thick, dPow] (p.east|-o2) -- (o2);
+\draw[->, very thick, dPow] (p.east|-o3) -- (o3);
+\draw[->] (p) -- (tl);
+\end{tikzpicture}
+\caption{Level 0 block diagram: inputs, outputs and overall function. Thick arrows: power; thin arrows: data.}\label{fig:l0}
+\end{figure}
+
+\subsection{Level 1 Design}
+\subsubsection{Functional decomposition}
+The PMDU is divided into nine sub-systems that can be developed and tested separately (Fig.~\ref{fig:l1}). In the figure, the deterministic protection block acts directly on the switches (red arrows) without passing through the firmware, while the TinyML block can only send an advisory anomaly score to the state machine (dashed arrow).
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  bb/.style={draw, rounded corners=2pt, align=center, minimum height=0.95cm, minimum width=2.6cm, inner sep=2pt},
+  sPw/.style={bb, draw=dPow, fill=cPow}, sSe/.style={bb, draw=dSen, fill=cSen},
+  sPr/.style={bb, draw=dPro, fill=cPro}, sCt/.style={bb, draw=dCtl, fill=cCtl},
+  sAi/.style={bb, draw=dAI, fill=cAI}, sCm/.style={bb, draw=dCom, fill=cCom},
+  sEx/.style={bb, draw=dExt, fill=cExt, dashed},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+% row +1
+\node[sPw, minimum width=2.2cm] (aux) at (0.2,1.6) {9. Housekeeping\\ supply};
+\node[sEx] (esc) at (7.6,1.6) {ESCs (propulsion,\\ never shed)};
+% row 0 : power path
+\node[sEx, minimum width=1.6cm] (bat) at (0,0) {Battery};
+\node[sPw] (in) at (3.2,0) {1. Power input\\ \& main bus};
+\node[sPw] (sw) at (7.6,0) {4. Load switching\\ (eFuse / MOSFET)};
+\node[sEx] (loads) at (11.6,0) {Critical (P0) /\\ non-critical loads};
+% row -1 : sensing, protection
+\node[sSe] (sen) at (3.2,-2.0) {2. Sensing \&\\ conditioning};
+\node[sPr] (pro) at (7.6,-2.0) {3. Deterministic\\ protection \& gating};
+\node[sEx] (fc) at (11.6,-2.0) {Flight controller\\ / interface};
+% row -2 : firmware
+\node[sCt] (acq) at (7.6,-4.2) {5. Acquisition \&\\ state machine};
+\node[sCm] (com) at (11.6,-4.2) {8. Telemetry \&\\ communication};
+% row -3
+\node[sCt] (en) at (4.4,-6.0) {6. Energy-state\\ estimator};
+\node[sAi] (ai) at (8.8,-6.0) {7. TinyML anomaly\\ detector};
+\begin{scope}[on background layer]
+\node[draw=dCtl, dashed, rounded corners, fit=(acq)(com)(en)(ai), inner sep=6pt,
+  label={[font=\scriptsize, text=dCtl]south:MCU firmware (dashed frame)}] {};
+\end{scope}
+% power arrows
+\draw[->, very thick, dPow] (bat) -- (in);
+\draw[->, very thick, dPow] (in) -- node[lab, above]{battery bus} (sw);
+\draw[->, very thick, dPow] (sw) -- (loads);
+\draw[->, very thick, dPow] ($(in.north)+(0.6,0)$) |- (esc.west);
+\draw[->, dPow] ($(in.north)+(-0.6,0)$) |- (aux.east);
+% sensing
+\draw[->, dSen] ($(in.south)+(-0.6,0)$) -- node[lab, left]{$V, I, T$} ($(sen.north)+(-0.6,0)$);
+\draw[->, dSen] ($(sw.south)+(-0.8,0)$) -- ++(0,-0.5) -| node[lab, pos=0.25, above]{branch $I$} ($(sen.north)+(0.6,0)$);
+\draw[->, dSen] (sen) -- node[lab, above]{analog $I$} (pro);
+\draw[->, dSen] (sen.south) |- node[lab, pos=0.25, left]{samples} (acq.west);
+% protection
+\draw[->, very thick, dPro] (pro) -- node[lab, right]{gated enable / trip} (sw);
+\draw[->, dPro] ($(acq.north)+(-0.5,0)$) -- node[lab, left]{enable / shed} ($(pro.south)+(-0.5,0)$);
+\draw[->, dPro] ($(pro.south)+(0.5,0)$) -- node[lab, right]{fault flags} ($(acq.north)+(0.5,0)$);
+% firmware
+\draw[->, dCtl] ($(acq.south)+(-0.6,0)$) |- node[lab, pos=0.75, above]{$i, v$ samples} ($(en.east)+(0,0.2)$);
+\draw[->, dCtl] ($(en.east)+(0,-0.2)$) -- node[lab, below]{SoC, $\hat R_{\mathrm{int}}$} ($(ai.west)+(0,-0.2)$);
+\draw[->, dAI, dashed, thick] ($(ai.north)+(-0.2,0)$) -- node[lab, right]{advisory score} ($(acq.south)+(1.0,0)$);
+\draw[<->, dCom] (acq) -- (com);
+\draw[<->, dCom] (com) -- node[lab, right]{telemetry} (fc);
+\end{tikzpicture}
+\caption{Level 1 functional decomposition. Colours: blue, power path; orange, sensing; red, deterministic protection; green, firmware; purple, AI layer; teal, communication; grey, external units.}\label{fig:l1}
+\end{figure}
+
+\paragraph{Decomposition of requirements to sub-systems.} Table~\ref{tab:trace} maps the system requirements to the sub-systems of Fig.~\ref{fig:l1}.
+
+\begin{table}[!htb]
+\centering
+\caption{Mapping of system requirements to sub-system requirements.}\label{tab:trace}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}Lp{1.9cm}@{}}
+\toprule
+Sub-system & Derived requirement & From \\
+\midrule
+1. Power input \& main bus & Reverse-polarity and TVS protection, main shunt, $\leq$100~A input path & ER-1 \\
+2. Sensing \& conditioning & Pack $V/I$ with a digital monitor (e.g.\ INA228), branch shunt amplifiers to MCU ADC and comparators, NTC sensors, anti-alias filtering & ER-2 \\
+3. Deterministic protection & eFuse limits, comparator thresholds set by on-chip DACs, timer break input, latched trip, works with firmware halted & ER-4 \\
+4. Load switching & Two ESC branches (MOSFET, not shed), three avionics outputs (eFuse), soft start & ER-3 \\
+5. Acquisition \& state machine & Synchronous sampling, mode logic, priority-based shedding & ER-2, ER-8, MR-4 \\
+6. Energy-state estimator & Coulomb counting with voltage correction, $\hat R_{\mathrm{int}}$ health index, remaining time & ER-7 \\
+7. TinyML anomaly detector & INT8 model, lowest-priority task, advisory output only; offline data pipeline (public + own data) & ER-5, ER-6, MR-7 \\
+8. Telemetry \& communication & Flight-controller data link (serial or CAN), commands, parameter interface & ER-9, MR-1 \\
+9. Housekeeping supply & Logic buck + LDO (3.3~V); 5.2~V FC/telemetry rails; MCU-set buck-boost camera rail; hold-up & ER-1, ER-3, ER-10 \\
+Whole board & Mass, area, temperature range, BOM cost & ER-10, MR-3, MR-5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Sub-system interfaces and key relations.} The shunts feed an analog path to the protection comparators and a digitized path (digital monitor over I\textsuperscript{2}C, ADC by DMA) to the firmware. Protection has two levels. On the 5.2~V and camera outputs, a low-voltage eFuse with a fast trip and an adjustable over-current timer acts independently of the MCU; the part is chosen in detailed design. On ESC branches, main bus and pack under-voltage (4 of the candidate MCU's 7 comparators), a DAC-set comparator drives the timer break input and turns the MOSFET driver off; this path is locked after start-up (COMP and BDTR lock bits \cite{rm0440}) but shares the MCU's supply and clock. Hardware pull-ups keep P0 outputs (ESC branches, autopilot, telemetry) on during an MCU reset; the P2 camera output turns off. The anomaly detector runs at the lowest priority under a watchdog, so its failure cannot block protection or other tasks. The energy estimator updates the SoC by coulomb counting and estimates the internal resistance from load steps:
+\begin{equation}
+\mathrm{SoC}(t)=\mathrm{SoC}(t_0)-\frac{1}{Q_{\mathrm{nom}}}\int_{t_0}^{t} i_b(\tau)\,\mathrm{d}\tau ,\qquad
+\hat R_{\mathrm{int}}=-\frac{\Delta v_b}{\Delta i_b}\quad (|\Delta i_b|>I_{\min}),
+\end{equation}
+where $\mathrm{SoC}(t_0)$ is initialized from the rested open-circuit voltage. The remaining usable energy and flight time are $E_{\mathrm{use}}=E_{\mathrm{rem}}-E_{\mathrm{res}}$ and $\hat t_{\mathrm{rem}}=E_{\mathrm{use}}/\bar P$, where $E_{\mathrm{res}}$ is the reserve and $\bar P$ the filtered power. The anomaly detector forms a feature vector $\mathbf{x}_k$ (mean, RMS, peak-to-peak and spectral energy of the currents and voltage) for each 100~ms window and reconstructs it with the candidate model, an autoencoder. Its score and alarm rule are
+\begin{equation}
+s_k=\frac{1}{N}\left\lVert \mathbf{x}_k-\hat{\mathbf{x}}_k\right\rVert_2^{2},\qquad
+\text{alarm if } s_k>\tau \text{ for } M \text{ consecutive windows},
+\end{equation}
+where $\tau$ is a high percentile of the scores on nominal validation flights and $M$ is tuned for the false-alarm target of ER-6; throttle commands and flight mode from the flight controller are context features.
+
+\paragraph{Behavioural model.} The operating modes are described by the state machine in Fig.~\ref{fig:sm}. Hardware trips act per channel and can occur in any state; they are latched (P0 after a few automatic retries) and cleared only by command or power cycle. Shedding never touches P0. With the reference avionics it saves little energy (camera ${\approx}$4~W vs.\ 1.5~kW hover), so it mainly isolates faulty non-critical loads; the energy estimate informs the autopilot's RTL decision. An ESC-branch trip is off by default, since losing a motor is usually worse than the fault.
+
+\paragraph{User interface.} Besides the flight controller's ground station, a monitoring interface of our own (desktop or web) is planned for live data, logs and configuration; its scope will be set in detailed design. Configuration changes are accepted only while the vehicle is disarmed, take effect after a reboot and are then locked; the cell count measured at power-up is checked against the configuration.
+
+\paragraph{Validation set-up without motors.} Until a motor stand is available, electronic loads driven by SITL throttle profiles replace the ESCs, resistive loads replace the avionics, and faults are injected with switched resistors, MOSFET shorts and supply sags. In HIL runs, ArduPilot SITL exchanges data with the PMDU while the electronic load follows the simulated current demand.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth,
+  st/.style={draw=dCtl, fill=cCtl, rounded corners=6pt, align=center, minimum width=2.3cm, minimum height=0.95cm},
+  lab/.style={font=\scriptsize, align=center}]
+\node[st] (init) at (0,0) {INIT /\\ self-test};
+\node[st] (nor) at (3.9,0) {NORMAL};
+\node[st, fill=cAI, draw=dAI] (adv) at (8.0,0) {ADVISORY};
+\node[st, fill=cSen, draw=dSen] (shed) at (8.0,-2.6) {LOAD-SHED};
+\node[st, fill=cPro, draw=dPro] (emg) at (11.9,-2.6) {EMERGENCY\\ (P0 only)};
+\node[draw=dPro, fill=cPro, dashed, rounded corners=6pt, align=center, font=\scriptsize, text width=2.5cm] (lat) at (0.5,-2.6) {\textbf{CHANNEL TRIP-LATCH}\\ hardware, per channel, from any state};
+\draw[->] (init) -- node[lab, above]{checks ok} (nor);
+\draw[->] (nor.north east) to[bend left=18] node[lab, above]{anomaly alarm /\\ health degraded} (adv.north west);
+\draw[->] (adv.south west) to[bend left=18] node[lab, below]{score cleared} (nor.south east);
+\draw[->] ($(nor.south)+(0.5,0)$) |- node[lab, pos=0.38, right]{energy low /\\ FC command} ($(shed.west)+(0,0.22)$);
+\draw[->] ($(shed.west)+(0,-0.22)$) -| node[lab, pos=0.25, below]{restore command} ($(nor.south)+(-0.5,0)$);
+\draw[->] (adv) -- node[lab, right]{persistent anomaly\\ or $E_{\mathrm{use}}<E_{\mathrm{RTL}}$} (shed);
+\draw[->] (shed) -- node[lab, above]{critical $V$ /\\ energy} (emg);
+\end{tikzpicture}
+\caption{PMDU state machine. In every state the critical (P0) outputs stay on unless they are tripped by their own hardware protection; EMERGENCY reports an emergency state and fault flags, and the flight controller chooses the action. Not drawn: an INIT failure keeps P2 off and reports a fault; any state may enter EMERGENCY, which is left only by command.}\label{fig:sm}
+\end{figure}
+
+\subsubsection{Concept generation}
+\textbf{Benchmarking.} Existing products and studies were compared with the PMDU functions (Table~\ref{tab:bench}); each covers only part of the problem, and none combines branch protection, on-device anomaly detection and energy-aware shedding in a UAV-sized unit.
+
+\begin{table}[!htb]
+\centering
+\caption{Benchmarking of existing solutions against the PMDU functions.}\label{tab:bench}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}Lcccccc@{}}
+\toprule
+Solution & Bat.\ $V/I$ & Branch $I$ & Switch./prot. & Shedding & Diagnosis & FC link \\
+\midrule
+Holybro PM02D \cite{pm02d} & \cmark & \xmark & \xmark & \xmark & \xmark & \cmark \\
+Matek PDB-HEX 12S \cite{matek} & \cmark & \xmark & \pmark & \xmark & \xmark & \cmark \\
+Autopilot failsafe \cite{apfailsafe,px4battery} & \cmark & \xmark & \xmark & \pmark & \pmark & \cmark \\
+ESC telemetry \cite{esctelem} & \xmark & \cmark & \xmark & \xmark & \xmark & \cmark \\
+Redler Power Rider \cite{redlerM12} & \cmark & \cmark & \cmark & \cmark & \pmark & \xmark \\
+ML health studies \cite{xie2026,pace2022,chaoraingern2025} & \cmark & \xmark & \xmark & \xmark & \cmark & \xmark \\
+\textbf{This work (PMDU)} & \cmark & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\textit{\ding{51}: provided; (\ding{51}): partial; --: not provided; FC: flight controller.}
+\end{table}
+
+\textbf{Idea generation.} Options for each sub-function were generated by brainstorming and from the survey in Section~2, and collected in a morphological chart (Table~\ref{tab:morph}). Combining the options gave three overall concepts:
+\begin{itemize}
+  \item \textbf{Concept A (smart power module):} battery monitor with I\textsuperscript{2}C output and threshold logic, no switched outputs (as in commercial modules).
+  \item \textbf{Concept B (AI-centric controller):} a high-performance MCU runs a supervised convolutional neural network (CNN), and protection is done in firmware from ADC samples driving discrete MOSFETs.
+  \item \textbf{Concept C (dual-layer hybrid):} hardware protection (MCU-independent eFuse limits and locked on-chip comparators), mixed-signal MCU, unsupervised autoencoder as an advisory layer, telemetry to the flight controller.
+\end{itemize}
+
+\begin{table}[!htb]
+\centering
+\caption{Morphological chart. Current choices for Concept C are in bold; parts are candidates.}\label{tab:morph}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}LLL@{}}
+\toprule
+Sub-function & Option 1 & Option 2 & Option 3 \\
+\midrule
+Current sensing & \textbf{Shunt + digital monitor (pack)} & \textbf{Shunt + analog amplifier (branches)} & Hall-effect sensor IC \\
+Switching & \textbf{Integrated eFuse} & \textbf{Discrete MOSFET + driver (high-current ch.)} & Electromechanical relay \\
+Controller & \textbf{STM32G474} & STM32H743 & STM32F405 \\
+Protection logic & \textbf{Hardware comparators + eFuse} & Firmware thresholds on ADC data & Fuses only \\
+Anomaly model & Fixed threshold / z-score & Isolation forest on features & \textbf{Autoencoder (INT8)}; 1-D CNN \\
+FC link & \textbf{Serial link} & \textbf{CAN bus} & I\textsuperscript{2}C power-module style \\
+Avionics outputs & Battery voltage only & Fixed 5~V rails only & \textbf{Fixed 5.2~V rails + MCU-set buck-boost camera rail} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Evaluation.} The team agreed on consensus scores after individual scoring, as in the nominal group technique (Table~\ref{tab:eval}). Safety independence weighs most (0.30), since a protection failure caused by the AI would defeat the project; diagnosis and SWaP (0.20 each) reflect the objective and platform; risk and cost (0.15 each) affect schedule and budget. Concept A cannot detect developing faults or protect branches; Concept B makes protection depend on firmware timing, needs a costlier MCU, and its supervised model lacks labelled fault data. Concept C scored highest, and still leads with equal weights (3.80 vs 3.60 for A).
+
+\begin{table}[!htb]
+\centering
+\caption{Concept evaluation (scores 1--5, higher is better; team consensus scores).}\label{tab:eval}
+\begin{tabularx}{\textwidth}{@{}Lccc@{}}
+\toprule
+Criterion (weight) & A: smart PM & B: AI-centric & C: dual-layer \\
+\midrule
+Safety independence of protection (0.30) & 2 & 2 & 5 \\
+Early fault-diagnosis capability (0.20) & 1 & 3 & 4 \\
+Size, weight and power (0.20) & 5 & 2 & 4 \\
+Low implementation risk (0.15) & 5 & 2 & 3 \\
+Low cost (0.15) & 5 & 2 & 3 \\
+\midrule
+\textbf{Weighted total} & 3.30 & 2.20 & \textbf{4.00} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A second matrix (analog peripherals, compute, power, communication, tools) ranked the STM32G474 ahead of the STM32H743 and STM32F405 as the current candidate: its comparators, DACs and timer break inputs form the protection path \cite{stm32g474}, and similar STM32G4 anomaly detectors show that it can run a small INT8 model \cite{stedgeai}. All part names are feasibility candidates to be confirmed in detailed design. The autoencoder is the leading candidate rather than a supervised CNN because it is trained on normal data only, while real fault data are scarce (Section~\ref{sec:data}). The final model will be chosen by benchmarking it in ER-6 against an isolation forest, sag-compensated thresholds and physics-based branch-balance rules at equal false-alarm rates; if a simpler method performs as well, it will be used.
+
+% ================================================================
+\section{CONCLUSIONS}
+This report presented the conceptual design of an AI-assisted, fault-tolerant PMDU for 3S--6S multirotors, with the DJI S1000 as 6S reference. The survey found no unit combining branch protection, on-board diagnosis and shedding, and no open dataset of UAV branch currents with electrical faults, so a hybrid data strategy was chosen. Ten engineering and seven marketing requirements were traced to nine sub-systems, and the dual-layer Concept C scored highest (4.00 vs.\ 3.30 and 2.20). No measurements exist yet; all performance claims will come from bench and HIL tests. The Detailed Design Report will cover component selection, simulation, the first schematic and PCB, and the firmware framework; bench data, training and HIL validation follow in the spring term. Parallel-arc detection, using the aircraft arc dataset of \cite{bogarra2024}, is left for a later revision.
+
+% ================================================================
+\section{REFERENCES}
+\begingroup
+\renewcommand{\section}[2]{}
+\setlength{\parskip}{0pt}\begin{thebibliography}{99}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}
+
+\bibitem{allouch2019} A.~Allouch \emph{et al.}, ``Qualitative and quantitative risk analysis and safety assessment of unmanned aerial vehicles missions over the internet,'' \emph{IEEE Access}, vol.~7, pp.~53392--53410, 2019.
+
+\bibitem{pm02d} PX4 Autopilot, ``Holybro PM02D power module,'' PX4 User Guide.
+
+\bibitem{apfailsafe} ArduPilot Dev Team, ``Battery failsafe,'' ArduPilot Copter documentation.
+
+\bibitem{px4battery} PX4 Autopilot, ``Battery estimation tuning,'' PX4 User Guide.
+
+\bibitem{esctelem} ArduPilot Dev Team, ``ESC telemetry,'' ArduPilot Copter documentation.
+
+\bibitem{s1000} DJI, ``Spreading Wings S1000: Specs,'' product specifications, DJI website.
+
+\bibitem{douklias2022} A.~Douklias \emph{et al.}, ``Design and implementation of a UAV-based airborne computing platform for computer vision and machine learning applications,'' \emph{Sensors}, vol.~22, no.~5, Art.~2049, 2022.
+
+\bibitem{matek} ``Matek PDB-HEX 12S power distribution board,'' product specification.
+
+\bibitem{redlerM12} Redler Technologies, ``Power Rider M12: smart high-current electronic power distribution unit,'' product catalogue.
+
+\bibitem{ina228} Texas Instruments, ``INA228 85-V, 20-bit power monitor,'' datasheet SLYS021A, 2022.
+
+\bibitem{tps1663} Texas Instruments, ``TPS1663x 60-V, 6-A eFuse,'' datasheet SLVSET9G, 2026.
+
+\bibitem{stm32g474} STMicroelectronics, ``STM32G474xB/xC/xE Arm Cortex-M4 MCU,'' datasheet.
+
+\bibitem{xie2026} J.~Xie \emph{et al.}, ``Machine learning-based battery state-of-health prediction for unmanned aerial vehicles predictive maintenance,'' arXiv:2607.06791, 2026.
+
+\bibitem{pace2022} J.~Pace \emph{et al.}, ``Unsupervised anomaly detection using batteries in electric aerial vehicle propulsion test-bed,'' in \emph{Proc.\ Annu.\ Conf.\ Prognostics and Health Management Society}, 2022.
+
+\bibitem{chaoraingern2025} J.~Chaoraingern and A.~Numsomran, ``Embedded sensor data fusion and TinyML for real-time remaining useful life estimation of UAV Li polymer batteries,'' \emph{Sensors}, vol.~25, no.~12, Art.~3810, 2025, doi:10.3390/s25123810.
+
+\bibitem{tflm2021} R.~David \emph{et al.}, ``TensorFlow Lite Micro: Embedded machine learning for TinyML systems,'' in \emph{Proc.\ Machine Learning and Systems (MLSys)}, vol.~3, 2021.
+
+\bibitem{warden2020} P.~Warden and D.~Situnayake, \emph{TinyML: Machine Learning with TensorFlow Lite on Arduino and Ultra-Low-Power Microcontrollers}, O'Reilly, 2020.
+
+\bibitem{stedgeai} STMicroelectronics, ``ST edge AI: application examples of NanoEdge AI Studio,'' electronica China, 2023.
+
+\bibitem{bills2023} A.~Bills \emph{et al.}, ``A battery dataset for electric vertical takeoff and landing aircraft,'' \emph{Scientific Data}, vol.~10, 2023, doi:10.1038/s41597-023-02180-5.
+
+\bibitem{rodrigues2021} T.~A.~Rodrigues \emph{et al.}, ``In-flight positional and energy use data set of a DJI Matrice 100 quadcopter for small package delivery,'' \emph{Scientific Data}, vol.~8, 2021, doi:10.1038/s41597-021-00930-x.
+
+\bibitem{px4logs} PX4 Autopilot, ``Statistical flight log analysis: Flight Review public logs (CC-BY),'' PX4 User Guide.
+
+\bibitem{uavsead} A.~Kabaoglu and S.~Sariel, ``UAV-SEAD: State estimation anomaly dataset for UAVs,'' arXiv:2602.13900, 2026; dataset (CC BY 4.0) on Hugging Face.
+
+\bibitem{rflymad} X.~Le \emph{et al.}, ``RflyMAD: A dataset for multicopter fault detection and health assessment,'' \emph{Int.\ J.\ Robotics Research}, vol.~44, no.~7, pp.~1081--1092, 2025.
+
+\bibitem{adapt} NASA Ames Research Center, ``ADAPT dataset: Advanced Diagnostics and Prognostics Testbed,'' DASHlink, 2010; Diagnostic Competition (DXC'09/'10) industrial-track data.
+
+\bibitem{alfa} A.~Keipour \emph{et al.}, ``ALFA: A dataset for UAV fault and anomaly detection,'' \emph{Int.\ J.\ Robotics Research}, vol.~40, no.~2--3, pp.~515--520, 2021.
+
+\bibitem{cubeorange} PX4 Autopilot, ``CubePilot Cube Orange flight controller,'' PX4 User Guide.
+
+\bibitem{rfd868} RFDesign, ``RFD900x and RFD868x radio modem datasheet,'' v1.2, 2020.
+
+\bibitem{sonyfcb} Sony, ``FCB-EV7520A technical specifications,'' camera block datasheet.
+
+\bibitem{ipc2221} IPC, \emph{IPC-2221C}, 2023, and \emph{IPC-2152} printed board design standards.
+
+\bibitem{milstd704} U.S.\ DoD, \emph{MIL-STD-704F: Aircraft Electric Power Characteristics}, 2004.
+
+\bibitem{do160} RTCA, \emph{DO-160G: Environmental Conditions and Test Procedures for Airborne Equipment}, 2010.
+
+\bibitem{milstd461} U.S.\ DoD, \emph{MIL-STD-461H: Control of EMI Characteristics}, Apr.\ 2026.
+
+\bibitem{shtiha} SHGM, \emph{İnsansız Hava Aracı Sistemleri Talimatı (SHT-İHA)}, 30 Jul.\ 2026.
+
+\bibitem{sdg} United Nations Türkiye, ``Sustainable Development Goals,'' turkiye.un.org.
+
+\bibitem{rm0440} STMicroelectronics, ``STM32G4 series reference manual,'' RM0440.
+
+\bibitem{bogarra2024} S.~Bogarra \emph{et al.}, ``A dataset of voltage and current waveforms in an electric arc under low pressure for aircraft power systems,'' \emph{Scientific Data}, vol.~11, Art.~1396, 2024.
+
+\end{thebibliography}
+\endgroup
+
+% ================================================================
+\section{APPENDIX}
+\subsection*{Teamwork Proofs}
+Figure~\ref{fig:team} shows one of the team's working sessions.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.44\textwidth]{team_meeting.jpg}
+\caption{Team meeting on 14/11/2026: working session on the conceptual design.}\label{fig:team}
+\end{figure}
+
+\end{document}

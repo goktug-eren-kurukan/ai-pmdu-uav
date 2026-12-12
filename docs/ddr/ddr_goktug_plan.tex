@@ -1,0 +1,96 @@
+% =====================================================================
+% DDR pieces for Sections 7 (plan), 8 (risk), 9 (cost) and the executive summary:
+% diagnostic software, data and interface (Göktuğ Eren Kurukan).
+% Each block is independent: copy it into the team's section, or \input this file.
+% Needs \usepackage{pgfgantt} in the preamble for the Gantt chart.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Executive summary: one paragraph for the software side
+% ---------------------------------------------------------------------
+\paragraph{Diagnostic software (summary paragraph).}
+The diagnostic layer was developed and verified before the hardware exists. A virtual vehicle with seven injected fault types produced 306 simulated flights; 32 window features feed 13 physics rules and an INT8 autoencoder whose scores are combined into one advisory alarm. At an equal false-alarm target, this hybrid detected every simulated fault class with no false alarms over five training seeds and warned of ESC oscillation about 24~s earlier than the rules alone, while fixed thresholds found 59\% of faulty flights with 18 false alarms per 10~h. ST Edge AI Core confirms that the network needs 1.6~kB of flash and 0.4~kB of RAM on an STM32 and that the generated code matches the reference exactly. All results are simulated and will be repeated on bench data.
+
+% ---------------------------------------------------------------------
+% Section 7: work packages (software, data, interface)
+% ---------------------------------------------------------------------
+\begin{table}[H]
+\centering\small
+\caption{Work packages of the diagnostic software, data and interface (owner: G.~E.~Kurukan unless noted).}
+\label{tab:wp_diag}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X l@{}}
+\toprule
+WP & Task & Output & Status / date \\
+\midrule
+A1 & Feature set, 100~ms window, C equivalent & \texttt{features.py}, C reference & done \\
+A2 & Baselines: fixed, sag-compensated, rules, z-score, isolation forest & comparison at equal false-alarm rate & done \\
+A3 & Autoencoder, INT8 quantisation, five-seed study & TFLite model, results & done \\
+A4 & ST Edge AI Core analysis and validation (host) & resource report, RMSE $=0$ & done \\
+A5 & Explanation: sub-system and ESC branch & combined AE + rule explanation & done \\
+A6 & On-target timing and memory & ER-5 evidence & Feb (board) \\
+A7 & Retraining and evaluation on bench data & ER-6 evidence & Mar--Apr \\
+A8 & Per-vehicle calibration procedure & MR-6 evidence & Apr \\
+\midrule
+B1 & Public data checks (eVTOL cells, M100 flights) & battery and current model check & Jan \\
+B2 & Sensor noise measurement, simulator update & updated simulator & Feb \\
+B3 & Bench fault-injection campaign (with A.~E.~Gürsoy) & labelled raw data & Feb--Mar \\
+B4 & Data analysis on bench data & report section & Mar--Apr \\
+\midrule
+C1 & Ground-station interface, replay mode & \texttt{ui/index.html} & done \\
+C2 & Telemetry fields and protocol (with Y.~Çelik) & frozen format & Jan \\
+C3 & Live serial link to the board & tested interface & Feb \\
+C4 & Usability test and HIL demo (with Y.~Çelik) & demo, test record & Apr--May \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+    hgrid, vgrid={*1{dotted}},
+    x unit=0.62cm, y unit chart=0.5cm,
+    title height=1, bar height=0.55,
+    bar/.append style={fill=gray!45},
+    milestone/.append style={fill=black},
+    bar label font=\footnotesize, milestone label font=\footnotesize, title label font=\footnotesize]{1}{14}
+\gantttitle{Dec}{1}\gantttitle{Jan}{2}\gantttitle{Feb}{2}\gantttitle{Mar}{2}\gantttitle{Apr}{2}\gantttitle{May}{2}\gantttitle{Jun}{3}\\
+\ganttbar{A1--A5 simulation and deployment}{1}{1}\\
+\ganttmilestone{DDR and video (20 Dec)}{1}\\
+\ganttbar{B1 public data, C2 protocol}{2}{3}\\
+\ganttbar{A6 on-target test, B2, C3}{4}{5}\\
+\ganttbar{B3 bench campaign}{4}{7}\\
+\ganttbar{A7, B4 retraining and analysis}{6}{9}\\
+\ganttbar{A8 calibration, C4 HIL demo}{8}{11}\\
+\ganttbar{Final report and presentation}{11}{14}
+\end{ganttchart}
+\caption{Schedule of the diagnostic software work (half-month columns; dates after December depend on board delivery).}
+\label{fig:gantt_diag}
+\end{figure}
+
+% ---------------------------------------------------------------------
+% Section 8: risks (rows can be merged into the team risk table)
+% ---------------------------------------------------------------------
+\begin{table}[H]
+\centering\small
+\caption{Risks of the diagnostic software and data work.}
+\label{tab:risk_diag}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Risk & L / I & Plan B & Plan C \\
+\midrule
+Model tuned on simulation gives false alarms on real data & H / H & Re-tune thresholds on bench nominal runs; update simulator noise from measurements & Rules and energy estimator only; autoencoder logs scores without raising alarms \\
+Board arrives late; little bench data & M / H & Public data sets and simulator; ADC logging on a development board & HIL shown in SITL; bench tests limited to key fault classes \\
+Vendor AI tool chain unusable on the final MCU & L / M & Own verified C99 implementation & Smaller network (32--8--32) or rules only \\
+Motor commands not available from the flight controller & M / M & Residual features replaced by current-only statistics; retrain & Rules on currents and voltages only \\
+Remaining-time part of ER-7 missed on aged packs & M / M & Capacity learned over the last three flights (implemented) & Restate ER-7 as an absolute time bound \\
+Unsafe fault injection (oscillation, friction) & M / M & Dynamometer and test ESC on the bench & Keep those classes in simulation and state it \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Section 9: cost and commercialisation (software side)
+% ---------------------------------------------------------------------
+\paragraph{Cost of the software side.} The tool chain has no licence cost: Python with TensorFlow and scikit-learn, ST Edge AI Core and STM32CubeIDE are free, and the public data sets are open. The diagnostic code runs on the PMDU's own MCU, so it adds no hardware. The only optional item is an STM32 development board for early ADC logging before the PMDU board is assembled; its price will be taken from the supplier at ordering.
+
+\paragraph{Commercial value of the diagnostic layer.} For an operator, the layer turns the power unit into a maintenance tool: it warns of a degrading cell, ESC or connector before a failure and states which sub-system to inspect. Because the model is trained on normal flights only, a new airframe needs a short calibration on its own nominal flights rather than new fault data; this calibration can be offered as a service or a configuration tool with the product.

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMDU ground station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0e13;--pn:#111820;--pn2:#18212b;--ln:#24303c;--ink:#e6edf3;--mut:#8796a5;--dim:#4a5866;--cy:#4cc9f0;--gr:#3ddc84;--am:#ffb020;--rd:#ff4d3d;--s1:#4cc9f0;--s2:#f78c3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 B612,system-ui,sans-serif;overflow-x:clip}
+.m{font-family:"B612 Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;font-size:15px;color:var(--ink);background:var(--pn2);border:1px solid var(--ln);border-radius:4px;min-height:40px;padding:0 12px}
+button{cursor:pointer}button:hover{border-color:var(--mut)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+button[aria-pressed=true]{background:var(--cy);color:#04131a;border-color:var(--cy);font-weight:700}
+.wrap{max-width:1320px;margin:0 auto;padding:0 14px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:12px 14px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px;font-size:12px;letter-spacing:.06em;color:var(--mut)}
+.hd b{color:var(--ink);font-size:13px;letter-spacing:.08em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:#070a0e;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+#top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;min-height:56px;padding-block:8px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.chip{display:flex;flex-direction:column;line-height:1.15}
+.chip span{font-size:11px;color:var(--mut);letter-spacing:.06em}
+.chip b{font-size:16px}
+#arm{padding:6px 12px;border-radius:4px;font-weight:700;letter-spacing:.08em;font-size:14px;border:1px solid var(--ln);color:var(--mut)}
+#arm.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.sp{flex:1}
+</style>
+<header id="top"><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="none" stroke="#4cc9f0" stroke-width="2"/><path d="M6 17l4-8 3 6 2-3 5 5" fill="none" stroke="#4cc9f0" stroke-width="2" stroke-linejoin="round"/></svg>PMDU&nbsp;GCS</div>
+  <div class="chip"><span>LINK</span><b class="m" id="link">REPLAY</b></div>
+  <div class="chip"><span>FLIGHT TIME</span><b class="m" id="clock">00:00</b></div>
+  <div class="chip"><span>BATTERY</span><b class="m" id="tSoc">–</b></div>
+  <div class="chip"><span>HEALTH</span><b class="m" id="tHealth">–</b></div>
+  <div class="sp"></div>
+  <div id="arm" class="m">DISARMED</div>
+  <div role="group" aria-label="Data source" style="display:flex;gap:6px"><button id="mDemo" aria-pressed="true">Replay</button><button id="mLive" aria-pressed="false">Serial</button></div>
+</div></header>
+
+<style>
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0}
+#flight{flex:0 1 260px}
+#scrub{flex:1 1 240px;accent-color:var(--cy);padding:0;border:0;background:none}
+#live{display:none;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0}
+.note{font-size:12.5px;color:var(--mut)}
+</style>
+<div class="wrap">
+  <div id="bar">
+    <select id="flight" aria-label="Flight to replay"></select>
+    <button id="play" class="m" aria-label="Play or pause">❚❚</button>
+    <select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select>
+    <input id="scrub" type="range" min="0" max="100" value="0" aria-label="Flight time">
+    <span class="note">Replay of simulated S1000-class flights from the project simulator, not hardware data.</span>
+  </div>
+  <div id="live">
+    <button id="connect">Connect to PMDU…</button>
+    <select id="baud" aria-label="Baud rate"><option>115200</option><option>230400</option><option selected>460800</option></select>
+    <span class="note" id="liveMsg">Needs Chrome or Edge with ui/index.html opened from the project folder. Line format at the bottom of the page.</span>
+  </div>
+</div>
+
+<style>
+#main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,5fr);gap:12px}
+@media(max-width:1100px){#main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#chs{grid-column:1/-1}}
+@media(max-width:700px){#main{grid-template-columns:minmax(0,1fr)}}
+#gauge{width:100%;max-width:340px;display:block;margin:0 auto}
+#state{text-align:center;margin-top:-6px}
+#state b{font-size:30px;letter-spacing:.1em;font-weight:700}
+#state p{margin:4px 0 0;font-size:13.5px;color:var(--mut);min-height:2.9em}
+.rd{display:flex;justify-content:center;gap:22px;margin-top:8px;font-size:12px;color:var(--mut)}
+.rd b{display:block;font-size:18px;color:var(--ink)}
+#ann{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.an{border:1px solid var(--ln);border-radius:4px;padding:7px 6px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--dim);background:#0c1117;position:relative}
+.an i{position:absolute;left:0;bottom:0;height:3px;background:var(--dim);font-style:normal}
+.an.c{color:#1a1200;background:var(--am);border-color:var(--am)}.an.c i{background:#7a5200}
+.an.w{color:#fff;background:var(--rd);border-color:var(--rd)}.an.w i{background:#7a1c14}
+.an.ok{color:var(--gr)}
+</style>
+<main><div class="wrap" id="main">
+  <section class="pn" aria-labelledby="h1">
+    <div class="hd"><b id="h1">FAULT MONITOR</b><span>score / alarm level</span></div>
+    <svg id="gauge" viewBox="0 0 300 222" role="img" aria-label="Fault score gauge"></svg>
+    <div id="state" role="status" aria-live="polite"><b id="stTxt" class="m">NOMINAL</b><p id="stSub">All outputs within limits.</p></div>
+    <div class="rd"><div>RULES<b class="m" id="vR">–</b></div><div>AUTOENCODER<b class="m" id="vA">–</b></div><div>HYBRID<b class="m" id="vH">–</b></div></div>
+    <div id="ann" aria-label="Subsystem annunciator"></div>
+    <p class="note" id="why" style="margin:10px 0 0">Annunciator lights where the autoencoder sees the largest error. Amber = caution, red = alarm.</p>
+  </section>
+
+<style>
+#bat{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:stretch}
+#tape{position:relative;border:2px solid var(--mut);border-radius:6px;height:210px;padding:3px}
+#tape::before{content:"";position:absolute;top:-8px;left:22px;width:16px;height:6px;background:var(--mut);border-radius:2px 2px 0 0}
+#fill{position:absolute;left:3px;right:3px;bottom:3px;background:var(--gr);border-radius:3px;transition:height .3s}
+#resv{position:absolute;left:-6px;right:-6px;border-top:2px dashed var(--rd)}
+#socT{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:17px;text-shadow:0 1px 2px #000}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start}
+.kv div{border-left:2px solid var(--ln);padding-left:8px}
+.kv span{display:block;font-size:11px;color:var(--mut);letter-spacing:.06em}
+.kv b{font-size:21px}
+.kv small{font-size:12px;color:var(--mut);font-weight:400}
+</style>
+  <section class="pn" aria-labelledby="h2">
+    <div class="hd"><b id="h2">BATTERY</b><span id="pack">6S</span></div>
+    <div id="bat">
+      <div id="tape" aria-label="State of charge"><div id="fill"></div><div id="resv"></div><div id="socT" class="m">–</div></div>
+      <div class="kv">
+        <div><span>PACK VOLTAGE</span><b class="m" id="kV">–</b></div>
+        <div><span>PACK CURRENT</span><b class="m" id="kI">–</b></div>
+        <div><span>POWER</span><b class="m" id="kP">–</b></div>
+        <div><span>LOWEST CELL</span><b class="m" id="kC">–</b></div>
+        <div><span>PACK RESISTANCE</span><b class="m" id="kR">–</b></div>
+        <div><span>TO RESERVE</span><b class="m" id="kT">–</b></div>
+        <div><span>BOARD TEMP</span><b class="m" id="kB">–</b></div>
+        <div><span>CAPACITY SET</span><b class="m" id="kQ">–</b></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.ch{display:grid;grid-template-columns:6.6em minmax(0,1fr) 5.2em 7.4em;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}
+.ch:first-of-type{border-top:0}
+.ch .nm{font-weight:700;font-size:13.5px}.ch .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+.gb{position:relative;height:30px}
+.gb svg{width:100%;height:30px;display:block}
+.ch .v{text-align:right;font-size:15px}
+.pill{display:block;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:4px 4px;border-radius:3px;border:1px solid var(--gr);color:var(--gr)}
+.pill.c{border-color:var(--am);color:#1a1200;background:var(--am)}.pill.w{border-color:var(--rd);background:var(--rd);color:#fff}
+@media(max-width:600px){.ch{grid-template-columns:minmax(0,1fr) 4.6em 7.2em;row-gap:6px}.ch .gb{grid-column:1/-1;grid-row:2}}
+</style>
+  <section class="pn" id="chs" aria-labelledby="h3">
+    <div class="hd"><b id="h3">OUTPUT CHANNELS</b><span>last 60 s · dashed = limit</span></div>
+    <div id="strips"></div>
+  </section>
+</div></main>
+
+<style>
+#lower{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:12px;margin-top:12px}
+@media(max-width:900px){#lower{grid-template-columns:minmax(0,1fr)}}
+#chart{width:100%;height:210px;display:block;cursor:crosshair}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:4px}
+.lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+#log{list-style:none;margin:0;padding:0;height:232px;overflow:auto;font-size:13px}
+#log li{display:grid;grid-template-columns:3.8em 5.6em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--ln)}
+#log time{color:var(--mut)}#log .sv{font-weight:700;font-size:11.5px;letter-spacing:.05em}
+.sv.i{color:var(--cy)}.sv.c{color:var(--am)}.sv.w{color:var(--rd)}
+</style>
+<div class="wrap" id="lower">
+  <section class="pn" aria-labelledby="h4">
+    <div class="hd"><b id="h4">FAULT SCORE TIMELINE</b><span>click to seek</span></div>
+    <div class="lg"><span><i style="background:var(--s1)"></i>physics rules</span><span><i style="background:var(--s2)"></i>autoencoder</span><span><i style="background:var(--rd);opacity:.35;height:8px"></i>alarm</span><span>dashed = alarm level</span></div>
+    <svg id="chart" role="img" aria-label="Rule and autoencoder scores against flight time"></svg>
+  </section>
+  <section class="pn" aria-labelledby="h5">
+    <div class="hd"><b id="h5">MESSAGES</b><span id="nMsg">0</span></div>
+    <ul id="log"></ul>
+  </section>
+</div>
+
+<style>
+#cfg{margin:12px 0 28px}
+#ptab{width:100%;border-collapse:collapse;font-size:14px}
+#ptab th{font-size:11.5px;color:var(--mut);letter-spacing:.06em;text-align:left;font-weight:400;padding:6px 8px;border-bottom:1px solid var(--ln)}
+#ptab td{padding:6px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+#ptab input,#ptab select{min-height:36px;width:100%;max-width:170px}
+#ptab td:first-child{font-weight:700;letter-spacing:.03em}
+#lock{font-weight:700;font-size:13px}#lock.l{color:var(--rd)}#lock.u{color:var(--gr)}
+#cmd{background:#070a0e;border:1px solid var(--ln);border-radius:4px;padding:10px;font-size:13px;overflow-x:auto;margin:10px 0 0;color:var(--cy)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center;font-size:13px;letter-spacing:.04em}
+#fmt td,#fmt th{font-size:13px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){#ptab th:nth-child(4),#ptab td:nth-child(4){display:none}#ptab input,#ptab select{min-width:96px}}
+</style>
+<div class="wrap" id="cfg"><section class="pn" aria-labelledby="h6">
+  <div class="hd"><b id="h6">PARAMETERS</b><span id="lock" class="m l">LOCKED · ARMED</span></div>
+  <div class="scroll"><table id="ptab"><thead><tr><th>NAME</th><th>VALUE</th><th>RANGE</th><th>DESCRIPTION</th></tr></thead><tbody id="pbody"></tbody></table></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button id="apply" type="button">Write parameters</button><span class="note" id="cfgMsg"></span></div>
+  <pre id="cmd" class="m" aria-label="Configuration line"></pre>
+  <details><summary>TELEMETRY LINE FORMAT</summary>
+    <p class="note">One ASCII line per 100 ms window from the PMDU, comma-separated in this order. The replay uses the same fields.</p>
+    <div class="scroll"><table id="ptab2" style="width:100%;border-collapse:collapse"><tbody id="fmt"></tbody></table></div>
+    <p class="note">Parameters go the other way as one line: <code class="m">C,cells,cap_ah,cam_v,cam_ilim,tel_ilim,shed,reserve</code>. The board answers <code class="m">A,ok</code> or <code class="m">A,err,&lt;reason&gt;</code> and refuses any change while armed.</p>
+  </details>
+</section></div>
+
+<script src="demo_data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=window.PMDU_DEMO,C={};D.cols.forEach((c,i)=>C[c]=i);
+const GL=["BATT","PACK I","ESC A","ESC B","ESC BAL","FC RAIL","TELEM","CAM","BOARD"];
+const CH=[
+ {k:"i_esc_a",n:"ESC A",s:"motor branch",g:2,crit:1,max:40,lim:40},
+ {k:"i_esc_b",n:"ESC B",s:"motor branch",g:3,crit:1,max:40,lim:40},
+ {k:"i_fc",n:"FLIGHT CTRL",s:"5.2 V rail",g:5,crit:1,max:3,lim:2.5},
+ {k:"i_tel",n:"TELEMETRY",s:"5.2 V rail",g:6,crit:0,max:1.6,lim:1.2},
+ {k:"i_cam",n:"CAMERA",s:"",g:7,crit:0,max:1.6,lim:1.0}];
+const P=[
+ {id:"cCells",n:"BATT_CELLS",t:"sel",o:["3","4","5","6"],v:"6",r:"3–6",d:"Series cells in the pack"},
+ {id:"cCap",n:"BATT_CAPACITY",t:"num",min:1,max:30,st:.1,v:16,r:"1–30 Ah",d:"Used by the charge estimate; learned after flights"},
+ {id:"cCam",n:"CAM_VOUT",t:"sel",o:["6.5","9","11.5"],v:"9",r:"6.5 / 9 / 11.5 V",d:"Buck-boost camera rail set-point"},
+ {id:"cCamI",n:"CAM_ILIM",t:"num",min:.2,max:1.5,st:.05,v:1.0,r:"0.2–1.5 A",d:"Camera current limit"},
+ {id:"cTelI",n:"TELEM_ILIM",t:"num",min:.2,max:1.5,st:.05,v:1.2,r:"0.2–1.5 A",d:"Telemetry current limit"},
+ {id:"cShed",n:"SHED_ORDER",t:"sel",o:["cam,tel","tel,cam","cam"],v:"cam,tel",r:"list",d:"Low-energy shedding order; ESCs and FC never shed"},
+ {id:"cRes",n:"BATT_RESERVE",t:"num",min:5,max:40,st:1,v:10,r:"5–40 %",d:"Reserve state of charge for return"}];
+const FMT=[["t","seconds since power-up"],["v_pack","pack voltage, V"],["v_cell_min","lowest cell, V"],["i_pack","pack current, A"],["i_esc_a, i_esc_b","ESC branch currents, A"],["i_fc, v_fc","FC rail current A, voltage V"],["i_tel, i_cam","telemetry and camera currents, A"],["t_board","board temperature, °C"],["r_pack_mohm","estimated pack resistance, mΩ"],["soc, t_rem_s","state of charge %, seconds to reserve"],["rules, ae, hybrid","scores divided by their thresholds (1 = alarm level)"],["alarm","1 after 3 windows above threshold"],["top_group, top_rule","subsystem the model blames, strongest rule (indices)"],["armed","1 while motors are commanded"],["g0 … g8","per-subsystem share of autoencoder error, % of the largest"]];
+$("fmt").innerHTML=FMT.map(r=>`<tr><td class="m" style="padding:5px 10px 5px 0;border-bottom:1px solid var(--ln);color:var(--cy)">${r[0]}</td><td style="padding:5px 0;border-bottom:1px solid var(--ln)">${r[1]}</td></tr>`).join("");
+$("pbody").innerHTML=P.map(p=>`<tr><td class="m">${p.n}</td><td>${p.t==="sel"?`<select id="${p.id}" aria-label="${p.n}">${p.o.map(o=>`<option${o===p.v?" selected":""}>${o}</option>`).join("")}</select>`:`<input id="${p.id}" class="m" type="number" min="${p.min}" max="${p.max}" step="${p.st}" value="${p.v}" aria-label="${p.n}">`}</td><td class="m note">${p.r}</td><td class="note">${p.d}</td></tr>`).join("");
+$("flight").innerHTML=D.flights.map((f,i)=>`<option value="${i}">${f.title}</option>`).join("");
+$("ann").innerHTML=GL.map((g,i)=>`<div class="an" id="an${i}">${g}<i id="ab${i}"></i></div>`).join("");
+$("strips").innerHTML=CH.map((c,i)=>`<div class="ch"><div class="nm">${c.n}<small id="sub${i}">${c.s}</small></div><div class="gb"><svg id="sp${i}" preserveAspectRatio="none"></svg></div><div class="v m" id="v${i}">–</div><span class="pill m" id="t${i}">ON</span></div>`).join("");
+
+let fl=null,idx=0,playing=true,live=false,rows=[],msgs=[],lastAlarm=0,lastArmed=-1,lastCaution=0,holdT=-1e9;
+const HOLD=10; /* an alarm is shown for at least HOLD s after the board's alarm flag drops (display latch) */
+const fmtT=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
+function msg(t,sv,text){msgs.unshift([t,sv,text]);$("nMsg").textContent=msgs.length;
+  $("log").innerHTML=msgs.slice(0,80).map(()=>`<li><time class="m"></time><span class="sv m"></span><span></span></li>`).join("");
+  [...$("log").children].forEach((li,i)=>{const m=msgs[i];li.children[0].textContent=fmtT(m[0]);li.children[1].textContent=["INFO","CAUTION","WARNING"][m[1]];li.children[1].className="sv m "+"icw"[m[1]];li.children[2].textContent=m[2];});}
+function loadFlight(i){fl=D.flights[i];rows=fl.rec;idx=0;msgs=[];holdT=-1e9;$("log").innerHTML="";$("nMsg").textContent="0";lastAlarm=0;lastArmed=-1;lastCaution=0;
+  $("scrub").max=rows.length-1;$("flight").value=String(i);$("sub4").textContent=fl.cam_sp+" V rail";$("cCam").value=String(fl.cam_sp);$("cCap").value=fl.cap_ah;
+  msg(0,0,`Replay loaded: ${fl.title} · ${fl.cap_ah} Ah pack · ${fl.mass} kg`);$("cmd").textContent=cfgLine();draw();render();}
+
+function gauge(h,a){const s=$("gauge"),cx=150,cy=148,R=102,a0=-210,a1=30,mx=2;
+  const ang=v=>(a0+(Math.min(v,mx)/mx)*(a1-a0))*Math.PI/180;
+  const pt=(v,r)=>[cx+r*Math.cos(ang(v)),cy+r*Math.sin(ang(v))];
+  const arc=(v0,v1,r)=>{const[p,q]=[pt(v0,r),pt(v1,r)];const big=(v1-v0)/mx*240>180?1:0;return `M${p[0]},${p[1]}A${r},${r} 0 ${big} 1 ${q[0]},${q[1]}`;};
+  const col=a?"var(--rd)":h>0.6?"var(--am)":"var(--gr)";
+  let t="";for(let v=0;v<=2.001;v+=0.25){const[p,q]=[pt(v,R+8),pt(v,R+(v%0.5<0.01?18:13))];t+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#8796a5" stroke-width="${v%0.5<0.01?2:1}"/>`;if(v%0.5<0.01){const l=pt(v,R+32);t+=`<text x="${l[0]}" y="${l[1]+4}" text-anchor="middle" font-size="12" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${v.toFixed(1)}</text>`;}}
+  const tl=[pt(1,R-14),pt(1,R+20)];
+  s.innerHTML=`<path d="${arc(0,2,R)}" fill="none" stroke="#1d2833" stroke-width="16" stroke-linecap="butt"/>`+
+   `<path d="${arc(0.6,1,R)}" fill="none" stroke="#ffb020" stroke-opacity=".25" stroke-width="16"/><path d="${arc(1,2,R)}" fill="none" stroke="#ff4d3d" stroke-opacity=".25" stroke-width="16"/>`+
+   (h>0.005?`<path d="${arc(0,Math.max(Math.min(h,2),0.01),R)}" fill="none" stroke="${col}" stroke-width="16"/>`:"")+t+
+   `<line x1="${tl[0][0]}" y1="${tl[0][1]}" x2="${tl[1][0]}" y2="${tl[1][1]}" stroke="#ff4d3d" stroke-width="3"/>`+
+   `<text x="150" y="150" text-anchor="middle" font-size="42" font-weight="700" fill="#e6edf3" font-family="B612 Mono, ui-monospace, monospace">${h>=10?h.toFixed(0):h.toFixed(2)}</text>`+
+   `<text x="150" y="172" text-anchor="middle" font-size="12" fill="#8796a5" letter-spacing="1.5">× ALARM LEVEL</text>`;}
+
+function chState(c,r,a){g=r[C.top_group],low=r[C.armed]&&r[C.soc]<+$("cRes").value+5;
+  if(a&&c.g===g)return c.crit?["c","ADVISE LAND"]:["w","ISOLATED"];
+  if(low&&!c.crit&&$("cShed").value.split(",").includes(c.k==="i_cam"?"cam":"tel"))return["w","SHED"];
+  if(r[C[c.k]]>c.lim)return c.crit?["c","OVER LIMIT"]:["w","LIMITED"];
+  return["","ON"];}
+
+function spark(i,c){const s=$("sp"+i),w=s.clientWidth||220,h=30,lo=Math.max(0,idx-60),seg=rows.slice(lo,idx+1),mx=c.max;
+  const y=v=>h-2-Math.min(v/mx,1)*(h-4),ly=y(c.lim);
+  s.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  const pts=seg.map((r,j)=>`${(j/60)*w},${y(r[C[c.k]])}`).join(" ");
+  s.innerHTML=`<rect x="0" y="0" width="${w}" height="${h}" fill="#0c1117"/><line x1="0" x2="${w}" y1="${ly}" y2="${ly}" stroke="#ff4d3d" stroke-dasharray="3 3" stroke-opacity=".7"/><polyline points="${pts}" fill="none" stroke="#4cc9f0" stroke-width="1.6" stroke-linejoin="round"/>`;}
+
+function render(){const r=rows[idx];if(!r)return;
+  $("clock").textContent=fmtT(r[C.t]);$("scrub").value=idx;
+  const cells=+$("cCells").value,soc=r[C.soc],res=+$("cRes").value;
+  $("tSoc").textContent=soc.toFixed(0)+" %";$("pack").textContent=cells+"S · "+(r[C.v_pack]/cells).toFixed(2)+" V/cell";
+  $("kV").innerHTML=r[C.v_pack].toFixed(1)+"<small> V</small>";$("kI").innerHTML=r[C.i_pack].toFixed(1)+"<small> A</small>";
+  $("kP").innerHTML=(r[C.v_pack]*r[C.i_pack]/1000).toFixed(2)+"<small> kW</small>";$("kC").innerHTML=r[C.v_cell_min].toFixed(2)+"<small> V</small>";
+  $("kR").innerHTML=r[C.r_pack_mohm].toFixed(0)+"<small> mΩ</small>";$("kT").innerHTML=r[C.armed]&&r[C.t_rem_s]!=null?fmtT(r[C.t_rem_s]):"–";
+  $("kB").innerHTML=r[C.t_board].toFixed(0)+"<small> °C</small>";$("kQ").innerHTML=(+$("cCap").value).toFixed(1)+"<small> Ah</small>";
+  $("fill").style.height=`calc(${Math.max(0,Math.min(100,soc))}% - 6px)`;$("fill").style.background=soc<res+5?"var(--rd)":soc<30?"var(--am)":"var(--gr)";
+  $("resv").style.bottom=res+"%";$("socT").textContent=soc.toFixed(0)+"%";
+  if(r[C.alarm])holdT=r[C.t];const h=r[C.hybrid],a=r[C.alarm]||(r[C.t]-holdT<HOLD&&r[C.t]>=holdT)?1:0,g=r[C.top_group],gn=D.groups[g],caution=!a&&h>0.6;
+  gauge(h,a);$("vR").textContent=r[C.rules].toFixed(2);$("vA").textContent=r[C.ae].toFixed(2);$("vH").textContent=h.toFixed(2);
+  const st=$("stTxt");st.textContent=a?"WARNING":caution?"CAUTION":"NOMINAL";st.style.color=a?"var(--rd)":caution?"var(--am)":"var(--gr)";
+  $("tHealth").textContent=st.textContent;$("tHealth").style.color=st.style.color;
+  const crit=["ESC A","ESC B","FC rail","ESC balance"].includes(gn);
+  $("stSub").textContent=a?`${gn} anomaly · rule: ${D.rules[r[C.top_rule]]}. ${crit?"Flight-critical: advise landing, power stays on.":"Non-critical output isolated."}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
+  const ge=r[C.group_err_pct];
+  GL.forEach((_,i)=>{const el=$("an"+i);el.className="an"+(a&&i===g?" w":caution&&i===g?" c":"");$("ab"+i).style.width=(ge?ge[i]:0)+"%";});
+  CH.forEach((c,i)=>{const v=r[C[c.k]],[cl,tx]=chState(c,r,a);$("v"+i).textContent=v.toFixed(c.max>5?1:2)+" A";const t=$("t"+i);t.className="pill m "+cl;t.textContent=tx;spark(i,c);});
+  const armed=!!r[C.armed];$("arm").textContent=armed?"ARMED":"DISARMED";$("arm").className="m"+(armed?" on":"");
+  if(r[C.armed]!==lastArmed&&lastArmed!==-1)msg(r[C.t],0,armed?"Vehicle armed · parameters locked":"Vehicle disarmed · parameters unlocked");
+  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${D.rules[r[C.top_rule]]} · ${crit?"advise land":"output isolated"}`);
+  if(!a&&lastAlarm)msg(r[C.t],0,"Alarm cleared");
+  if(caution&&!lastCaution&&!a)msg(r[C.t],1,`Rising score · ${gn}`);
+  lastAlarm=a;lastArmed=r[C.armed];lastCaution=caution;
+  $("pbody").querySelectorAll("input,select").forEach(e=>e.disabled=armed);$("apply").disabled=armed;
+  $("lock").textContent=armed?"LOCKED · ARMED":"UNLOCKED · DISARMED";$("lock").className="m "+(armed?"l":"u");
+  playhead();}
+
+function draw(){const s=$("chart"),w=s.clientWidth||700,h=210,pl=36,pb=22,n=rows.length;if(n<2){s.innerHTML="";return;}
+  const X=k=>pl+(k/(n-1))*(w-pl-10),cap=3,Y=v=>10+(1-Math.min(v,cap)/cap)*(h-10-pb);
+  let al="",st=null;rows.forEach((r,k)=>{if(r[C.alarm]&&st===null)st=k;if((!r[C.alarm]||k===n-1)&&st!==null){al+=`<rect x="${X(st)}" y="10" width="${Math.max(1,X(k)-X(st))}" height="${h-10-pb}" fill="#ff4d3d" opacity=".16"/>`;st=null;}});
+  const line=(col,clr)=>`<polyline fill="none" stroke="${clr}" stroke-width="1.8" stroke-linejoin="round" points="${rows.map((r,k)=>X(k).toFixed(1)+","+Y(r[C[col]]).toFixed(1)).join(" ")}"/>`;
+  let ax="";[0,1,2,3].forEach(v=>{ax+=`<line x1="${pl}" x2="${w-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d2833"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${v}${v===3?"+":""}</text>`;});
+  const step=n>300?60:30;for(let t=0;t<n;t+=step)ax+=`<text x="${X(t)}" y="${h-5}" text-anchor="middle" font-size="11" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${fmtT(t)}</text>`;
+  const on=fl&&fl.onset!=null&&fl.onset<n?`<line x1="${X(fl.onset)}" x2="${X(fl.onset)}" y1="10" y2="${h-pb}" stroke="#8796a5" stroke-dasharray="2 3"/><text x="${X(fl.onset)+5}" y="24" font-size="11" fill="#8796a5">fault injected</text>`:"";
+  s.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  s.innerHTML=ax+al+`<line x1="${pl}" x2="${w-10}" y1="${Y(1)}" y2="${Y(1)}" stroke="#ff4d3d" stroke-dasharray="5 4"/>`+on+line("rules","#4cc9f0")+line("ae","#f78c3b")+`<line id="ph" y1="10" y2="${h-pb}" stroke="#e6edf3" stroke-width="1.5"/>`;
+  playhead();}
+function playhead(){const p=document.getElementById("ph"),w=$("chart").clientWidth||700,n=rows.length;if(p&&n>1){const x=36+(idx/(n-1))*(w-46);p.setAttribute("x1",x);p.setAttribute("x2",x);}}
+$("chart").addEventListener("click",e=>{if(live||rows.length<2)return;const b=$("chart").getBoundingClientRect(),w=b.width;idx=Math.round(Math.max(0,Math.min(1,(e.clientX-b.left-36)/(w-46)))*(rows.length-1));lastArmed=-1;holdT=-1e9;lastAlarm=rows[idx][C.alarm];render();});
+const ro=new ResizeObserver(()=>{draw();render();});ro.observe($("chart"));
+
+let acc=0,prev=performance.now();
+function tick(now){const dt=(now-prev)/1000;prev=now;
+  if(!live&&playing&&fl){acc+=dt*(+$("speed").value);let moved=false;while(acc>=1){acc-=1;if(idx<rows.length-1){idx++;moved=true;}else{playing=false;$("play").textContent="▶";break;}}if(moved)render();}
+  requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+$("flight").onchange=e=>{loadFlight(+e.target.value);playing=true;$("play").textContent="❚❚";};
+$("play").onclick=()=>{if(idx>=rows.length-1)idx=0;playing=!playing;$("play").textContent=playing?"❚❚":"▶";};
+$("scrub").oninput=e=>{idx=+e.target.value;lastArmed=-1;holdT=-1e9;lastAlarm=rows[idx][C.alarm];render();};
+["cShed","cRes","cCells","cCap"].forEach(id=>$(id).addEventListener("change",render));
+
+function cfgLine(){const v=id=>$(id).value;return `C,${v("cCells")},${v("cCap")},${v("cCam")},${v("cCamI")},${v("cTelI")},${v("cShed").replace(",","|")},${v("cRes")}`;}
+function clampAll(){const bad=[];P.filter(p=>p.t==="num").forEach(p=>{const i=$(p.id),x=+i.value;if(!(x>=p.min&&x<=p.max)){bad.push(p.n);i.value=Math.min(p.max,Math.max(p.min,isFinite(x)?x:p.min));}});return bad;}
+$("pbody").addEventListener("input",()=>{$("cmd").textContent=cfgLine();});
+$("apply").onclick=async()=>{const bad=clampAll();$("cmd").textContent=cfgLine();
+  if(bad.length){$("cfgMsg").textContent="Out of range, brought back: "+bad.join(", ")+". Check and write again.";return;}
+  if(live&&writer){await writer.write(new TextEncoder().encode(cfgLine()+"\n"));$("cfgMsg").textContent="Sent. Waiting for the board to acknowledge.";msg(rows.length?rows[idx][C.t]:0,0,"Parameters sent");}
+  else{$("cfgMsg").textContent="Replay mode: this is the line that would be sent.";}};
+
+let port=null,writer=null;
+function setMode(l){live=l;$("mDemo").setAttribute("aria-pressed",!l);$("mLive").setAttribute("aria-pressed",l);$("bar").style.display=l?"none":"flex";$("live").style.display=l?"flex":"none";$("link").textContent=l?"SERIAL":"REPLAY";
+  if(l){rows=[];idx=0;msgs=[];$("log").innerHTML="";fl={onset:null};draw();}else loadFlight(+$("flight").value);}
+$("mDemo").onclick=()=>setMode(false);$("mLive").onclick=()=>setMode(true);
+$("connect").onclick=async()=>{
+  if(!("serial" in navigator)){$("liveMsg").textContent="No Web Serial in this browser or frame. Open ui/index.html from the project folder in Chrome or Edge.";return;}
+  try{port=await navigator.serial.requestPort();await port.open({baudRate:+$("baud").value});writer=port.writable.getWriter();
+    $("liveMsg").textContent="Connected.";$("link").textContent="SERIAL ●";const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf="";
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let k;while((k=buf.indexOf("\n"))>=0){const ln=buf.slice(0,k).trim();buf=buf.slice(k+1);
+      if(ln.startsWith("A,")){$("cfgMsg").textContent=ln==="A,ok"?"Board accepted the parameters.":"Board refused: "+ln.slice(5);continue;}
+      const q=ln.split(",").map(Number),ng=D.groups.length;if(q.length!==D.cols.length-1+ng||q.some(x=>Number.isNaN(x)))continue;
+      const p=q.slice(0,q.length-ng);p.push(q.slice(q.length-ng));rows.push(p);if(rows.length>3600)rows.shift();idx=rows.length-1;if(idx%10===0)draw();render();}}
+  }catch(e){$("liveMsg").textContent="Could not open the port: "+e.message;}};
+
+loadFlight(1);
+}
+</script>
+</body>
+</html>

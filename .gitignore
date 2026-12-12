@@ -1,0 +1,34 @@
+# large generated data (recreated by scripts/make_dataset.py and train_eval.py)
+ai/out/dataset.npz
+ai/out/scores.npz
+ai/out/raw_example_*.npz
+ai/out/tv_*
+ai/out/models_v1/
+ai/data_public/
+*.bin
+# build outputs
+ai/firmware_ref/pmdu_test
+ai/firmware_ref/*.exe
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+# ST Edge AI working folders
+st_ai_ws/
+st_ai_output/
+# operating system
+.DS_Store
+Thumbs.db
+
+# local notes (not part of the repository)
+AI_HANDOFF.md
+docs/guides/
+ai/notebooks/01_veri_analizi.ipynb
+docs/video/konusma_metni.md
