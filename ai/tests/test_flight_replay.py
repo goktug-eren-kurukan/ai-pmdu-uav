@@ -22,6 +22,6 @@ def test_frozen_prediction(monkeypatch):
     assert p.driver().shape == (len(X),)
     assert np.all(np.isfinite(p.scores["autoencoder"]))
     assert p.scores["autoencoder"][0] > 0
-    np.testing.assert_allclose(p.scores["autoencoder"], p.scores["autoencoder"][0])
+    np.testing.assert_allclose(p.scores["autoencoder"], 0.0699213, atol=1e-6)
     np.testing.assert_array_equal(p.scores["hybrid_rules_ae"],
                                   np.maximum(p.scores["physics_rules"], p.ae_normalized))
