@@ -38,3 +38,22 @@ def test_c_matches_python_on_fault_flight():
     r = pickle.load(open(os.path.join(ROOT, "out", "models", "physics_rules.pkl"), "rb"))
     pr = D.PhysicsRules(); pr.stats = r["rules"]; pr.tau = r["tau"]
     assert np.max(np.abs(C[:, 32] - D.smooth(pr(X)))) < 1e-2
+
+
+@pytest.mark.parametrize("tag,cfg", [
+    ("nominal", dict(seed=90001, duration_s=150)),
+    ("esc_oscillation", dict(seed=90002, duration_s=150, fault="esc_oscillation", fault_onset_s=50,
+                             fault_ramp_s=40, severity=1.0))])
+def test_c_alarm_flags_match_python_every_window(tag, cfg):
+    """Every window's alarm flag from C equals the Python/TFLite INT8 reference saved by export_mcu,
+    and the sub-system named during alarms agrees in at least 99 % of alarm windows."""
+    ref = np.load(os.path.join(ROOT, "out", "mcu_reference.npz"))
+    d = simulate_flight(FlightConfig(**cfg))
+    _, C = _run_c(d, d["n_cells"], d["cam_sp"])
+    alarm_c, group_c = C[:, 36].astype(int), C[:, 37].astype(int)
+    alarm_py, expl_py = ref[f"{tag}_alarm"].astype(int), ref[f"{tag}_explanation"].astype(int)
+    assert len(alarm_c) == len(alarm_py)
+    assert np.array_equal(alarm_c, alarm_py)
+    if alarm_py.any():
+        on = alarm_py > 0
+        assert np.mean(group_c[on] == expl_py[on]) >= 0.99

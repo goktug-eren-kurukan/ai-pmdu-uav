@@ -7,6 +7,7 @@ python -m scripts.reevaluate
       primary false-alarm rate on fully nominal test flights only, pre-onset alarms reported separately,
       detection = an alarm event that starts at or after onset, 95 % upper bound when zero events
   - paired comparisons: hybrid vs rules and hybrid vs sag-compensated thresholds (the ER-6 reference)
+  - AE explanation accuracy (first 5 alarm windows) and the quad portability study re-run with protocol v3
 Writes out/results.json (old one kept as results_v2.json), out/scores.npz, out/models/physics_rules.pkl, deploy_params.json.
 """
 import json, os, pickle, shutil, sys
@@ -39,6 +40,33 @@ def paired(rec_a, rec_b):
     return c
 
 
+def portability(X, fid, flights, S, tau_ae_s1000):
+    """S1000 autoencoder applied to the 4S quad, then a quad model trained on 20 quad flights (protocol v3)."""
+    import tensorflow as tf
+    win_in = lambda ks: np.isin(fid, ks)
+    sm = lambda v: np.concatenate([D.smooth(v[fid == f]) for f in np.unique(fid)])   # fid is sorted by flight
+    assert np.all(np.diff(fid) >= 0)
+    std = D.Standardizer().fit(X[win_in(S("train"))])
+    ae = tf.keras.models.load_model(os.path.join(MOD, "pmdu_ae.keras"))
+    Z = std(X).astype(np.float32)
+    s_naive = sm(((Z - ae.predict(Z, batch_size=8192, verbose=0)) ** 2).mean(1))
+    r_n = evaluate("ae_s1000_on_quad", s_naive, fid, flights, S("q_test"), tau_ae_s1000)
+    tf.random.set_seed(0)
+    qtr = win_in(S("q_train")); stdq = D.Standardizer().fit(X[qtr]); Zq = stdq(X).astype(np.float32)
+    aeq = D.build_autoencoder(Zq.shape[1])
+    qi, qvi = np.flatnonzero(qtr), np.flatnonzero(win_in(S("q_val")))
+    aeq.fit(Zq[qi], Zq[qi], validation_data=(Zq[qvi], Zq[qvi]), epochs=40, batch_size=512, verbose=0,
+            callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
+    s_q = sm(((Zq - aeq.predict(Zq, batch_size=8192, verbose=0)) ** 2).mean(1))
+    r_q = evaluate("ae_quad_retrained", s_q, fid, flights, S("q_test"), tune_tau([s_q[fid == f] for f in S("q_val")]))
+    keys = ("detected", "n_faulty", "nominal_false_alarm_events", "nominal_hours", "false_alarms_per_10h",
+            "false_alarms_per_10h_upper95")
+    return {"s1000_model_on_quad": {k: r_n[k] for k in keys},
+            "retrained_on_20_quad_flights": {k: r_q[k] for k in keys},
+            "retrained_per_class": {k: v["detected"] / v["n"] for k, v in r_q["per_class"].items()},
+            "protocol": "v3"}
+
+
 def main():
     old = os.path.join(OUT, "results.json")
     if not os.path.exists(os.path.join(OUT, "results_v2.json")):
@@ -57,6 +85,11 @@ def main():
         sel = fid == f
         sm_rules[sel] = D.smooth(raw_rules[sel])
     sc["physics_rules"] = sm_rules.astype(np.float32)
+    # AE group errors for the first-5-alarm-window explanation check (same AE, same standardizer as training)
+    import tensorflow as tf
+    std = D.Standardizer().fit(X[tr]); Zs = std(X).astype(np.float32)
+    rec = tf.keras.models.load_model(os.path.join(MOD, "pmdu_ae.keras")).predict(Zs, batch_size=8192, verbose=0)
+    gfun = lambda sel: {g: v.mean() for g, v in D.group_errors(Zs[sel], rec[sel]).items()}
     val_ids = S("val")
     tau_ae = tune_tau([sc["autoencoder"][fid == f] for f in val_ids])
     sc["hybrid_rules_ae"] = np.maximum(sc["physics_rules"], sc["autoencoder"] / tau_ae).astype(np.float32)
@@ -66,18 +99,18 @@ def main():
               "autoencoder", "hybrid_rules_ae"):
         v = sc[k]
         tau = 0.5 if k in ("fixed_thresholds", "sag_compensated") else tune_tau([v[fid == f] for f in val_ids])
-        res[k] = evaluate(k, v, fid, flights, S("test"), tau)
+        res[k] = evaluate(k, v, fid, flights, S("test"), tau, groups_fn=gfun if k == "autoencoder" else None)
         res[k]["calibration"] = "preset limits (not tuned on validation)" if tau == 0.5 else "validation-tuned"
         res[k]["window_auroc"] = prev.get(k, {}).get("window_auroc")
         r = res[k]
         print(f"{k:18s} det {r['detected']}/{r['n_faulty']}  nominal FA {r['nominal_false_alarm_events']} in "
               f"{r['nominal_hours']:.2f} h  pre-onset FA {r['preonset_false_alarm_events']} in {r['preonset_hours']:.2f} h  "
               f"tau {r['tau']:.3f}")
-    # keep the AE explanation number from training (first-5-window definition) and the INT8 / portability blocks
-    for k in ("int8", "portability"):
-        if k in prev:
-            res[k] = prev[k]
-    res["autoencoder"]["explanation_accuracy_first5"] = prev["autoencoder"].get("explanation_accuracy")
+    # INT8 block unchanged (same model); portability re-run with protocol v3
+    v2 = json.load(open(os.path.join(OUT, "results_v2.json")))
+    res["int8"] = prev.get("int8", v2.get("int8"))
+    res["portability"] = portability(X, fid, flights, S, res["autoencoder"]["tau"])
+    print("portability", res["portability"])
 
     pairs = {}
     for f in FAULT_TYPES:

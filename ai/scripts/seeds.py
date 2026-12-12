@@ -37,14 +37,14 @@ def main():
         h = np.maximum(s_rules, s / t_ae)
         r_h = evaluate("hy", h, fid, flights, S("test"), tune_tau([h[fid == f] for f in S("val")]))
         osc = lambda r: r["per_class"]["esc_oscillation"]["median_delay_s"]
-        rows.append(dict(seed=seed, ae_det=r_ae["detection_rate"], ae_fa10h=r_ae["false_alarms_per_10h"],
+        rows.append(dict(seed=seed, ae_det=r_ae["detection_rate"], ae_fa10h=r_ae["false_alarms_per_10h"], ae_nominal_fa_events=r_ae["nominal_false_alarm_events"], hy_nominal_fa_events=r_h["nominal_false_alarm_events"],
                          hy_det=r_h["detection_rate"], hy_fa10h=r_h["false_alarms_per_10h"],
                          ae_osc_delay=osc(r_ae), hy_osc_delay=osc(r_h)))
         print(rows[-1], flush=True)
     keys = [k for k in rows[0] if k != "seed"]
     summ = {k: dict(mean=float(np.mean([r[k] for r in rows if r[k] is not None])),
                     std=float(np.std([r[k] for r in rows if r[k] is not None]))) for k in keys}
-    json.dump(dict(rows=rows, summary=summ), open(os.path.join(OUT, "seeds.json"), "w"), indent=1)
+    json.dump(dict(protocol="v3 (nominal-flight false alarms, detection = alarm event starting at or after onset)", rows=rows, summary=summ), open(os.path.join(OUT, "seeds.json"), "w"), indent=1)
     print(summ)
 
 

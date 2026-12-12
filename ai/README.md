@@ -24,6 +24,7 @@ The machine-learning and energy-estimation side of the PMDU: virtual vehicle, fe
 | `seeds.py` | Retrains the autoencoder with five seeds (mean ± s.d.) | `out/seeds.json` |
 | `export_mcu.py` | Writes INT8 weights and all constants to a C header, compiles the C code and compares it with Python | `firmware_ref/pmdu_model_data.h`, `out/mcu_check.json` |
 | `energy_eval.py` | Checks the energy estimator against ER-7 in four scenarios | `out/energy_results.json`, `out/figures/fig_energy.png` |
+| `explain_eval.py` | End-to-end explanation accuracy in active alarm windows (AE alone, AE + rule branch, deployed driver rule) | `out/analysis/explanation_end_to_end.json` |
 | `reevaluate.py` | Re-evaluates every detector with protocol v3 without retraining the autoencoder; refits the physics rules | `out/results.json` (previous kept as `results_v2.json`) |
 | `analysis.py` | Data-analysis functions (effect sizes, correlation, threshold sensitivity, explanation accuracy) | `out/analysis/*` |
 | `figures.py` | Report figures | `out/figures/*` |
@@ -75,9 +76,11 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 - Zero events in 2.99 h only bound the false-alarm rate at about 10 per 10 h (one-sided 95 %). ER-6 (≤ 1 per 10 h) needs at least 30 h of nominal bench data.
 - Hybrid vs rules, paired per flight: earlier on all 14 ESC-oscillation flights (median gain 26.6 s), same time on the other 84.
 - Hybrid vs sag-compensated thresholds (ER-6 clause 3): earlier in 20/98 flights counting only flights both detected; 95/98 counting flights only the hybrid detected.
-- Five-seed study (`seeds.py`, earlier protocol): autoencoder alone 0.97 ± 0.02 detection, hybrid 1.00 in every seed.
+- Five-seed study (`seeds.py`, protocol v3): autoencoder alone 0.998 ± 0.004 detection but 1.2 ± 1.0 nominal alarms in 2.99 h; hybrid 1.00 detection and no nominal alarm in any seed.
+- Explanation, end to end (`explain_eval.py`): in active hybrid-alarm windows the named sub-system (and the ESC branch for ESC faults) is right in 85 % with the AE's top group alone, 95 % with the ESC branch taken from the rules, and 99.0 % with the deployed rule "the term that drives the hybrid score explains it" (`explain_driver`; intermittent connector 93.7 %, every other class ≥ 99.7 %). That rule was added after a review; confirm it on bench data.
+- Portability (protocol v3): the S1000 autoencoder on the 4S quad raised 5 alarms in 1.0 h of nominal flights; retrained on 20 quad flights, 7. The model does not transfer; each vehicle needs its own nominal data.
 
-**MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
+**MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Our own C reference (`firmware_ref/`) gives the same alarm flag as Python in every window of two 150 s test flights (0 of 3000 differ) and the same sub-system in 822 of 823 alarm windows; `tests/test_c_reference.py` checks this in CI. Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
 
 **Energy (ER-7):** remaining-time target met in 6/6 discharges with a known capacity, 0/6 with the label capacity of an 8 % aged pack, 4/6 with capacity learned over three flights (worst over-estimate 15 s). The capacity learner still uses the simulator's reference current.
 
@@ -85,9 +88,11 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 
 1. Fault models and noise levels are our assumptions.
 2. The physics rules were written with knowledge of the simulator and may perform worse on real data.
-3. The S1000 model applied to the 4S quadcopter without retraining gave about 22 false alarms per 10 h. Each vehicle must be recalibrated on its own nominal flights.
+3. The autoencoder does not transfer between vehicles (see Portability above). Each vehicle must be recalibrated on its own nominal flights.
 4. The autoencoder alone names the right ESC branch in only 61–70 % of alarmed windows, so the branch is taken from the rules (`detectors.explain`, `pmdu_step` in C); the combined explanation is right in 99.5–100 %.
 5. Execution time on the board has not been measured yet.
 6. Faults in the simulated set start after 70 s and the resistance reference freezes at 60 s; earlier faults are not covered.
 7. INT8 inputs above about +6.3 saturate; alarm-level float/INT8 differences over the whole test set are still to be checked.
 8. The simulated ESC oscillation is an 8–40 Hz current modulation; bench tests must produce the same kind of fault or be labelled separately.
+9. The capacity learner in `energy.py` still uses the simulator's reference current; it must learn from measured channels only.
+10. The fallback model for missing motor commands (see `docs/data_spec.md`) is not built yet.

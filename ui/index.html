@@ -213,15 +213,16 @@ const P=[
  {id:"cTelI",n:"TELEM_ILIM",t:"num",min:.2,max:1.5,st:.05,v:1.2,r:"0.2–1.5 A",d:"Telemetry current limit"},
  {id:"cShed",n:"SHED_ORDER",t:"sel",o:["cam"],v:"cam",r:"list",d:"Outputs that may be shed on low energy. ESCs, FC and telemetry are P0 and never shed"},
  {id:"cRes",n:"BATT_RESERVE",t:"num",min:5,max:40,st:1,v:10,r:"5–40 %",d:"Reserve state of charge for return"}];
-const FMT=[["t","seconds since power-up"],["v_pack","pack voltage, V"],["v_cell_min","minimum pack voltage in the window / cell count, V"],["i_pack","pack current, A"],["i_esc_a, i_esc_b","ESC branch currents, A"],["i_fc, v_fc","FC rail current A, voltage V"],["i_tel, i_cam","telemetry and camera currents, A"],["t_board","board temperature, °C"],["r_pack_mohm","estimated pack resistance, mΩ"],["soc, t_rem_s","state of charge %, seconds to reserve"],["rules, ae, hybrid","scores divided by their thresholds (1 = alarm level)"],["alarm","1 after 3 windows above threshold"],["top_group, top_rule","subsystem the model blames, strongest rule (indices)"],["armed","1 while armed (replay: derived from motor commands; on the board it must come from the flight controller)"],["g0 … g8","per-subsystem share of autoencoder error, % of the largest"]];
+const FMT=[["t","seconds since power-up"],["v_pack","pack voltage, V"],["v_cell_min","minimum pack voltage in the window / cell count, V"],["i_pack","pack current, A"],["i_esc_a, i_esc_b","ESC branch currents, A"],["i_fc, v_fc","FC rail current A, voltage V"],["i_tel, i_cam","telemetry and camera currents, A"],["t_board","board temperature, °C"],["r_pack_mohm","estimated pack resistance, mΩ"],["soc, t_rem_s","state of charge %, seconds to reserve"],["rules, ae, hybrid","scores divided by their thresholds (1 = alarm level)"],["alarm","1 after 3 windows above threshold"],["top_group, top_rule","named subsystem; strongest rule, or -1 when the autoencoder drives the score (indices)"],["armed","1 while armed (replay: derived from motor commands; on the board it must come from the flight controller)"],["g0 … g8","per-subsystem share of autoencoder error, % of the largest"]];
 $("fmt").innerHTML=FMT.map(r=>`<tr><td class="m" style="padding:5px 10px 5px 0;border-bottom:1px solid var(--ln);color:var(--cy)">${r[0]}</td><td style="padding:5px 0;border-bottom:1px solid var(--ln)">${r[1]}</td></tr>`).join("");
 $("pbody").innerHTML=P.map(p=>`<tr><td class="m">${p.n}</td><td>${p.t==="sel"?`<select id="${p.id}" aria-label="${p.n}">${p.o.map(o=>`<option${o===p.v?" selected":""}>${o}</option>`).join("")}</select>`:`<input id="${p.id}" class="m" type="number" min="${p.min}" max="${p.max}" step="${p.st}" value="${p.v}" aria-label="${p.n}">`}</td><td class="m note">${p.r}</td><td class="note">${p.d}</td></tr>`).join("");
 $("flight").innerHTML=D.flights.map((f,i)=>`<option value="${i}">${f.title}</option>`).join("");
 $("ann").innerHTML=GL.map((g,i)=>`<div class="an" id="an${i}">${g}<i id="ab${i}"></i></div>`).join("");
 $("strips").innerHTML=CH.map((c,i)=>`<div class="ch"><div class="nm">${c.n}<small id="sub${i}">${c.s}</small></div><div class="gb"><svg id="sp${i}" preserveAspectRatio="none"></svg></div><div class="v m" id="v${i}">–</div><span class="pill m" id="t${i}">ON</span></div>`).join("");
 
-let fl=null,idx=0,playing=true,live=false,rows=[],msgs=[],lastAlarm=0,lastArmed=-1,lastCaution=0,holdT=-1e9;
-const HOLD=10; /* an alarm is shown for at least HOLD s after the board's alarm flag drops (display latch) */
+let fl=null,idx=0,playing=true,live=false,rows=[],msgs=[],lastAlarm=0,lastArmed=-1,lastCaution=0,holdT=-1e9,holdG=0,holdR=-1;
+const HOLD=10; /* an alarm is shown for at least HOLD s after the board's alarm flag drops (display latch);
+   during the latch the sub-system and rule of the last window with the alarm flag set are shown, not the current ones */
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 function msg(t,sv,text){msgs.unshift([t,sv,text]);$("nMsg").textContent=msgs.length;
   $("log").innerHTML=msgs.slice(0,80).map(()=>`<li><time class="m"></time><span class="sv m"></span><span></span></li>`).join("");
@@ -244,7 +245,7 @@ function gauge(h,a){const s=$("gauge"),cx=150,cy=148,R=102,a0=-210,a1=30,mx=2;
    `<text x="150" y="150" text-anchor="middle" font-size="42" font-weight="700" fill="#e6edf3" font-family="B612 Mono, ui-monospace, monospace">${h>=10?h.toFixed(0):h.toFixed(2)}</text>`+
    `<text x="150" y="172" text-anchor="middle" font-size="12" fill="#8796a5" letter-spacing="1.5">× ALARM LEVEL</text>`;}
 
-function chState(c,r,a){g=r[C.top_group],low=r[C.armed]&&r[C.soc]<+$("cRes").value+5;
+function chState(c,r,a){const g=a?holdG:r[C.top_group],low=r[C.armed]&&r[C.soc]<+$("cRes").value+5;
   if(a&&c.g===g)return c.crit?["c","ADVISE LAND"]:["w","ISOLATE REQ"];
   if(low&&!c.crit&&$("cShed").value.split(",").includes("cam")&&c.k==="i_cam")return["w","SHED REQ"];
   if(r[C[c.k]]>c.lim)return c.crit?["c","OVER LIMIT"]:["w","LIMIT REQ"];
@@ -266,18 +267,20 @@ function render(){const r=rows[idx];if(!r)return;
   $("kB").innerHTML=r[C.t_board].toFixed(0)+"<small> °C</small>";$("kQ").innerHTML=(+$("cCap").value).toFixed(1)+"<small> Ah</small>";
   $("fill").style.height=`calc(${Math.max(0,Math.min(100,soc))}% - 6px)`;$("fill").style.background=soc<res+5?"var(--rd)":soc<30?"var(--am)":"var(--gr)";
   $("resv").style.bottom=res+"%";$("socT").textContent=soc.toFixed(0)+"%";
-  if(r[C.alarm])holdT=r[C.t];const h=r[C.hybrid],a=r[C.alarm]||(r[C.t]-holdT<HOLD&&r[C.t]>=holdT)?1:0,g=r[C.top_group],gn=D.groups[g],caution=!a&&h>0.6;
+  if(r[C.alarm]){holdT=r[C.t];holdG=r[C.top_group];holdR=r[C.top_rule];}
+  const h=r[C.hybrid],a=r[C.alarm]||(r[C.t]-holdT<HOLD&&r[C.t]>=holdT)?1:0,g=a?holdG:r[C.top_group],gn=D.groups[g],caution=!a&&h>0.6;
+  const src=a?(holdR>=0?`rule: ${D.rules[holdR]}`:"source: autoencoder"):"";
   gauge(h,a);$("vR").textContent=r[C.rules].toFixed(2);$("vA").textContent=r[C.ae].toFixed(2);$("vH").textContent=h.toFixed(2);
   const st=$("stTxt");st.textContent=a?"WARNING":caution?"CAUTION":"NOMINAL";st.style.color=a?"var(--rd)":caution?"var(--am)":"var(--gr)";
   $("tHealth").textContent=st.textContent;$("tHealth").style.color=st.style.color;
   const crit=["ESC A","ESC B","FC rail","ESC balance"].includes(gn);
-  $("stSub").textContent=a?`${gn} anomaly · rule: ${D.rules[r[C.top_rule]]}. ${crit?"Flight-critical: advise landing, power stays on.":"Non-critical output isolated."}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
+  $("stSub").textContent=a?`${gn} anomaly · ${src}. ${crit?"Flight-critical: advise landing, power stays on.":"Isolation of the non-critical output requested."}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
   const ge=r[C.group_err_pct];
   GL.forEach((_,i)=>{const el=$("an"+i);el.className="an"+(a&&i===g?" w":caution&&i===g?" c":"");$("ab"+i).style.width=(ge?ge[i]:0)+"%";});
   CH.forEach((c,i)=>{const v=r[C[c.k]],[cl,tx]=chState(c,r,a);$("v"+i).textContent=v.toFixed(c.max>5?1:2)+" A";const t=$("t"+i);t.className="pill m "+cl;t.textContent=tx;spark(i,c);});
   const armed=!!r[C.armed];$("arm").textContent=armed?"ARMED":"DISARMED";$("arm").className="m"+(armed?" on":"");
   if(r[C.armed]!==lastArmed&&lastArmed!==-1)msg(r[C.t],0,armed?"Vehicle armed · parameters locked":"Vehicle disarmed · parameters unlocked");
-  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${D.rules[r[C.top_rule]]} · ${crit?"advise land":"output isolated"}`);
+  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${src} · ${crit?"advise land":"isolation requested"}`);
   if(!a&&lastAlarm)msg(r[C.t],0,"Alarm cleared");
   if(caution&&!lastCaution&&!a)msg(r[C.t],1,`Rising score · ${gn}`);
   lastAlarm=a;lastArmed=r[C.armed];lastCaution=caution;

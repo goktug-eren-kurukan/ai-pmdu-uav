@@ -32,7 +32,7 @@ int main(int argc, char **argv) {
         fprintf(fo, "%.9g,%.9g,%.9g,%d,%d,%d\n", r.rules_score, r.ae_score, r.hybrid_score, r.armed, r.alarm, r.top_group);
         if (r.alarm && first_alarm < 0) {
             first_alarm = w;
-            printf("first alarm at window %d (t = %.1f s), AE points at: %s\n", w, w * 0.1, pmdu_group_name(r.top_group));
+            printf("first alarm at window %d (t = %.1f s), explanation: %s\n", w, w * 0.1, pmdu_group_name(r.top_group));
         }
     }
     if (first_alarm < 0) printf("no alarm in %d windows\n", nw);

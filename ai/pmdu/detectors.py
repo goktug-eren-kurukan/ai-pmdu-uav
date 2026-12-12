@@ -197,7 +197,8 @@ ESC_GROUPS = ("ESC A", "ESC B", "ESC balance")
 
 def esc_branch(rule_norm):
     """0 = ESC A, 1 = ESC B: the branch whose residual/oscillation rule is higher (rule_norm from PhysicsRules.normalized).
-    On simulated ESC faults this picks the right branch in >99% of alarmed windows; the AE alone manages 61-70%."""
+    Given that the fault is known to be in the ESC family, this picks the right branch in >99% of AE-alarmed windows
+    on simulated ESC faults (AE alone: 61-70%). End-to-end explanation accuracy: scripts/explain_eval.py."""
     a = np.maximum(rule_norm["ESC A residual"], rule_norm["ESC A oscillation"])
     b = np.maximum(rule_norm["ESC B residual"], rule_norm["ESC B oscillation"])
     return np.where(a >= b, 0, 1)
@@ -210,4 +211,30 @@ def explain(ae_top, rule_norm, groups):
     out = np.array(ae_top, copy=True)
     br = esc_branch(rule_norm)
     out[esc] = np.where(br[esc] == 0, ia, ib)
+    return out
+
+
+RULE_GROUP = {   # sub-system each rule points to; ESC rules resolve to a branch with esc_branch
+    "R_int high": "battery", "R_int drift": "battery", "voltage dips": "battery",
+    "ESC A residual": "ESC", "ESC B residual": "ESC", "ESC A-B residual": "ESC",
+    "ESC A oscillation": "ESC", "ESC B oscillation": "ESC",
+    "FC rail voltage": "FC rail", "FC rail ripple": "FC rail",
+    "camera power": "camera rail", "camera rail error": "camera rail",
+    "pack current residual": "pack current",
+}
+
+
+def explain_driver(ae_top, rule_norm, groups, rules_score, ae_score_norm):
+    """Explanation by the branch that drives the hybrid score H = max(R, A/tau_AE).
+    If the (smoothed) rule term is the larger one, name the sub-system of the highest rule; otherwise use
+    explain() (AE group, ESC branch from the rules). rules_score / ae_score_norm are the smoothed terms of H."""
+    names = list(RULE_GROUP)
+    top_rule = np.argmax(np.vstack([rule_norm[k] for k in names]), 0)
+    br = esc_branch(rule_norm)
+    ia, ib = groups.index("ESC A"), groups.index("ESC B")
+    from_rules = np.array([groups.index(RULE_GROUP[names[j]]) if RULE_GROUP[names[j]] != "ESC"
+                           else (ia if b == 0 else ib) for j, b in zip(top_rule, br)], dtype=int)
+    out = explain(ae_top, rule_norm, groups)
+    use = np.asarray(rules_score) >= np.asarray(ae_score_norm)
+    out[use] = from_rules[use]
     return out

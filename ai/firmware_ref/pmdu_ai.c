@@ -2,6 +2,7 @@
 #include "pmdu_ai.h"
 #include "pmdu_model_data.h"
 #include <math.h>
+#include <stddef.h>
 
 /* ------------------------------------------------------------------ helpers */
 static float mean_f(const float *x, int n) { double s = 0; for (int i = 0; i < n; i++) s += x[i]; return (float)(s / n); }
@@ -96,8 +97,9 @@ void pmdu_features(const pmdu_window_t *w, pmdu_feat_state_t *st, float f[PMDU_N
 }
 
 /* ------------------------------------------------------------------ physics rules */
-float pmdu_rules_score(const float f[PMDU_N_FEAT], int *esc_branch) {
+static float rules_eval(const float f[PMDU_N_FEAT], int *esc_branch, int *top_rule) {
     float worst = -1e30f, sa = -1e30f, sb = -1e30f;
+    int top = 0;
     for (int k = 0; k < PMDU_N_RULES; k++) {
         float v;
         switch (RULE_KIND[k]) {
@@ -108,12 +110,17 @@ float pmdu_rules_score(const float f[PMDU_N_FEAT], int *esc_branch) {
         float z = (v - RULE_MED[k]) / RULE_MAD[k];
         if (RULE_ABS[k]) z = fabsf(z);
         z /= RULE_TAU[k];
-        if (z > worst) worst = z;
+        if (z > worst) { worst = z; top = k; }
         if (k == PMDU_RULE_ESC_A_RES || k == PMDU_RULE_ESC_A_OSC) { if (z > sa) sa = z; }
         if (k == PMDU_RULE_ESC_B_RES || k == PMDU_RULE_ESC_B_OSC) { if (z > sb) sb = z; }
     }
     if (esc_branch) *esc_branch = sa >= sb ? 0 : 1;   /* which ESC branch the rules blame */
+    if (top_rule) *top_rule = top;
     return worst;
+}
+
+float pmdu_rules_score(const float f[PMDU_N_FEAT], int *esc_branch) {
+    return rules_eval(f, esc_branch, NULL);
 }
 
 /* ------------------------------------------------------------------ TFLite-compatible int8 arithmetic */
@@ -192,8 +199,8 @@ static float smooth_push(float *ring, int n_seen, float v) {
 void pmdu_step(const pmdu_window_t *w, pmdu_feat_state_t *fs, pmdu_alarm_state_t *as, pmdu_result_t *r) {
     pmdu_features(w, fs, r->feat);
     r->armed = r->feat[20] > 0.01f;
-    int br = 0;
-    float rs = pmdu_rules_score(r->feat, &br);
+    int br = 0, top_rule = 0;
+    float rs = rules_eval(r->feat, &br, &top_rule);
     float ae = pmdu_ae_score(r->feat, &r->top_group);
     /* the AE finds "ESC" reliably but not which branch; the branch comes from the rules */
     if (r->top_group == PMDU_GROUP_ESC_A || r->top_group == PMDU_GROUP_ESC_B || r->top_group == PMDU_GROUP_ESC_BAL)
@@ -204,6 +211,11 @@ void pmdu_step(const pmdu_window_t *w, pmdu_feat_state_t *fs, pmdu_alarm_state_t
     r->rules_score = rs_s;
     r->ae_score = ae_s;
     r->hybrid_score = rs_s > ae_s / TAU_AE ? rs_s : ae_s / TAU_AE;
+    /* explanation: the term that drives the hybrid score explains it */
+    if (rs_s >= ae_s / TAU_AE) {
+        int g = RULE_GROUP[top_rule];
+        r->top_group = g >= 0 ? g : (br == 0 ? PMDU_GROUP_ESC_A : PMDU_GROUP_ESC_B);
+    }
     as->run = r->hybrid_score > TAU_HYBRID ? as->run + 1 : 0;
     r->alarm = as->run >= PMDU_PERSIST;
 }

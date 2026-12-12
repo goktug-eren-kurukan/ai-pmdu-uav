@@ -63,8 +63,8 @@ def main():
     fid = next(i for i, f in enumerate(fl) if f["split"] == "test" and f.get("fault") == "esc_oscillation")
     m = Z["fid"] == fid
     t = np.arange(m.sum()) * 0.1
-    r = D.smooth(Z["physics_rules"][m]) / R["physics_rules"]["tau"]
-    a = D.smooth(Z["autoencoder"][m]) / R["autoencoder"]["tau"]
+    r = Z["physics_rules"][m] / R["physics_rules"]["tau"]      # saved scores are already smoothed
+    a = Z["autoencoder"][m] / R["autoencoder"]["tau"]
     on = fl[fid]["onset_s"]
     fig, ax = plt.subplots(figsize=(7.6, 2.8))
     r, a = np.clip(r, 0.05, None), np.clip(a, 0.05, None)

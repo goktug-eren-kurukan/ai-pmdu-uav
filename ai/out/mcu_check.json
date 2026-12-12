@@ -8,6 +8,8 @@
    "hybrid_max_abs_diff": 0.0008176960917377074,
    "alarm_windows_python": 0,
    "alarm_windows_c": 0,
+   "alarm_flag_mismatch_windows": 0,
+   "explanation_mismatch_on_alarm": 0,
    "first_alarm_python_s": null,
    "first_alarm_c_s": null,
    "onset_s": null
@@ -20,6 +22,8 @@
    "hybrid_max_abs_diff": 0.010709307131562706,
    "alarm_windows_python": 823,
    "alarm_windows_c": 823,
+   "alarm_flag_mismatch_windows": 0,
+   "explanation_mismatch_on_alarm": 1,
    "first_alarm_python_s": 58.0,
    "first_alarm_c_s": 58.0,
    "onset_s": 50

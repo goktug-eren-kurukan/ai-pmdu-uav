@@ -43,7 +43,8 @@ typedef struct {
     float feat[PMDU_N_FEAT];
     float rules_score, ae_score, hybrid_score;
     int   armed, alarm;
-    int   top_group;          /* index into PMDU_GROUP_NAMES: where the AE sees the largest error */
+    int   top_group;          /* index into PMDU_GROUP_NAMES: sub-system named by the term that drives the hybrid score
+                                 (top rule if the rules term is larger, else the AE group; ESC branch from the rules) */
 } pmdu_result_t;
 
 void  pmdu_feat_init(pmdu_feat_state_t *st);

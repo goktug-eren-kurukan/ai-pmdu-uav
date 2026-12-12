@@ -52,6 +52,13 @@ def ae_int8_scores(itp_path, Z):
     return ((Z - r) ** 2).mean(1), r
 
 
+def ae_int8_top(itp_path, Z, groups):
+    """Group with the largest INT8-AE reconstruction error per window (what the C code reports before the rules)."""
+    _, r = ae_int8_scores(itp_path, Z)
+    ge = D.group_errors(Z, r)
+    return np.argmax(np.vstack([ge[g] for g in groups]), 0)
+
+
 def c_array(name, ctype, arr, per_line=16):
     arr = np.asarray(arr).ravel()
     def fmt(v):
@@ -154,6 +161,8 @@ def main():
     src += c_array("RULE_KIND", "uint8_t", kind) + c_array("RULE_I", "uint8_t", ri) + c_array("RULE_J", "uint8_t", rj)
     src += c_array("RULE_ABS", "uint8_t", rabs) + c_array("RULE_MED", "float", med)
     src += c_array("RULE_MAD", "float", mad) + c_array("RULE_TAU", "float", tau)
+    src += c_array("RULE_GROUP", "int8_t", [-1 if D.RULE_GROUP[k] == "ESC" else groups.index(D.RULE_GROUP[k])
+                                            for k in rule_names])  # -1: ESC, branch from the rules
     for k, L in enumerate(layers):
         src += c_array(f"AE_W{k}", "int8_t", L["W"]) + c_array(f"AE_B{k}", "int32_t", L["B"])
         src += c_array(f"AE_M{k}", "int32_t", L["M"]) + c_array(f"AE_S{k}", "int8_t", L["S"])
@@ -165,7 +174,7 @@ def main():
     print("model constants ~%d bytes of flash" % flash)
 
     # ---- fresh test flights -> raw binary for C, Python reference outputs
-    checks = {}
+    checks, refs = {}, {}
     for tag, cfg in (("nominal", FlightConfig(seed=90001, duration_s=150)),
                      ("esc_oscillation", FlightConfig(seed=90002, duration_s=150, fault="esc_oscillation",
                                                       fault_onset_s=50, fault_ramp_s=40, severity=1.0))):
@@ -187,6 +196,10 @@ def main():
         s_ae_s, s_r_s = D.smooth(s_ae), D.smooth(s_r)
         hy = np.maximum(s_r_s, s_ae_s / tau_ae)
         alarm_py = D.run_min(hy, 3) > tau_h
+        # Python explanation (driver rule) with the INT8 AE's group, for window-by-window comparison with C
+        groups_ = [g for g in FT.GROUPS if g != "context"]
+        top_py = ae_int8_top(tfl, Zp, groups_)
+        expl_py = D.explain_driver(top_py, pr.normalized(Xp), groups_, s_r_s, s_ae_s / tau_ae)
         # build + run C
         exe = os.path.join(FW, "pmdu_test")
         subprocess.run(["gcc", "-O2", "-std=c99", "-Wall", "-o", exe, os.path.join(FW, "test_main.c"),
@@ -204,10 +217,16 @@ def main():
                            ae_score_max_abs_diff=float(np.abs(c_ae - s_ae_s).max()),
                            hybrid_max_abs_diff=float(np.abs(c_hy - hy).max()),
                            alarm_windows_python=int(alarm_py.sum()), alarm_windows_c=int((c_alarm > 0).sum()),
+                           alarm_flag_mismatch_windows=int(((c_alarm > 0) != alarm_py).sum()),
+                           explanation_mismatch_on_alarm=int((C[alarm_py, FT.N_FEAT + 5].astype(int) != expl_py[alarm_py]).sum()),
                            first_alarm_python_s=None if first_py is None else first_py * 0.1,
                            first_alarm_c_s=None if first_c is None else first_c * 0.1,
                            onset_s=cfg.fault_onset_s)
         print(tag, checks[tag])
+        refs[tag] = dict(alarm=alarm_py.astype(np.uint8), explanation=expl_py.astype(np.int8), hybrid=hy.astype(np.float32))
+    # Python reference (TFLite INT8 kernels) per window, so the C test can check every alarm flag without TensorFlow
+    np.savez_compressed(os.path.join(OUT, "mcu_reference.npz"),
+                        **{f"{t}_{k}": v for t, d_ in refs.items() for k, v in d_.items()})
     json.dump(dict(checks=checks, tau_ae_int8=tau_ae, tau_hybrid_int8=tau_h, flash_bytes_est=flash),
               open(os.path.join(OUT, "mcu_check.json"), "w"), indent=1)
 

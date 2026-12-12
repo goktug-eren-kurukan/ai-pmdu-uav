@@ -142,7 +142,9 @@ def _persist_max(s, M=3):
 
 def operating_curve(A, name, n=60):
     """Flight-level detection rate vs false alarms per 10 h on the S1000 test set when the
-    threshold is swept (same smoothing and 3-window persistence as the deployed rule)."""
+    threshold is swept (same smoothing and 3-window persistence as the deployed rule). Protocol v3:
+    false alarms = events on fully nominal test flights / their hours; detection = an alarm event that starts
+    at or after onset."""
     sc, fid, fl, armed = A["scores"][name], A["fid"], A["flights"], A["armed"]
     nom, flt = [], []
     for i, f in enumerate(fl):
@@ -154,14 +156,14 @@ def operating_curve(A, name, n=60):
         else:
             on = int(f["onset_s"] / WIN_S)
             flt.append((s[:on], s[on:]))
-    hours = sum(len(s) for s in nom) * WIN_S / 3600 + sum(len(a) for a, _ in flt) * WIN_S / 3600
+    hours = sum(len(s) for s in nom) * WIN_S / 3600
     tau0 = A["results"][name]["tau"]
     taus = tau0 * np.logspace(-0.6, 0.6, n)
     det, fa = [], []
     for t in taus:
-        ev = sum(D.count_alarm_events(s, t) for s in nom) + sum(D.count_alarm_events(a, t) for a, _ in flt)
+        ev = sum(D.count_alarm_events(s, t) for s in nom)
         fa.append(ev / hours * 10)
-        det.append(np.mean([_persist_max(b) > t for _, b in flt]))
+        det.append(np.mean([D.first_new_alarm(np.r_[a, b], t, start=len(a)) is not None for a, b in flt]))
     return taus / tau0, np.array(det), np.array(fa)
 
 
@@ -247,8 +249,9 @@ def severity_vs_delay(A, name="hybrid_rules_ae"):
 
 # ----------------------------------------------------------------- 7b. ESC faults: right branch?
 def esc_branch_accuracy(A):
-    """For ESC faults, share of alarmed windows where the explanation names the faulty branch:
-    AE alone (ESC A vs ESC B group error) and the final rule-assisted explanation (D.explain)."""
+    """For ESC faults, share of AE-alarmed windows where the branch choice is right, GIVEN that the fault is
+    known to be in the ESC family: AE alone (ESC A vs ESC B group error) vs the rules' branch (D.esc_branch).
+    This is not the end-to-end explanation accuracy; that is in scripts/explain_eval.py."""
     import pickle
     rules = pickle.load(open(os.path.join(OUT, "models", "physics_rules.pkl"), "rb"))
     pr = D.PhysicsRules(); pr.stats = rules["rules"]; pr.tau = rules["tau"]
@@ -328,7 +331,11 @@ def main():
     _, S["progress_median_pct"] = progress_at_alarm(A)
     S["severity_delay_spearman"] = severity_vs_delay(A)
     _, S["explanation"] = explanation_matrix(A)
-    S["esc_branch_accuracy"] = esc_branch_accuracy(A)
+    S["esc_branch_accuracy_given_esc"] = esc_branch_accuracy(A)   # branch only, ESC family assumed known
+    e2e = os.path.join(AN, "explanation_end_to_end.json")
+    if os.path.exists(e2e):                                         # from scripts/explain_eval.py
+        S["explanation_end_to_end"] = {m: {k: v["share"] for k, v in d.items()}
+                                       for m, d in json.load(open(e2e)).items() if m != "definition"}
     S["window_auroc"] = {k: A["results"][k].get("window_auroc") for k in
                          ["fixed_thresholds", "sag_compensated", "zscore_max", "isolation_forest", "physics_rules",
                           "autoencoder", "hybrid_rules_ae"]}

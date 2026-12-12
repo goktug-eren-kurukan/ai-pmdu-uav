@@ -49,7 +49,10 @@ def main():
         alarm = D.run_min(hyb, 3) > 1.0
         ge = D.group_errors(Z, Rr)
         gm = np.vstack([D.smooth(ge[g]) for g in groups])
-        top_final = D.explain(np.argmax(gm, 0), pr.normalized(Xf), groups)   # ESC branch from the rules
+        r_term = D.smooth(pr(Xf)); a_term = D.smooth(((Z - Rr) ** 2).mean(1)) / tau_ae
+        top_ae = np.argmax(np.vstack([ge[g] for g in groups]), 0)             # per window, as on the MCU
+        top_final = D.explain_driver(top_ae, pr.normalized(Xf), groups, r_term, a_term)
+        top_rule = np.where(r_term >= a_term, np.argmax(rmat, 0), -1)        # -1: the autoencoder drives the score
         # energy estimate
         cells = 6
         est = EnergyEstimator(cells, meta["cap_ah"])
@@ -68,7 +71,7 @@ def main():
                         round(float(x[F["t_board"]]), 1), round(float(x[F["r_pack_mohm"]]), 1),
                         round(float(soc[k]) * 100, 1), None if not np.isfinite(trem[k]) else round(float(trem[k])),
                         round(float(r_s[k]), 3), round(float(ae_s[k]), 3), round(float(hyb[k]), 3), int(alarm[k]),
-                        int(top_final[k]), int(np.argmax(rmat[:, k])), int(armed[m][k]),
+                        int(top_final[k]), int(top_rule[k]), int(armed[m][k]),
                         [int(round(100 * v / max(gm[:, k].max(), 1e-9))) for v in gm[:, k]]])
         out["flights"].append(dict(key=want, title=TITLES[want], onset=meta["onset_s"], cam_sp=meta["cam_sp"],
                                    cap_ah=round(meta["cap_ah"], 1), mass=round(meta["mass_kg"], 1), rec=rec))
