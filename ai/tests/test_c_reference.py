@@ -74,3 +74,12 @@ def test_c_source_matches_python_on_identical_int8_evidence(executable, seed, fa
     expected = stable_source(labels, alarm)
     np.testing.assert_array_equal(c[alarm, 37], expected[alarm])
     assert np.all(c[alarm & (c[:, 37] == -1), 38] == -2)
+
+
+def test_replay_keeps_subsecond_warnings_and_source_changes():
+    from scripts.ui_data import sample_indices
+    alarm = np.zeros(13, dtype=bool)
+    alarm[2:5] = True
+    labels = np.zeros(13, dtype=int)
+    labels[3] = -1
+    assert sample_indices(alarm, labels).tolist() == [0, 2, 3, 4, 5, 10, 12]

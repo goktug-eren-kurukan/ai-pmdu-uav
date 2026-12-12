@@ -338,6 +338,7 @@ pmdu_sync_t pmdu_step_timed(const pmdu_window_t *sensors, uint32_t end_ms, uint3
                             pmdu_feat_state_t *fs, pmdu_alarm_state_t *as, pmdu_result_t *result) {
     if (!sensors || !fs || !as || !result || count < 0 || count > PMDU_CMD_PER_WIN ||
         (count && !packets) || timeout_ms >= INT32_MAX) return PMDU_INVALID;
+    if (as->have_time && end_ms - as->last_end_ms != 100u) return PMDU_INVALID;
     if ((int32_t)(now_ms - end_ms) < 0) return PMDU_WAITING;
     float cmd[4][PMDU_CMD_PER_WIN];
     unsigned seen = 0;
@@ -362,5 +363,7 @@ pmdu_sync_t pmdu_step_timed(const pmdu_window_t *sensors, uint32_t end_ms, uint3
     pmdu_window_t w = *sensors;
     w.cmd_a = cmd[0]; w.cmd_b = cmd[1]; w.cmd_mean = cmd[2]; w.cmd_p15 = cmd[3];
     pmdu_step(&w, fs, as, result);
+    as->last_end_ms = end_ms;
+    as->have_time = 1;
     return PMDU_READY;
 }

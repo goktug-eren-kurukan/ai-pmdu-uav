@@ -4,10 +4,10 @@
  *   raw samples (one 100 ms window) --> pmdu_features() --> 32 features
  *   features --> physics rules score   (pmdu_rules_score)
  *   features --> INT8 autoencoder score (pmdu_ae_score)
- *   both     --> pmdu_alarm_step(): 0.5 s smoothing, hybrid score, 3-window persistence
+ *   both     --> pmdu_step(): 0.5 s smoothing, hybrid score, 3-window persistence
  *
- * Plain C99, no malloc, float32 + int8/int32 only: runs on a Cortex-M4F (STM32G4 class)
- * and on a PC for verification (see test_main.c). Model constants are generated into
+ * Plain C99, no malloc. Intended for a Cortex-M4F (STM32G4 class)
+ * and tested on a PC (see test_main.c). Model constants are generated into
  * pmdu_model_data.h by scripts/export_mcu.py. This layer never touches the protection path.
  */
 #ifndef PMDU_AI_H
@@ -41,6 +41,8 @@ typedef struct {
 typedef struct {
     float ring_rules[PMDU_SMOOTH], ring_ae[PMDU_SMOOTH];
     int   n_seen, run;
+    uint32_t last_end_ms;
+    int have_time;
     int rule_group[PMDU_SMOOTH], rule_index[PMDU_SMOOTH];
     float esc_ring[4][PMDU_SMOOTH], history[4][PMDU_HISTORY];
     float scratch[PMDU_HISTORY], center[4], mad[4];
@@ -59,7 +61,10 @@ typedef struct {
 
 /* Source and receipt times use one monotonic millisecond clock.
  * A frame covers (end_ms - 100, end_ms]. The caller retains the sensor data
- * and supplies received commands for this frame only, in any arrival order. */
+ * and supplies received commands for this frame only, in any arrival order.
+ * Call frames in order. Only READY writes the result and advances state.
+ * Retry WAITING with the same frame. After a dropped frame reset both states
+ * before continuing. Intervals must be shorter than 2^31 ms. */
 typedef struct {
     uint32_t sent_ms, received_ms;
     float a, b, mean, p15;

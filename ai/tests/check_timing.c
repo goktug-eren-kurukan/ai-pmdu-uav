@@ -44,6 +44,8 @@ static void check_frame(uint32_t end, uint32_t delay) {
     assert(a.n_seen == 0 && !f.have_prev);
     assert(pmdu_step_timed(&w, end, end+delay, packets, 5, 100, &f, &a, &got) == PMDU_READY);
     assert(a.n_seen == 1 && got.alarm == expected.alarm);
+    assert(pmdu_step_timed(&w, end, end+delay, packets, 5, 100, &f, &a, &got) == PMDU_INVALID);
+    assert(a.n_seen == 1);
     assert(!memcmp(got.feat, expected.feat, sizeof got.feat));
 }
 

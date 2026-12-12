@@ -28,6 +28,7 @@ def sample_indices(alarm, source):
 
 def generate(exe):
     results = read_json("results.json")
+    int8 = read_json("mcu_check.json")
     groups = [g for g in D.GROUPS if g != "context"]
     out = {"groups": groups, "rules": list(D.RULES), "flights": []}
     for want in PICK + ["source_changes"]:
@@ -40,8 +41,8 @@ def generate(exe):
         table = c_replay.run(exe, data)
         Xf = table[:, :32]
         r_s = table[:, 32] / results["physics_rules"]["tau"]
-        ae_s = table[:, 33] / read_json("mcu_check.json")["tau_ae_int8"]
-        hyb = table[:, 34] / results["hybrid_rules_ae"]["tau"]
+        ae_s = table[:, 33] / int8["tau_ae_int8"]
+        hyb = table[:, 34] / int8["tau_hybrid_int8"]
         armed, alarm = table[:, 35].astype(bool), table[:, 36].astype(bool)
         top_final, top_rule = table[:, 37:39].astype(int).T
         gm = np.stack([D.smooth(v) for v in table[:, 40:].T])

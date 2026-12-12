@@ -59,8 +59,9 @@ button[aria-pressed=true]{background:var(--cy);color:#04131a;border-color:var(--
     <select id="flight" aria-label="Flight to replay"></select>
     <button id="play" class="m" aria-label="Play or pause">❚❚</button>
     <select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select>
-    <input id="scrub" type="range" min="0" max="100" value="0" aria-label="Flight time">
-    <span class="note">Replay of simulated S1000-class flights from the project simulator, not hardware data.</span>
+    <button id="nextEvent" type="button" title="Pause at the next alarm or source change">Next alert</button>
+    <input id="scrub" type="range" min="0" max="100" step="0.1" value="0" aria-label="Flight time in seconds">
+    <span class="note">Simulated S1000 flights · INT8 C reference</span>
   </div>
   <div id="live">
     <button id="connect">Connect to PMDU…</button>
@@ -93,7 +94,7 @@ button[aria-pressed=true]{background:var(--cy);color:#04131a;border-color:var(--
     <div id="state" role="status" aria-live="polite"><b id="stTxt" class="m">NOMINAL</b><p id="stSub">All outputs within limits.</p></div>
     <div class="rd"><div>RULES<b class="m" id="vR">–</b></div><div>AUTOENCODER<b class="m" id="vA">–</b></div><div>HYBRID<b class="m" id="vH">–</b></div></div>
     <div id="ann" aria-label="Subsystem annunciator"></div>
-    <p class="note" id="why" style="margin:10px 0 0">Annunciator lights where the autoencoder sees the largest error. Amber = caution, red = alarm.</p>
+    <p class="note" id="why" style="margin:10px 0 0">Bars show AI error. Red marks the estimated source. If the source is uncertain, the warning stays on without highlighting a channel.</p>
   </section>
 
 <style>
@@ -151,7 +152,7 @@ button[aria-pressed=true]{background:var(--cy);color:#04131a;border-color:var(--
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:4px}
 .lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
 #log{list-style:none;margin:0;padding:0;height:232px;overflow:auto;font-size:13px}
-#log li{display:grid;grid-template-columns:3.8em 5.6em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--ln)}
+#log li{display:grid;grid-template-columns:4.5em 5.6em minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--ln)}
 #log time{color:var(--mut)}#log .sv{font-weight:700;font-size:11.5px;letter-spacing:.05em}
 .sv.i{color:var(--cy)}.sv.c{color:var(--am)}.sv.w{color:var(--rd)}
 </style>
@@ -187,7 +188,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:40px;d
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button id="apply" type="button">Write parameters</button><span class="note" id="cfgMsg"></span></div>
   <pre id="cmd" class="m" aria-label="Configuration line"></pre>
   <details><summary>TELEMETRY LINE FORMAT</summary>
-    <p class="note">One ASCII line per 100 ms window from the PMDU, comma-separated in this order. The replay uses the same fields.</p>
+    <p class="note">One ASCII line per 100 ms window from the PMDU, comma-separated in this order. The replay uses the same fields. An optional T,waiting, T,missing or T,invalid line reports an incomplete command window.</p>
     <div class="scroll"><table id="ptab2" style="width:100%;border-collapse:collapse"><tbody id="fmt"></tbody></table></div>
     <p class="note">Parameters go the other way as one line: <code class="m">C,cells,cap_ah,cam_v,cam_ilim,tel_ilim,shed,reserve</code>. The board answers <code class="m">A,ok</code> or <code class="m">A,err,&lt;reason&gt;</code> and refuses any change while armed.</p>
   </details>
@@ -213,22 +214,24 @@ const P=[
  {id:"cTelI",n:"TELEM_ILIM",t:"num",min:.2,max:1.5,st:.05,v:1.2,r:"0.2–1.5 A",d:"Telemetry current limit"},
  {id:"cShed",n:"SHED_ORDER",t:"sel",o:["cam"],v:"cam",r:"list",d:"Outputs that may be shed on low energy. ESCs, FC and telemetry are P0 and never shed"},
  {id:"cRes",n:"BATT_RESERVE",t:"num",min:5,max:40,st:1,v:10,r:"5–40 %",d:"Reserve state of charge for return"}];
-const FMT=[["t","seconds since power-up"],["v_pack","pack voltage, V"],["v_cell_min","minimum pack voltage in the window / cell count, V"],["i_pack","pack current, A"],["i_esc_a, i_esc_b","ESC branch currents, A"],["i_fc, v_fc","FC rail current A, voltage V"],["i_tel, i_cam","telemetry and camera currents, A"],["t_board","board temperature, °C"],["r_pack_mohm","estimated pack resistance, mΩ"],["soc, t_rem_s","state of charge %, seconds to reserve"],["rules, ae, hybrid","scores divided by their thresholds (1 = alarm level)"],["alarm","1 after 3 windows above threshold"],["top_group, top_rule","named subsystem; strongest rule, or -1 when the autoencoder drives the score (indices)"],["armed","1 while armed (replay: derived from motor commands; on the board it must come from the flight controller)"],["g0 … g8","per-subsystem share of autoencoder error, % of the largest"]];
+const FMT=[["t","seconds since power-up"],["v_pack","pack voltage, V"],["v_cell_min","minimum pack voltage in the window / cell count, V"],["i_pack","pack current, A"],["i_esc_a, i_esc_b","ESC branch currents, A"],["i_fc, v_fc","FC rail current A, voltage V"],["i_tel, i_cam","telemetry and camera currents, A"],["t_board","board temperature, °C"],["r_pack_mohm","estimated pack resistance, mΩ"],["soc, t_rem_s","state of charge %, seconds to reserve"],["rules, ae, hybrid","scores divided by their thresholds (1 = alarm level)"],["alarm","1 after 3 windows above threshold"],["top_group, top_rule","source index (−1 if uncertain), rule index (−1 for AI, −2 for retained source)"],["armed","1 while armed (replay: derived from motor commands; on the board it must come from the flight controller)"],["g0 … g8","per-subsystem share of autoencoder error, % of the largest"]];
 $("fmt").innerHTML=FMT.map(r=>`<tr><td class="m" style="padding:5px 10px 5px 0;border-bottom:1px solid var(--ln);color:var(--cy)">${r[0]}</td><td style="padding:5px 0;border-bottom:1px solid var(--ln)">${r[1]}</td></tr>`).join("");
 $("pbody").innerHTML=P.map(p=>`<tr><td class="m">${p.n}</td><td>${p.t==="sel"?`<select id="${p.id}" aria-label="${p.n}">${p.o.map(o=>`<option${o===p.v?" selected":""}>${o}</option>`).join("")}</select>`:`<input id="${p.id}" class="m" type="number" min="${p.min}" max="${p.max}" step="${p.st}" value="${p.v}" aria-label="${p.n}">`}</td><td class="m note">${p.r}</td><td class="note">${p.d}</td></tr>`).join("");
 $("flight").innerHTML=D.flights.map((f,i)=>`<option value="${i}">${f.title}</option>`).join("");
 $("ann").innerHTML=GL.map((g,i)=>`<div class="an" id="an${i}">${g}<i id="ab${i}"></i></div>`).join("");
 $("strips").innerHTML=CH.map((c,i)=>`<div class="ch"><div class="nm">${c.n}<small id="sub${i}">${c.s}</small></div><div class="gb"><svg id="sp${i}" preserveAspectRatio="none"></svg></div><div class="v m" id="v${i}">–</div><span class="pill m" id="t${i}">ON</span></div>`).join("");
 
+let events=[], acc=0, lastSource=null, syncPending=false, lastDraw=-Infinity;
 let fl=null,idx=0,playing=true,live=false,rows=[],msgs=[],lastAlarm=0,lastArmed=-1,lastCaution=0,holdT=-1e9,holdG=0,holdR=-1;
 const HOLD=10; /* an alarm is shown for at least HOLD s after the board's alarm flag drops (display latch);
    during the latch the sub-system and rule of the last window with the alarm flag set are shown, not the current ones */
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
 function msg(t,sv,text){msgs.unshift([t,sv,text]);$("nMsg").textContent=msgs.length;
   $("log").innerHTML=msgs.slice(0,80).map(()=>`<li><time class="m"></time><span class="sv m"></span><span></span></li>`).join("");
-  [...$("log").children].forEach((li,i)=>{const m=msgs[i];li.children[0].textContent=fmtT(m[0]);li.children[1].textContent=["INFO","CAUTION","WARNING"][m[1]];li.children[1].className="sv m "+"icw"[m[1]];li.children[2].textContent=m[2];});}
+  [...$("log").children].forEach((li,i)=>{const m=msgs[i];li.children[0].textContent=fmtT(m[0])+"."+Math.floor(m[0]*10+1e-6)%10;li.children[1].textContent=["INFO","CAUTION","WARNING"][m[1]];li.children[1].className="sv m "+"icw"[m[1]];li.children[2].textContent=m[2];});}
 function loadFlight(i){fl=D.flights[i];rows=fl.rec;idx=0;msgs=[];holdT=-1e9;$("log").innerHTML="";$("nMsg").textContent="0";lastAlarm=0;lastArmed=-1;lastCaution=0;
-  $("scrub").max=rows.length-1;$("flight").value=String(i);$("sub4").textContent=fl.cam_sp+" V rail";$("cCam").value=String(fl.cam_sp);$("cCap").value=fl.cap_ah;
+  events=rows.flatMap((r,i)=>r[C.alarm]&&(!i||!rows[i-1][C.alarm]||r[C.top_group]!==rows[i-1][C.top_group])?[i]:[]);
+  acc=0;lastSource=null;$("scrub").max=rows.at(-1)[C.t];$("flight").value=String(i);$("sub4").textContent=fl.cam_sp+" V rail";$("cCam").value=String(fl.cam_sp);$("cCap").value=fl.cap_ah;
   msg(0,0,`Replay loaded: ${fl.title} · ${fl.cap_ah} Ah pack · ${fl.mass} kg`);$("cmd").textContent=cfgLine();draw();render();}
 
 function gauge(h,a){const s=$("gauge"),cx=150,cy=148,R=102,a0=-210,a1=30,mx=2;
@@ -251,14 +254,22 @@ function chState(c,r,a){const g=a?holdG:r[C.top_group],low=r[C.armed]&&r[C.soc]<
   if(r[C[c.k]]>c.lim)return c.crit?["c","OVER LIMIT"]:["w","LIMIT REQ"];
   return["","ON"];}
 
-function spark(i,c){const s=$("sp"+i),w=s.clientWidth||220,h=30,lo=Math.max(0,idx-60),seg=rows.slice(lo,idx+1),mx=c.max;
+function spark(i,c){const s=$("sp"+i),w=s.clientWidth||220,h=30,mx=c.max;
+  let lo=idx;
+  while(lo>0&&rows[idx][C.t]-rows[lo-1][C.t]<=60)lo--;
+  const seg=rows.slice(lo,idx+1);
   const y=v=>h-2-Math.min(v/mx,1)*(h-4),ly=y(c.lim);
   s.setAttribute("viewBox",`0 0 ${w} ${h}`);
-  const pts=seg.map((r,j)=>`${(j/60)*w},${y(r[C[c.k]])}`).join(" ");
+  const pts=seg.map(r=>`${(1+(r[C.t]-rows[idx][C.t])/60)*w},${y(r[C[c.k]])}`).join(" ");
   s.innerHTML=`<rect x="0" y="0" width="${w}" height="${h}" fill="#0c1117"/><line x1="0" x2="${w}" y1="${ly}" y2="${ly}" stroke="#ff4d3d" stroke-dasharray="3 3" stroke-opacity=".7"/><polyline points="${pts}" fill="none" stroke="#4cc9f0" stroke-width="1.6" stroke-linejoin="round"/>`;}
 
 function render(){const r=rows[idx];if(!r)return;
-  $("clock").textContent=fmtT(r[C.t]);$("scrub").value=idx;
+  $("clock").textContent=fmtT(r[C.t])+"."+Math.floor(r[C.t]*10+1e-6)%10;$("scrub").value=r[C.t];
+  if(!live){
+    const next=events.find(i=>i>idx);
+    $("nextEvent").disabled=next==null;
+    $("nextEvent").textContent=next==null?"No more alerts":next&&rows[next-1][C.alarm]?"Next change":"Next alert";
+  }
   const cells=+$("cCells").value,soc=r[C.soc],res=+$("cRes").value;
   $("tSoc").textContent=soc.toFixed(0)+" %";$("pack").textContent=cells+"S · "+(r[C.v_pack]/cells).toFixed(2)+" V/cell";
   $("kV").innerHTML=r[C.v_pack].toFixed(1)+"<small> V</small>";$("kI").innerHTML=r[C.i_pack].toFixed(1)+"<small> A</small>";
@@ -267,56 +278,98 @@ function render(){const r=rows[idx];if(!r)return;
   $("kB").innerHTML=r[C.t_board].toFixed(0)+"<small> °C</small>";$("kQ").innerHTML=(+$("cCap").value).toFixed(1)+"<small> Ah</small>";
   $("fill").style.height=`calc(${Math.max(0,Math.min(100,soc))}% - 6px)`;$("fill").style.background=soc<res+5?"var(--rd)":soc<30?"var(--am)":"var(--gr)";
   $("resv").style.bottom=res+"%";$("socT").textContent=soc.toFixed(0)+"%";
+  // The falling edge is retained even when ordinary measurements are sampled at 1 Hz.
+  if(!r[C.alarm]&&idx>0&&rows[idx-1][C.alarm])holdT=r[C.t];
   if(r[C.alarm]){holdT=r[C.t];holdG=r[C.top_group];holdR=r[C.top_rule];}
-  const h=r[C.hybrid],a=r[C.alarm]||(r[C.t]-holdT<HOLD&&r[C.t]>=holdT)?1:0,g=a?holdG:r[C.top_group],gn=D.groups[g],caution=!a&&h>0.6;
-  const src=a?(holdR>=0?`rule: ${D.rules[holdR]}`:"source: autoencoder"):"";
+  const h=r[C.hybrid],a=r[C.alarm]||(r[C.t]-holdT<HOLD&&r[C.t]>=holdT)?1:0,g=a?holdG:r[C.top_group],gn=D.groups[g]??"Source uncertain",caution=!a&&h>0.6;
+  const src=holdR===-2?"recent evidence":holdR>=0?`rule: ${D.rules[holdR]}`:"autoencoder";
+  const sourceText=g<0?"Source uncertain · checking recent readings":`${gn} anomaly · ${src}`;
   gauge(h,a);$("vR").textContent=r[C.rules].toFixed(2);$("vA").textContent=r[C.ae].toFixed(2);$("vH").textContent=h.toFixed(2);
   const st=$("stTxt");st.textContent=a?"WARNING":caution?"CAUTION":"NOMINAL";st.style.color=a?"var(--rd)":caution?"var(--am)":"var(--gr)";
   $("tHealth").textContent=st.textContent;$("tHealth").style.color=st.style.color;
   const crit=["ESC A","ESC B","FC rail","ESC balance"].includes(gn);
   /* what the alarm asks for depends on the sub-system: only the camera is a sheddable output */
-  const ACT={"camera rail":["Isolation of the camera output requested.","isolation requested"],
-    "battery":["Pack anomaly: advise landing, no output to isolate.","advise land"],
-    "pack current":["Current-sensor anomaly: energy estimate may be wrong, no output to isolate.","check current sensor"],
-    "telemetry rail":["Telemetry is P0: power stays on, check the radio.","telemetry kept on"],
-    "board":["Board temperature anomaly: no output to isolate.","check board"]};
-  const act=crit?["Flight-critical: advise landing, power stays on.","advise land"]:(ACT[gn]||["No output to isolate.","monitor"]);
-  $("stSub").textContent=a?`${gn} anomaly · ${src}. ${act[0]}`:caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
+  const ACT={"camera rail":"Isolation of the camera output requested.",
+    "battery":"Pack anomaly. Advise landing.",
+    "pack current":"Check the current sensor. The energy estimate may be wrong.",
+    "telemetry rail":"Telemetry stays powered. Check the radio.",
+    "board":"Check board temperature."};
+  const act=crit?"Flight-critical. Advise landing. Power stays on.":ACT[gn];
+  const detail=g<0?sourceText:`${sourceText}. ${act||""}`;
+  $("stSub").textContent=a?(r[C.alarm]?detail:`Last warning · ${g<0?"Source uncertain":gn}`):caution?`Score at ${(h*100).toFixed(0)} % of alarm level · most unusual: ${gn}.`:"All outputs within limits.";
   const ge=r[C.group_err_pct];
   GL.forEach((_,i)=>{const el=$("an"+i);el.className="an"+(a&&i===g?" w":caution&&i===g?" c":"");$("ab"+i).style.width=(ge?ge[i]:0)+"%";});
-  CH.forEach((c,i)=>{const v=r[C[c.k]],[cl,tx]=chState(c,r,a);$("v"+i).textContent=v.toFixed(c.max>5?1:2)+" A";const t=$("t"+i);t.className="pill m "+cl;t.textContent=tx;spark(i,c);});
+  CH.forEach((c,i)=>{const v=r[C[c.k]],[cl,tx]=chState(c,r,r[C.alarm]);$("v"+i).textContent=v.toFixed(c.max>5?1:2)+" A";const t=$("t"+i);t.className="pill m "+cl;t.textContent=tx;spark(i,c);});
   const armed=!!r[C.armed];$("arm").textContent=armed?"ARMED":"DISARMED";$("arm").className="m"+(armed?" on":"");
   if(r[C.armed]!==lastArmed&&lastArmed!==-1)msg(r[C.t],0,armed?"Vehicle armed · parameters locked":"Vehicle disarmed · parameters unlocked");
-  if(a&&!lastAlarm)msg(r[C.t],2,`${gn} anomaly · ${src} · ${act[1]}`);
+  if(r[C.alarm]&&(!lastAlarm||g!==lastSource))msg(r[C.t],2,detail);
+  lastSource=r[C.alarm]?g:null;
   if(!a&&lastAlarm)msg(r[C.t],0,"Alarm cleared");
   if(caution&&!lastCaution&&!a)msg(r[C.t],1,`Rising score · ${gn}`);
   lastAlarm=a;lastArmed=r[C.armed];lastCaution=caution;
-  $("pbody").querySelectorAll("input,select").forEach(e=>e.disabled=armed);$("apply").disabled=armed;
+  const locked=armed||(live&&syncPending);
+  $("pbody").querySelectorAll("input,select").forEach(e=>e.disabled=locked);$("apply").disabled=locked;
   $("lock").textContent=armed?"LOCKED · ARMED":"UNLOCKED · DISARMED";$("lock").className="m "+(armed?"l":"u");
+  if(live&&syncPending){
+    $("lock").textContent="LOCKED · DATA HELD";$("lock").className="m l";
+    $("link").textContent="DATA HELD";
+    if(!a){$("stTxt").textContent=$("tHealth").textContent="WAITING";
+      $("stTxt").style.color=$("tHealth").style.color="var(--am)";
+      $("stSub").textContent="Last reading held. Waiting for matching commands.";}
+  }
   playhead();}
 
 function draw(){const s=$("chart"),w=s.clientWidth||700,h=210,pl=36,pb=22,n=rows.length;if(n<2){s.innerHTML="";return;}
-  const X=k=>pl+(k/(n-1))*(w-pl-10),cap=3,Y=v=>10+(1-Math.min(v,cap)/cap)*(h-10-pb);
+  const from=rows[0][C.t],until=rows[n-1][C.t],span=Math.max(.1,until-from);
+  const timeX=t=>pl+((t-from)/span)*(w-pl-10),X=k=>timeX(rows[k][C.t]),cap=3,Y=v=>10+(1-Math.min(v,cap)/cap)*(h-10-pb);
   let al="",st=null;rows.forEach((r,k)=>{if(r[C.alarm]&&st===null)st=k;if((!r[C.alarm]||k===n-1)&&st!==null){al+=`<rect x="${X(st)}" y="10" width="${Math.max(1,X(k)-X(st))}" height="${h-10-pb}" fill="#ff4d3d" opacity=".16"/>`;st=null;}});
   const line=(col,clr)=>`<polyline fill="none" stroke="${clr}" stroke-width="1.8" stroke-linejoin="round" points="${rows.map((r,k)=>X(k).toFixed(1)+","+Y(r[C[col]]).toFixed(1)).join(" ")}"/>`;
   let ax="";[0,1,2,3].forEach(v=>{ax+=`<line x1="${pl}" x2="${w-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d2833"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${v}${v===3?"+":""}</text>`;});
-  const step=n>300?60:30;for(let t=0;t<n;t+=step)ax+=`<text x="${X(t)}" y="${h-5}" text-anchor="middle" font-size="11" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${fmtT(t)}</text>`;
-  const on=fl&&fl.onset!=null&&fl.onset<n?`<line x1="${X(fl.onset)}" x2="${X(fl.onset)}" y1="10" y2="${h-pb}" stroke="#8796a5" stroke-dasharray="2 3"/><text x="${X(fl.onset)+5}" y="24" font-size="11" fill="#8796a5">fault injected</text>`:"";
+  const step=span>300?60:30;for(let t=Math.ceil(from/step)*step;t<until;t+=step)ax+=`<text x="${timeX(t)}" y="${h-5}" text-anchor="middle" font-size="11" fill="#8796a5" font-family="B612 Mono, ui-monospace, monospace">${fmtT(t)}</text>`;
+  const on=fl&&fl.onset!=null&&fl.onset<=until?`<line x1="${timeX(fl.onset)}" x2="${timeX(fl.onset)}" y1="10" y2="${h-pb}" stroke="#8796a5" stroke-dasharray="2 3"/><text x="${timeX(fl.onset)+5}" y="24" font-size="11" fill="#8796a5">fault injected</text>`:"";
   s.setAttribute("viewBox",`0 0 ${w} ${h}`);
   s.innerHTML=ax+al+`<line x1="${pl}" x2="${w-10}" y1="${Y(1)}" y2="${Y(1)}" stroke="#ff4d3d" stroke-dasharray="5 4"/>`+on+line("rules","#4cc9f0")+line("ae","#f78c3b")+`<line id="ph" y1="10" y2="${h-pb}" stroke="#e6edf3" stroke-width="1.5"/>`;
   playhead();}
-function playhead(){const p=document.getElementById("ph"),w=$("chart").clientWidth||700,n=rows.length;if(p&&n>1){const x=36+(idx/(n-1))*(w-46);p.setAttribute("x1",x);p.setAttribute("x2",x);}}
-$("chart").addEventListener("click",e=>{if(live||rows.length<2)return;const b=$("chart").getBoundingClientRect(),w=b.width;idx=Math.round(Math.max(0,Math.min(1,(e.clientX-b.left-36)/(w-46)))*(rows.length-1));lastArmed=-1;holdT=-1e9;lastAlarm=rows[idx][C.alarm];render();});
+function playhead(){const p=document.getElementById("ph"),w=$("chart").clientWidth||700,n=rows.length;if(p&&n>1){const x=36+(rows[idx][C.t]-rows[0][C.t])/Math.max(.1,rows[n-1][C.t]-rows[0][C.t])*(w-46);p.setAttribute("x1",x);p.setAttribute("x2",x);}}
+function seek(t){
+  idx=0;
+  while(idx+1<rows.length&&rows[idx+1][C.t]<=t)idx++;
+  acc=t-rows[idx][C.t];lastArmed=-1;holdT=-1e9;lastSource=null;
+  // Restore the last warning when seeking into the display latch.
+  for(let j=idx;j>0&&t-rows[j][C.t]<HOLD;j--){
+    if(!rows[j][C.alarm]&&rows[j-1][C.alarm]){
+      holdT=rows[j][C.t];holdG=rows[j-1][C.top_group];holdR=rows[j-1][C.top_rule];break;
+    }
+  }
+  lastAlarm=holdT>-1e9?1:0;lastCaution=0;render();
+}
+$("chart").addEventListener("click",e=>{
+  if(live||rows.length<2)return;
+  const b=$("chart").getBoundingClientRect();
+  seek(Math.max(0,Math.min(1,(e.clientX-b.left-36)/(b.width-46)))*rows.at(-1)[C.t]);
+});
 const ro=new ResizeObserver(()=>{draw();render();});ro.observe($("chart"));
 
-let acc=0,prev=performance.now();
+let prev=performance.now();
 function tick(now){const dt=(now-prev)/1000;prev=now;
-  if(!live&&playing&&fl){acc+=dt*(+$("speed").value);let moved=false;while(acc>=1){acc-=1;if(idx<rows.length-1){idx++;moved=true;}else{playing=false;$("play").textContent="▶";break;}}if(moved)render();}
-  requestAnimationFrame(tick);}
+  if(!live&&playing&&fl){
+    acc+=dt*(+$("speed").value);
+    while(idx+1<rows.length&&acc>=rows[idx+1][C.t]-rows[idx][C.t]){
+      acc-=rows[idx+1][C.t]-rows[idx][C.t];idx++;render();
+    }
+    if(idx===rows.length-1){playing=false;$("play").textContent="▶";}
+  }
+  requestAnimationFrame(tick);
+}
 requestAnimationFrame(tick);
 $("flight").onchange=e=>{loadFlight(+e.target.value);playing=true;$("play").textContent="❚❚";};
-$("play").onclick=()=>{if(idx>=rows.length-1)idx=0;playing=!playing;$("play").textContent=playing?"❚❚":"▶";};
-$("scrub").oninput=e=>{idx=+e.target.value;lastArmed=-1;holdT=-1e9;lastAlarm=rows[idx][C.alarm];render();};
+$("play").onclick=()=>{if(idx>=rows.length-1)seek(0);playing=!playing;$("play").textContent=playing?"❚❚":"▶";};
+$("scrub").oninput=e=>seek(+e.target.value);
+$("nextEvent").onclick=()=>{
+  const next=events.find(i=>i>idx);
+  if(next==null)return;
+  playing=false;$("play").textContent="▶";seek(rows[next][C.t]);
+};
 ["cShed","cRes","cCells","cCap"].forEach(id=>$(id).addEventListener("change",render));
 
 function cfgLine(){const v=id=>$(id).value;return `C,${v("cCells")},${v("cCap")},${v("cCam")},${v("cCamI")},${v("cTelI")},${v("cShed").replace(",","|")},${v("cRes")}`;}
@@ -328,18 +381,48 @@ $("apply").onclick=async()=>{const bad=clampAll();$("cmd").textContent=cfgLine()
   else{$("cfgMsg").textContent="Replay mode: this is the line that would be sent.";}};
 
 let port=null,writer=null;
-function setMode(l){live=l;$("mDemo").setAttribute("aria-pressed",!l);$("mLive").setAttribute("aria-pressed",l);$("bar").style.display=l?"none":"flex";$("live").style.display=l?"flex":"none";$("link").textContent=l?"SERIAL":"REPLAY";
-  if(l){rows=[];idx=0;msgs=[];$("log").innerHTML="";fl={onset:null};draw();}else loadFlight(+$("flight").value);}
+function setMode(l){live=l;syncPending=l;lastDraw=-Infinity;$("mDemo").setAttribute("aria-pressed",!l);$("mLive").setAttribute("aria-pressed",l);$("bar").style.display=l?"none":"flex";$("live").style.display=l?"flex":"none";$("link").textContent=l?"SERIAL":"REPLAY";
+  if(l){rows=[];idx=0;msgs=[];holdT=-1e9;lastSource=null;lastAlarm=lastCaution=0;lastArmed=-1;
+    $("nMsg").textContent="0";$("stTxt").textContent=$("tHealth").textContent="WAITING";
+    $("stSub").textContent="Waiting for data from the board.";$("gauge").innerHTML="";
+    $("apply").disabled=true;$("lock").textContent="LOCKED · NO DATA";$("lock").className="m l";
+    $("pbody").querySelectorAll("input,select").forEach(e=>e.disabled=true);
+    $("stTxt").style.color=$("tHealth").style.color="var(--mut)";
+    $("arm").className="m";$("arm").textContent="–";$("fill").style.height="0";
+    ["clock","tSoc","pack","kV","kI","kP","kC","kR","kT","kB","kQ","socT","vR","vA","vH"].forEach(id=>$(id).textContent="–");
+    CH.forEach((_,i)=>{$("v"+i).textContent="–";$("sp"+i).innerHTML="";});
+    GL.forEach((_,i)=>{$("an"+i).className="an";$("ab"+i).style.width="0%";});
+    CH.forEach((_,i)=>{$("t"+i).className="pill m";$("t"+i).textContent="–";});$("log").innerHTML="";fl={onset:null};draw();}else loadFlight(+$("flight").value);}
 $("mDemo").onclick=()=>setMode(false);$("mLive").onclick=()=>setMode(true);
 $("connect").onclick=async()=>{
   if(!("serial" in navigator)){$("liveMsg").textContent="No Web Serial in this browser or frame. Open ui/index.html from the project folder in Chrome or Edge.";return;}
+  let rd; $("connect").disabled=true;
   try{port=await navigator.serial.requestPort();await port.open({baudRate:+$("baud").value});writer=port.writable.getWriter();
-    $("liveMsg").textContent="Connected.";$("link").textContent="SERIAL ●";const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf="";
+    $("liveMsg").textContent="Connected.";$("link").textContent="SERIAL ●";rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf="";
     for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;let k;while((k=buf.indexOf("\n"))>=0){const ln=buf.slice(0,k).trim();buf=buf.slice(k+1);
       if(ln.startsWith("A,")){$("cfgMsg").textContent=ln==="A,ok"?"Board accepted the parameters.":"Board refused: "+ln.slice(5);continue;}
-      const q=ln.split(",").map(Number),ng=D.groups.length;if(q.length!==D.cols.length-1+ng||q.some(x=>Number.isNaN(x)))continue;
-      const p=q.slice(0,q.length-ng);p.push(q.slice(q.length-ng));rows.push(p);if(rows.length>3600)rows.shift();idx=rows.length-1;if(idx%10===0)draw();render();}}
-  }catch(e){$("liveMsg").textContent="Could not open the port: "+e.message;}};
+      if(!live)continue;
+      if(["T,waiting","T,missing","T,invalid"].includes(ln)){
+        $("liveMsg").textContent=ln==="T,waiting"?"Waiting for matching motor commands.":"Command data unavailable. Last reading held.";
+        syncPending=true;$("apply").disabled=true;render();continue;
+      }
+      const fields=ln.split(","),q=fields.map(Number),ng=D.groups.length;
+      if(q.length!==D.cols.length-1+ng||fields.some(x=>!x.trim())||!q.every(Number.isFinite))continue;
+      if(![0,1].includes(q[C.alarm])||![0,1].includes(q[C.armed])||
+         !Number.isInteger(q[C.top_group])||q[C.top_group]<-1||q[C.top_group]>=ng||
+         !Number.isInteger(q[C.top_rule])||q[C.top_rule]<-2||q[C.top_rule]>=D.rules.length)continue;
+      syncPending=false;$("link").textContent="SERIAL ●";$("liveMsg").textContent="Connected.";
+      if(rows.length&&q[C.t]<rows.at(-1)[C.t]){rows=[];lastDraw=-Infinity;lastSource=null;lastAlarm=lastCaution=0;lastArmed=-1;holdT=-1e9;}
+      const p=q.slice(0,q.length-ng);p.push(q.slice(q.length-ng));rows.push(p);if(rows.length>3600)rows.shift();idx=rows.length-1;if(p[C.t]-lastDraw>=1){draw();lastDraw=p[C.t];}render();}}
+    $("liveMsg").textContent="Connection closed.";
+  }catch(e){$("liveMsg").textContent="Serial connection: "+e.message;}
+  finally{
+    if(live){syncPending=true;$("link").textContent="NO DATA";$("apply").disabled=true;render();}
+    rd?.releaseLock();writer?.releaseLock();writer=null;
+    if(port)await port.close().catch(()=>{});
+    port=null;$("connect").disabled=false;
+  }
+};
 
 loadFlight(1);
 }
