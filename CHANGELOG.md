@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Held-out check of v1.2.0** on 98 new faulty flights and 30 h of new healthy flights, run through both the float reference and the INT8 C code. All faults were detected and the C code raised the same alarms as the float reference. The hybrid raised false alarms on 3 of 300 healthy flights, 2.0 per 10 h after merging re-triggers within 10 s, so the thresholds do not yet meet ER-6. See [the held-out report](ai/holdout.md).
+- The remaining-time estimate now starts its average current at zero with a bias correction and stays blank for the first 20 s after arming. Before, the spool-up current dominated the average and the monitor showed hours of flight time after take-off. The ER-7 results changed only in the fourth decimal.
+- [Changes since the conceptual design](docs/changes_since_cdr.md), a working draft for the team.
+
 ## v1.2.0 · 2026-12-12
 
 This release brings the v1.1 fault source study and the v1.2 timing experiments into the PMDU simulation and C reference. All results below use simulated flights. Hardware protection is unchanged.

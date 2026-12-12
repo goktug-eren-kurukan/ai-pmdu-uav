@@ -55,6 +55,7 @@ python -m scripts.explain_eval      # end-to-end explanation accuracy, needed by
 python -m scripts.seeds             # ~30 min, optional
 python -m scripts.export_mcu        # needs gcc
 python -m scripts.energy_eval
+python -m scripts.holdout_eval      # ~8 min, held-out check of the frozen release (holdout.md)
 python -m scripts.analysis
 python -m scripts.figures
 python -m scripts.ui_data
@@ -62,6 +63,8 @@ python -m pytest -q tests
 ```
 
 ## Results (simulated, S1000 class, single training run, evaluation protocol v3)
+
+**Held-out check (`holdout.md`):** on 98 new faulty flights and 30 h of new healthy flights, the hybrid detected all faults but raised false alarms on 3 of 300 healthy flights (6 alarm events in 30 h if re-triggers within 10 s count once, 2.0 per 10 h). The numbers below come from the original test set, which also guided our choices, and are therefore optimistic.
 
 Learned and rule-based detectors are tuned to zero alarms on the validation flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Re-run with `python -m scripts.reevaluate`.
 

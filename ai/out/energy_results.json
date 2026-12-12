@@ -9,8 +9,8 @@
    "soc_err_max": 0.008941185588948866,
    "soc_err_mean": 0.002812169953483696,
    "t_true_s": 79.80000000000001,
-   "t_est_s": 74.36969668517978,
-   "t_err_rel": 0.06804891371955182,
+   "t_est_s": 74.36916113708466,
+   "t_err_rel": 0.06805562484856328,
    "config": "A: capacity known"
   },
   {
@@ -22,8 +22,8 @@
    "soc_err_max": 0.0025596924127778142,
    "soc_err_mean": 0.0005327458659844706,
    "t_true_s": 77.2,
-   "t_est_s": 79.20406623186918,
-   "t_err_rel": 0.025959407148564435,
+   "t_est_s": 79.20265522243402,
+   "t_err_rel": 0.025941129824274805,
    "config": "A: capacity known"
   },
   {
@@ -35,8 +35,8 @@
    "soc_err_max": 0.0065648298157070795,
    "soc_err_mean": 0.002075262731521245,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 66.35106540127265,
-   "t_err_rel": 0.01921759448959509,
+   "t_est_s": 66.34325424143672,
+   "t_err_rel": 0.019097607395341262,
    "config": "A: capacity known"
   },
   {
@@ -48,8 +48,8 @@
    "soc_err_max": 0.01286301023312704,
    "soc_err_mean": 0.004382874993457699,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 60.909431211201124,
-   "t_err_rel": 0.06437125635635767,
+   "t_est_s": 60.90528243752387,
+   "t_err_rel": 0.06443498559871175,
    "config": "A: capacity known"
   },
   {
@@ -61,8 +61,8 @@
    "soc_err_max": 0.0034853200313346433,
    "soc_err_mean": 0.0007833548662955182,
    "t_true_s": 86.2,
-   "t_est_s": 81.20547882673083,
-   "t_err_rel": 0.057941080896394166,
+   "t_est_s": 81.20509329940712,
+   "t_err_rel": 0.057945553371147075,
    "config": "A: capacity known"
   },
   {
@@ -74,8 +74,8 @@
    "soc_err_max": 0.005355847180532308,
    "soc_err_mean": 0.001514323553915242,
    "t_true_s": 72.2,
-   "t_est_s": 73.40743018705804,
-   "t_err_rel": 0.016723409793047605,
+   "t_est_s": 73.40626316174021,
+   "t_err_rel": 0.01670724600748214,
    "config": "A: capacity known"
   },
   {
@@ -87,8 +87,8 @@
    "soc_err_max": 0.06371698635476655,
    "soc_err_mean": 0.031249359078113204,
    "t_true_s": 79.80000000000001,
-   "t_est_s": 136.67035353669147,
-   "t_err_rel": 0.712661071888364,
+   "t_est_s": 136.66936935158978,
+   "t_err_rel": 0.7126487387417263,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -100,8 +100,8 @@
    "soc_err_max": 0.06959936839525785,
    "soc_err_mean": 0.03444874120511603,
    "t_true_s": 77.2,
-   "t_est_s": 142.05539266573928,
-   "t_err_rel": 0.8400957599189025,
+   "t_est_s": 142.05286196865637,
+   "t_err_rel": 0.8400629788686058,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -113,8 +113,8 @@
    "soc_err_max": 0.06591986025995397,
    "soc_err_mean": 0.033243663369726985,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 120.91867810248392,
-   "t_err_rel": 0.857429771159507,
+   "t_est_s": 120.90444298634685,
+   "t_err_rel": 0.8572111057810574,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -126,8 +126,8 @@
    "soc_err_max": 0.0601019143883611,
    "soc_err_mean": 0.030520289971352046,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 113.80772791283258,
-   "t_err_rel": 0.7481985854505769,
+   "t_est_s": 113.79997603440516,
+   "t_err_rel": 0.7480795089770376,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -139,8 +139,8 @@
    "soc_err_max": 0.06874673703566728,
    "soc_err_mean": 0.03380751261465882,
    "t_true_s": 86.2,
-   "t_est_s": 146.25422111648038,
-   "t_err_rel": 0.6966846997271505,
+   "t_est_s": 146.25352676679782,
+   "t_err_rel": 0.6966766446264248,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -152,8 +152,8 @@
    "soc_err_max": 0.06702819149043532,
    "soc_err_mean": 0.03331883903155504,
    "t_true_s": 72.2,
-   "t_est_s": 133.04960689095628,
-   "t_err_rel": 0.8427923392099208,
+   "t_est_s": 133.04749167919402,
+   "t_err_rel": 0.8427630426481166,
    "config": "B: pack aged 8 %, label capacity used"
   },
   {
@@ -165,8 +165,8 @@
    "soc_err_max": 0.012242656805095009,
    "soc_err_mean": 0.004359069261436945,
    "t_true_s": 79.80000000000001,
-   "t_est_s": 71.77475458659171,
-   "t_err_rel": 0.1005669851304298,
+   "t_est_s": 71.7742377250902,
+   "t_err_rel": 0.1005734620916016,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -178,8 +178,8 @@
    "soc_err_max": 0.0013848595017320192,
    "soc_err_mean": 0.0004048015697851943,
    "t_true_s": 77.2,
-   "t_est_s": 80.14679530877875,
-   "t_err_rel": 0.038170923688843866,
+   "t_est_s": 80.14536750475607,
+   "t_err_rel": 0.03815242881808373,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -191,8 +191,8 @@
    "soc_err_max": 0.030453367877896542,
    "soc_err_mean": 0.015973843023495173,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 93.08162706811866,
-   "t_err_rel": 0.42982530058553997,
+   "t_est_s": 93.07066906070132,
+   "t_err_rel": 0.4296569748187605,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -204,8 +204,8 @@
    "soc_err_max": 0.00723505959832671,
    "soc_err_mean": 0.001692313518454254,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 64.6864905587651,
-   "t_err_rel": 0.006351911539706721,
+   "t_est_s": 64.68208451516944,
+   "t_err_rel": 0.006419592700930458,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -217,8 +217,8 @@
    "soc_err_max": 0.00890913067305353,
    "soc_err_mean": 0.003379999973871937,
    "t_true_s": 86.2,
-   "t_est_s": 76.7386406092252,
-   "t_err_rel": 0.10976054977696986,
+   "t_est_s": 76.73827628845318,
+   "t_err_rel": 0.10976477623604204,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -230,8 +230,8 @@
    "soc_err_max": 0.01450944326550302,
    "soc_err_mean": 0.008066938831221516,
    "t_true_s": 72.2,
-   "t_est_s": 88.79976899551421,
-   "t_err_rel": 0.22991369799881178,
+   "t_est_s": 88.79835726405364,
+   "t_err_rel": 0.22989414493149074,
    "config": "C: pack aged 8 %, capacity learned from 1 previous flight"
   },
   {
@@ -243,8 +243,8 @@
    "soc_err_max": 0.00433260084961018,
    "soc_err_mean": 0.0029246071793267592,
    "t_true_s": 79.80000000000001,
-   "t_est_s": 84.04399933202568,
-   "t_err_rel": 0.05318294902287801,
+   "t_est_s": 84.043394117728,
+   "t_err_rel": 0.05317536488380936,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   },
   {
@@ -256,8 +256,8 @@
    "soc_err_max": 0.0027756082297819007,
    "soc_err_mean": 0.001863700877064614,
    "t_true_s": 77.2,
-   "t_est_s": 82.9962600915092,
-   "t_err_rel": 0.07508108926825384,
+   "t_est_s": 82.99478152466732,
+   "t_err_rel": 0.0750619368480222,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   },
   {
@@ -269,8 +269,8 @@
    "soc_err_max": 0.008424161362659471,
    "soc_err_mean": 0.005153615706195223,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 76.7525394254938,
-   "t_err_rel": 0.17899446122110266,
+   "t_est_s": 76.74350375515995,
+   "t_err_rel": 0.17885566444178094,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   },
   {
@@ -282,8 +282,8 @@
    "soc_err_max": 0.005541059352917849,
    "soc_err_mean": 0.0011545667948979178,
    "t_true_s": 65.10000000000001,
-   "t_est_s": 65.83257745371363,
-   "t_err_rel": 0.011253109888073992,
+   "t_est_s": 65.82809334576821,
+   "t_err_rel": 0.011184229581692795,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   },
   {
@@ -295,8 +295,8 @@
    "soc_err_max": 0.002698349253324961,
    "soc_err_mean": 0.0018138261392986234,
    "t_true_s": 86.2,
-   "t_est_s": 85.63628469695209,
-   "t_err_rel": 0.006539620685010604,
+   "t_est_s": 85.6358781341422,
+   "t_err_rel": 0.006544337190925752,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   },
   {
@@ -308,31 +308,31 @@
    "soc_err_max": 0.01256852840233666,
    "soc_err_mean": 0.007133026596403972,
    "t_true_s": 72.2,
-   "t_est_s": 87.26142724562891,
-   "t_err_rel": 0.20860702556272723,
+   "t_est_s": 87.26003997059958,
+   "t_err_rel": 0.20858781122714093,
    "config": "D: pack aged 8 %, capacity averaged over 3 previous flights"
   }
  ],
  "summary": {
   "A: capacity known": {
    "soc_err_max": 0.01286301023312704,
-   "t_err_rel_max": 0.06804891371955182,
-   "t_err_rel_mean": 0.04204361040058513
+   "t_err_rel_max": 0.06805562484856328,
+   "t_err_rel_mean": 0.04203035784092005
   },
   "B: pack aged 8 %, label capacity used": {
    "soc_err_max": 0.06959936839525785,
-   "t_err_rel_max": 0.857429771159507,
-   "t_err_rel_mean": 0.7829770378924037
+   "t_err_rel_max": 0.8572111057810574,
+   "t_err_rel_mean": 0.7829070032738281
   },
   "C: pack aged 8 %, capacity learned from 1 previous flight": {
    "soc_err_max": 0.030453367877896542,
-   "t_err_rel_max": 0.42982530058553997,
-   "t_err_rel_mean": 0.15243156145338368
+   "t_err_rel_max": 0.4296569748187605,
+   "t_err_rel_mean": 0.1524102299328182
   },
   "D: pack aged 8 %, capacity averaged over 3 previous flights": {
    "soc_err_max": 0.01256852840233666,
-   "t_err_rel_max": 0.20860702556272723,
-   "t_err_rel_mean": 0.08894304260800773
+   "t_err_rel_max": 0.20858781122714093,
+   "t_err_rel_mean": 0.08890155736222866
   }
  }
 }
