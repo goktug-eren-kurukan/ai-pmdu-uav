@@ -19,6 +19,7 @@
 #define PMDU_N_FEAT      32
 #define PMDU_SMOOTH       5
 #define PMDU_PERSIST      3
+#define PMDU_LATCH      100   /* windows (10 s) an alarm episode is held after the raw alarm drops */
 #define PMDU_HISTORY    300   /* 30 s of four ESC symptom scores */
 #define PMDU_UNKNOWN    (-1)
 #define PMDU_RULE_AE    (-1)
@@ -47,12 +48,15 @@ typedef struct {
     float esc_ring[4][PMDU_SMOOTH], history[4][PMDU_HISTORY];
     float scratch[PMDU_HISTORY], center[4], mad[4];
     int have_ref, labels[PMDU_SMOOTH], count, cursor, shown;
+    int hold;            /* windows left in the current alarm episode after the raw alarm dropped */
 } pmdu_alarm_state_t;
 
 typedef struct {
     float feat[PMDU_N_FEAT];
     float rules_score, ae_score, hybrid_score;
     int   armed, alarm;
+    int   latched;   /* alarm episode: 1 while alarm is set and for PMDU_LATCH windows after it drops.
+                        This is the flag for the flight controller and the display; ER-6 counts its rising edges. */
     int   top_group; /* PMDU_UNKNOWN means warning active but source uncertain */
     int   top_rule;  /* rule index, PMDU_RULE_AE or PMDU_RULE_HISTORY */
     int   ae_group;  /* unmodified INT8 group for comparison */

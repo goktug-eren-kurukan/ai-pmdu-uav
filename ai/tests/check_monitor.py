@@ -67,10 +67,10 @@ def check(page):
     page.click("#connect")
     page.wait_for_function("typeof window.feed === 'function'")
 
-    def send(t, alarm, group, rule):
+    def send(t, alarm, group, rule, latched=None):
         row = flights[0]["rec"][0].copy()
         row[0] = t
-        row[17:21] = [alarm, group, rule, 0]
+        row[17:22] = [alarm, group, rule, 0, alarm if latched is None else latched]
         line = ",".join(str(x if x is not None else 0) for x in row[:-1] + row[-1])
         page.evaluate("t => feed(t)", line)
 
@@ -81,9 +81,9 @@ def check(page):
     assert "ISOLATE" not in page.locator("#t4").inner_text()
     send(0.2, 1, 2, -2)
     assert state()[2] == ["an2"] and "recent evidence" in state()[1]
-    send(0.3, 0, 3, 3)
+    send(0.3, 0, 3, 3, latched=1)
     assert "Last warning" in state()[1] and state()[2] == ["an2"]
-    send(10.4, 0, 2, 3)
+    send(10.4, 0, 2, 3, latched=0)
     assert state()[0] != "WARNING"
     page.evaluate("feed('T,missing')")
     page.set_viewport_size({"width": 1170, "height": 780})

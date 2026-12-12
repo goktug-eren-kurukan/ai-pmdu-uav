@@ -328,6 +328,9 @@ void pmdu_step(const pmdu_window_t *w, pmdu_feat_state_t *fs, pmdu_alarm_state_t
     if (!(r->hybrid_score > TAU_HYBRID)) as->run = 0;
     else if (as->run < PMDU_PERSIST) as->run++;
     r->alarm = as->run >= PMDU_PERSIST;
+    if (r->alarm) as->hold = PMDU_LATCH;
+    r->latched = r->alarm || as->hold > 0;
+    if (!r->alarm && as->hold > 0) as->hold--;
     explain(as, r, br, rule, esc);
     /* Both rings wrap together. Retain the full-history flag on long runs. */
     if (++as->n_seen == 2 * PMDU_HISTORY) as->n_seen = PMDU_HISTORY;

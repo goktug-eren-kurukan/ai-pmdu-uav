@@ -50,3 +50,15 @@ def test_capacity_learning_rejects_a_small_soc_swing():
     vm = np.full(n, 6 * 4.1)                                    # flat voltage: no usable SoC swing
     im = np.where(armed > 0, 20.0, 1.0)
     assert learn_capacity(vm, im, np.full(n, 0.02), armed, 6) is None
+
+
+def test_second_take_off_restarts_the_remaining_time_warm_up():
+    from pmdu.energy import EnergyEstimator
+    est = EnergyEstimator(n_cells=6, cap_conf_ah=16.0)
+    first = [est.step(23.0, 45.0, 0.02, armed=True)[1] for _ in range(600)]
+    assert np.isfinite(first[-1])
+    for _ in range(300):                                        # landed, motors off, avionics on
+        est.step(23.5, 1.5, 0.02, armed=False)
+    second = [est.step(23.0, 3.0 if k < 50 else 45.0, 0.02, armed=True)[1] for k in range(400)]
+    assert all(np.isnan(second[:199])) and np.isfinite(second[199])
+    assert second[-1] < 2000                                    # the spool-up current does not dominate

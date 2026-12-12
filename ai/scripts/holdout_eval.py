@@ -5,6 +5,7 @@ thresholds or source logic is changed after seeing them. Re-running with the sam
 
   set A  faulty 70000-70097, healthy 71000-71299  (first used to check v1.2.0)
   set B  faulty 82000-82097, healthy 83000-83299  (kept for the final check of v1.3; used once)
+  set C  faulty 84000-84097, healthy 85000-85299  (fixed in v1.3.1 before simulation; to be run once, on the frozen DDR release)
   each   14 faulty flights per class, 300-420 s, random onset, ramp and severity;
          300 healthy flights x 360 s = 30.0 h (the healthy duration named in ER-6)
 
@@ -12,11 +13,14 @@ Every flight is run through two implementations:
   * the float Python reference (FrozenModel) for all detectors, including the two preset baselines;
   * the INT8 C reference (firmware_ref, the code meant for the MCU) for the deployed alarm and source label.
 
-Protocol v3: a false alarm is an alarm event on a fully nominal flight; alarms before the onset of a faulty
-flight are reported separately; a fault counts as detected only by an alarm event that starts at or after onset.
+Protocol v3.1: a false alarm is an alarm episode on a fully nominal flight. An episode is a rising edge of the
+board's latched alarm flag (pmdu_result_t.latched): the raw alarm plus 10 s after it drops, so a re-trigger within
+10 s of the end of an alarm is the same episode. This is what the flight controller and the display receive.
+Raw alarm events are reported too. Episodes before the onset of a faulty flight are reported separately; a fault
+counts as detected only by a raw alarm event that starts at or after onset.
 All flights are simulated. These numbers say nothing on their own about a physical board.
 
-python -m scripts.holdout_eval --set A|B --out NAME [--workers 2] [--summary-only]
+python -m scripts.holdout_eval --set A|B|C --out NAME [--workers 2] [--summary-only]
 """
 import argparse
 import json
@@ -35,12 +39,13 @@ from scripts.explain_eval import TARGET
 from scripts.train_eval import WIN_S
 
 SETS = {"A": (range(70000, 70098), range(71000, 71300)),
-        "B": (range(82000, 82098), range(83000, 83300))}
+        "B": (range(82000, 82098), range(83000, 83300)),
+        "C": (range(84000, 84098), range(85000, 85300))}
 FAULTY_SEEDS, NOMINAL_SEEDS = SETS["A"]
 NOMINAL_DURATION_S = 360.0
 FLOAT_METHODS = ("fixed_thresholds", "sag_compensated", "physics_rules", "autoencoder", "hybrid_rules_ae")
 UNKNOWN = -1                      # PMDU_UNKNOWN in pmdu_ai.h
-C_ALARM, C_GROUP = 36, 37         # column index of alarm flag and top_group in the C replay table
+C_ALARM, C_GROUP, C_LATCHED = 36, 37, 49   # column index of raw alarm, top_group and latched flag in the C replay
 
 
 def configs(which="A"):
@@ -78,10 +83,13 @@ def run_flight(cfg):
     flags = {k: D.run_min(scores[k]) > tau[k] for k in FLOAT_METHODS}
     C = c_replay.run(_exe, data)
     flags["int8_c"] = C[:, C_ALARM] > 0
+    latched_c = C[:, C_LATCHED] > 0
+    assert np.array_equal(latched_c, D.latch(flags["int8_c"])), "C latch differs from the Python definition"
     n = len(C)
     on = None if meta["fault"] is None else int(meta["onset_s"] / WIN_S)
     rec = dict(seed=cfg.seed, fault=meta["fault"], branch=meta["branch"], windows=n,
-               onset=on, events={k: onsets(v).tolist() for k, v in flags.items()})
+               onset=on, events={k: onsets(v).tolist() for k, v in flags.items()},
+               episodes={k: D.episodes(v).tolist() for k, v in flags.items()})
     if on is not None:
         want = [GROUPS.index("ESC " + meta["branch"])] if meta["branch"] else \
             [GROUPS.index(g) for g in TARGET[meta["fault"]]]
@@ -119,16 +127,6 @@ def rate_interval(events, hours):
                 upper95_one_sided=round(upper * k, 3))
 
 
-def merged(events, gap=100):
-    """Alarm events with re-triggers within `gap` windows (10 s, the monitor's display latch) counted once."""
-    n, last = 0, None
-    for i in events:
-        if last is None or i - last > gap:
-            n += 1
-        last = i
-    return n
-
-
 def summarize(recs):
     faulty = [r for r in recs if r["fault"]]
     nominal = [r for r in recs if not r["fault"]]
@@ -144,9 +142,9 @@ def summarize(recs):
             det[r["seed"]] = None if a is None else (a - r["onset"]) * WIN_S
         first_det[k] = det
         n_det = sum(v is not None for v in det.values())
-        nom_events = sum(len(r["events"][k]) for r in nominal)
-        nom_merged = sum(merged(r["events"][k]) for r in nominal)
-        pre_events = sum(sum(i < r["onset"] for i in r["events"][k]) for r in faulty)
+        nom_raw = sum(len(r["events"][k]) for r in nominal)
+        nom_ep = sum(len(r["episodes"][k]) for r in nominal)
+        pre_ep = sum(sum(i < r["onset"] for i in r["episodes"][k]) for r in faulty)
         per_class = {}
         for c in FAULT_TYPES:
             ds = [det[r["seed"]] for r in faulty if r["fault"] == c]
@@ -155,11 +153,11 @@ def summarize(recs):
                                 median_delay_s=round(float(np.median(got)), 2) if got else None)
         out["detectors"][k] = dict(
             detected=n_det, detection_rate=round(n_det / len(faulty), 4), detection_ci95=wilson(n_det, len(faulty)),
-            nominal_false_alarm_events=nom_events,
+            nominal_false_alarm_episodes=nom_ep,
             nominal_flights_with_alarm=sum(bool(r["events"][k]) for r in nominal),
-            false_alarms=rate_interval(nom_events, nom_h),
-            nominal_events_merged_10s=nom_merged, false_alarms_merged_10s=rate_interval(nom_merged, nom_h),
-            preonset_events=pre_events, per_class=per_class)
+            false_alarms=rate_interval(nom_ep, nom_h),
+            nominal_raw_alarm_events=nom_raw, raw_alarm_events=rate_interval(nom_raw, nom_h),
+            preonset_episodes=pre_ep, per_class=per_class)
     # ER-6 clause 3: earlier than sag-compensated thresholds on progressive faults (all seven classes ramp in)
     for k in ("hybrid_rules_ae", "int8_c"):
         h, s = first_det[k], first_det["sag_compensated"]
@@ -209,9 +207,9 @@ def main():
                   **summarize(recs), flights=recs)
     dest.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     for k, v in report["detectors"].items():
-        print(f"{k:18s} det {v['detected']}/{report['faulty_flights']}  nominal FA {v['nominal_false_alarm_events']}"
-              f" ({v['false_alarms']['per_10h']}/10h, UB {v['false_alarms']['upper95_one_sided']}), merged 10 s"
-              f" {v['nominal_events_merged_10s']}  pre {v['preonset_events']}")
+        print(f"{k:18s} det {v['detected']}/{report['faulty_flights']}  nominal FA episodes"
+              f" {v['nominal_false_alarm_episodes']} ({v['false_alarms']['per_10h']}/10h,"
+              f" CI {v['false_alarms']['ci95']}), raw {v['nominal_raw_alarm_events']}  pre {v['preonset_episodes']}")
     print("source", report["int8_c_source"]["first_label"], report["int8_c_source"]["after_1s"])
 
 

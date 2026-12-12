@@ -7,7 +7,8 @@ Runs at 10 Hz on the window means already computed for the features:
   * optional weak correction towards the sag-compensated voltage (OCV observer), only while the
     current is steady — this limits drift when the configured capacity is wrong (aged pack)
   * remaining time to the reserve SoC = remaining charge / recent average current, reported only after
-    the vehicle has been armed for min_armed_s (the average current is not yet meaningful during take-off)
+    the vehicle has been armed for min_armed_s (the average current is not yet meaningful during take-off);
+    every new arming starts this again, so a second take-off on the same pack does not reuse the old average
 """
 from __future__ import annotations
 import numpy as np
@@ -27,6 +28,7 @@ class EnergyEstimator:
         self.i_avg = 0.0
         self.w = 0.0                         # EMA weight so far, for bias correction
         self.n_armed = 0
+        self.was_armed = False
         self.min_armed = int(round(min_armed_s / WIN_S))
 
     def step(self, vm, im, r_est, armed):
@@ -38,6 +40,10 @@ class EnergyEstimator:
             soc_v = float(soc_from_ocv(ocv_est))
             self.soc += self.gain * (soc_v - self.soc)
         self.soc = min(max(self.soc, 0.0), 1.0)
+        if armed and not self.was_armed:      # new arming: restart the current average and the warm-up
+            self.i_avg = self.w = 0.0
+            self.n_armed = 0
+        self.was_armed = bool(armed)
         if armed:
             # exponential average started from zero and bias-corrected, so the first armed window
             # (motors still spooling up) does not dominate the average for minutes

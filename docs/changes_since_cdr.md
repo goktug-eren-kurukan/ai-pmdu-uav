@@ -23,6 +23,6 @@ The simulator models the DJI S1000 (eight motors) and monitors two opposing ESC 
 | Requirement | Status in simulation | Open point |
 |---|---|---|
 | ER-5 (RAM <= 32 kB) | Network 0.4 kB, raw sample buffers 10 kB as int16 (20 kB double-buffered), source-history state 6.2 kB | Measure on the target MCU |
-| ER-6 (<= 1 false alarm / 10 h) | v1.3 on 60 h of unseen simulated healthy flights: 1.2 per 10 h (4 of 600 flights); v1.2.0 was 2.0 | Mask the touchdown transient; bench recordings for thresholds (`ai/v1.3-calibration.md`) |
+| ER-6 (<= 1 false alarm / 10 h) | v1.3.1 on 60 h of unseen simulated healthy flights: 0.83 alarm episodes per 10 h (5 episodes, 4 of 600 flights; 95 % interval 0.27–1.9). An episode is the board's latched alarm | Mask the touchdown transient; bench recordings for thresholds (`ai/v1.3-calibration.md`) |
 | ER-6 (earlier than sag-compensated thresholds in >= 80 % of progressive faults) | v1.3, both held-out sets: earlier in 44 of 52 faults both detected (85 %); the reference missed 143 more of 196 | Agree the definition with the advisor |
 | ER-7 (remaining time within 10 %) | Met in 20 of 20 simulated discharges with capacity learned from measured channels, 18 of 20 with the exact capacity; the 10 % band is 5–8 s of flight. Errors are mostly over-estimates | Bench discharges with the real current sensor; agree whether an absolute bound in seconds is the better form |

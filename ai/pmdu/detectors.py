@@ -175,19 +175,33 @@ def first_new_alarm(score, tau, start, M=3):
     return None if on.size == 0 else int(on[0])
 
 
-def count_alarm_events(score, tau, M=3, refractory=100):
-    """Separate alarm events (an event re-arms after 10 s below threshold)."""
-    rm = run_min(score, M) > tau
-    n, k, quiet = 0, 0, refractory
-    while k < len(rm):
-        if rm[k] and quiet >= refractory:
-            n += 1; quiet = 0
-        elif rm[k]:
-            quiet = 0
-        else:
-            quiet += 1
-        k += 1
-    return n
+LATCH = 100   # windows (10 s): an alarm episode is held this long after the raw alarm drops (PMDU_LATCH in C)
+
+
+def latch(alarm, n=LATCH):
+    """Alarm-episode flag, the same rule as the board (pmdu_step: result.latched): set while the raw alarm is
+    set and for n windows after it drops. A raw alarm within those n windows continues the same episode."""
+    alarm = np.asarray(alarm, bool)
+    out = np.zeros(len(alarm), bool)
+    hold = 0
+    for k, a in enumerate(alarm):
+        if a:
+            hold = n
+        out[k] = a or hold > 0
+        if not a and hold > 0:
+            hold -= 1
+    return out
+
+
+def episodes(alarm, n=LATCH):
+    """Start index of every alarm episode (rising edges of latch(alarm)). ER-6 counts these."""
+    e = latch(alarm, n)
+    return np.flatnonzero(e & ~np.r_[False, e[:-1]])
+
+
+def count_alarm_events(score, tau, M=3, refractory=LATCH):
+    """Number of alarm episodes (see latch): re-triggers within 10 s after an alarm ends are the same episode."""
+    return int(len(episodes(run_min(score, M) > tau, refractory)))
 
 
 # ----------------------------------------------------------------- explanation

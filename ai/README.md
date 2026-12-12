@@ -19,7 +19,7 @@ The machine-learning and energy-estimation side of the PMDU: virtual vehicle, fe
 
 | File | Purpose | Output |
 |---|---|---|
-| `make_dataset.py` | Simulates 306 flights and extracts features | `out/dataset.npz` (115 MB, not in the repository), `out/flights.json`, `out/calibration.json` |
+| `make_dataset.py` | Simulates 926 flights and extracts features | `out/dataset.npz` (115 MB, not in the repository), `out/flights.json`, `out/calibration.json` |
 | `train_eval.py` | Trains every detector, tunes all to the same false-alarm target, evaluates on the test set, exports the INT8 TFLite model | `out/results.json`, `out/models/*`, `out/scores.npz` (not in the repository) |
 | `seeds.py` | Retrains the autoencoder with five seeds (mean ± s.d.) | `out/seeds.json` |
 | `export_mcu.py` | Writes INT8 weights and all constants to a C header, compiles the C code and compares it with Python | `firmware_ref/pmdu_model_data.h`, `out/mcu_check.json` |
@@ -55,7 +55,7 @@ python -m scripts.explain_eval      # end-to-end explanation accuracy, needed by
 python -m scripts.seeds             # ~30 min, optional
 python -m scripts.export_mcu        # needs gcc
 python -m scripts.energy_eval
-python -m scripts.holdout_eval --set B --out holdout_v1_3_setB.json --release v1.3   # ~8 min, held-out check
+python -m scripts.holdout_eval --set B --out holdout_v1_3_1_setB.json --release v1.3.1   # ~8 min, held-out check (also --set A)
 python -m scripts.learning_curve    # ~40 min, optional: does more training data help?
 python -m scripts.analysis
 python -m scripts.figures
@@ -65,7 +65,7 @@ python -m pytest -q tests
 
 ## Results (simulated, S1000 class, single training run, evaluation protocol v3)
 
-**Current release v1.3 (`v1.3-calibration.md`):** thresholds come from 325 healthy flights (32 h). On flights never used for any choice (98 faulty, 30 h healthy), the INT8 C code detected 97/98 faults and raised 2 false alarm events in 30 h (0.67 per 10 h). Over both held-out sets (60 h healthy) the rate is 1.2 per 10 h, at the ER-6 limit. The v1.2.0 held-out check is in `holdout.md`. The table below uses the original test set, which also guided our choices, so treat it as optimistic.
+**Current release v1.3 (`v1.3-calibration.md`):** thresholds come from 325 healthy flights (32 h). On flights never used for any choice (98 faulty, 30 h healthy), the INT8 C code detected 97/98 faults and raised 2 false alarm episodes in 30 h (0.67 per 10 h). Over both held-out sets (60 h healthy): 5 episodes, 0.83 per 10 h (95 % interval 0.27–1.9), so simulation does not yet show that ER-6 is met. An episode is the board's latched alarm (alarm plus 10 s after it ends); raw alarm events: 19. The v1.2.0 held-out check is in `holdout.md`. The table below uses the original test set, which also guided our choices, so treat it as optimistic.
 
 Learned and rule-based detectors are tuned to zero alarms on the validation flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Re-run with `python -m scripts.reevaluate`.
 

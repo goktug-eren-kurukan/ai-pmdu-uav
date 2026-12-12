@@ -2,14 +2,32 @@
 
 ## v1.3.1 · 2026-12-13
 
-The energy-estimator results (ER-7) were not valid before this release and have been redone.
+This release fixes issues found in an external review of v1.3.0 and in our own check of the energy estimator.
+The detection model and thresholds are unchanged.
+
+### False-alarm counting (ER-6)
+
+- **The board now holds the alarm.** `pmdu_result_t.latched` is set with the alarm and stays set for 10 s after it drops (`PMDU_LATCH`). The flight controller and the monitor use this flag, and ER-6 counts its rising edges (alarm episodes). `pmdu.detectors.latch` is the same rule in Python; tests check both agree in every window.
+- Before, the evaluation merged re-triggers by their start times while the monitor held a warning for 10 s after it ended, so the two counted different things. The old docstring said they matched; they did not.
+- New count on the 60 h of held-out healthy flights: 5 episodes, 0.83 per 10 h (95 % interval 0.27–1.9); raw alarm events 19; the v1.3.0 count was 7. Every raw alarm and source label is identical to the v1.3.0 runs. The interval still includes rates above 1 per 10 h, so ER-6 is not shown to be met. Set C (seeds 84000–84097, 85000–85299) is reserved for one final run.
+- The serial telemetry line now has `latched` after `armed`; the monitor ignores lines in the old format. The replay data was regenerated (only the new column changed).
+- `learning_curve` counts episodes the same way.
+
+### Energy estimator (ER-7)
+
+The energy-estimator results were not valid before this release and have been redone.
 
 - **Capacity learning now uses only what the board measures.** Before, the learner read the simulator's true current and true SoC. Now it takes the rested pack voltage before take-off and after a 3-minute ground rest, corrects both for the avionics current, and integrates the measured pack current between them (`pmdu.energy.learn_capacity`). Over 60 learning flights the capacity was within 1 % (mean −0.4 %).
 - **Simulator bug found:** the battery loop stopped after two passes, so the simulated SoC was drained by a current 0.3–1.6 % lower than the pack current the sensors report. Any coulomb-counting check was biased by this. `FlightConfig(converge_battery=True)` solves the loop until both agree; the energy evaluation uses it. The default is unchanged, so the anomaly data set and all v1.3.0 detection results reproduce bit for bit.
 - **New ER-7 results**, 20 simulated full discharges per case (was 6): remaining time at 20 % SoC within 10 % in 18/20 with the exact capacity, 0/20 with the label capacity of an 8 % aged pack, 20/20 with capacity learned from one or three earlier flights. SoC error at most 0.8 % except with the label capacity (7.2 %). Most errors are over-estimates. The learner's small low bias partly offsets the estimator's over-estimate, so the 20/20 is not a margin to rely on.
 - **Sensitivity:** a 1 % capacity error moves the remaining-time error by about 10 points, because only 46–85 s of flight lie between 20 % SoC and the 10 % reserve. `energy_eval` now plots this.
 - `FlightConfig(rest_s=...)` adds a ground rest after landing. `energy_eval` writes its figure to `out/figures/` as the README says, and reports signed errors.
+- A second take-off on the same pack restarts the remaining-time average and its 20 s warm-up. Before, the old flight's average was shown immediately.
 - New tests in `ai/tests/test_energy.py`: the learner works with the simulator's truth removed, needs the ground rest, and rejects small SoC swings; the converged battery drains SoC by the reported current.
+
+### Other
+
+- The main README no longer suggests a `train_eval` run that retrains the autoencoder; it points to the run order in `ai/README.md`.
 
 ## v1.3.0 · 2026-12-13
 

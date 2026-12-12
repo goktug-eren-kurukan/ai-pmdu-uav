@@ -19,9 +19,11 @@ TITLES = {"nominal": "Nominal flight", "esc_oscillation": "ESC oscillation", "ce
           "connector_intermittent": "Intermittent connector"}
 
 
-def sample_indices(alarm, source):
+def sample_indices(alarm, source, latched=None):
     keep = np.arange(len(alarm)) % 10 == 0
     keep[1:] |= (alarm[1:] != alarm[:-1]) | (alarm[1:] & (source[1:] != source[:-1]))
+    if latched is not None:
+        keep[1:] |= latched[1:] != latched[:-1]
     keep[-1] = True
     return np.flatnonzero(keep)
 
@@ -45,7 +47,8 @@ def generate(exe):
         hyb = table[:, 34] / int8["tau_hybrid_int8"]
         armed, alarm = table[:, 35].astype(bool), table[:, 36].astype(bool)
         top_final, top_rule = table[:, 37:39].astype(int).T
-        gm = np.stack([D.smooth(v) for v in table[:, 40:].T])
+        gm = np.stack([D.smooth(v) for v in table[:, 40:49].T])
+        latched = table[:, 49].astype(bool)
         # energy estimate
         cells = 6
         est = EnergyEstimator(cells, meta["cap_ah"])
@@ -55,7 +58,7 @@ def generate(exe):
             s_, t_ = est.step(vm, Xf[k, F["i_pack_mean"]], Xf[k, F["r_pack_mohm"]] / 1000, armed[k])
             soc.append(s_); trem.append(t_)
         rec = []
-        for k in sample_indices(alarm, top_final):
+        for k in sample_indices(alarm, top_final, latched):
             x = Xf[k]
             rec.append([int(k) / 10, round(float(x[F["v_cell_mean"]]) * cells, 2), round(float(x[F["v_cell_min"]]), 3),
                         round(float(x[F["i_pack_mean"]]), 1), round(float(x[F["ia_mean"]]), 2), round(float(x[F["ib_mean"]]), 2),
@@ -64,13 +67,14 @@ def generate(exe):
                         round(float(x[F["t_board"]]), 1), round(float(x[F["r_pack_mohm"]]), 1),
                         round(float(soc[k]) * 100, 1), None if not np.isfinite(trem[k]) else round(float(trem[k])),
                         round(float(r_s[k]), 3), round(float(ae_s[k]), 3), round(float(hyb[k]), 3), int(alarm[k]),
-                        int(top_final[k]), int(top_rule[k]), int(armed[k]),
+                        int(top_final[k]), int(top_rule[k]), int(armed[k]), int(latched[k]),
                         [int(round(100 * v / max(gm[:, k].max(), 1e-9))) for v in gm[:, k]]])
         out["flights"].append(dict(key=want, title=TITLES.get(want, "ESC source changes"), seed=meta["seed"], onset=meta["onset_s"], cam_sp=meta["cam_sp"],
                                    cap_ah=round(meta["cap_ah"], 1), mass=round(meta["mass_kg"], 1), rec=rec))
         print(want, len(rec), "alarm windows", int(alarm.sum()))
     out["cols"] = ["t", "v_pack", "v_cell_min", "i_pack", "i_esc_a", "i_esc_b", "i_fc", "v_fc", "i_tel", "i_cam",
-                   "t_board", "r_pack_mohm", "soc", "t_rem_s", "rules", "ae", "hybrid", "alarm", "top_group", "top_rule", "armed", "group_err_pct"]
+                   "t_board", "r_pack_mohm", "soc", "t_rem_s", "rules", "ae", "hybrid", "alarm", "top_group", "top_rule", "armed", "latched",
+                   "group_err_pct"]
     return out
 
 

@@ -6,15 +6,16 @@
 - **Replay:** plays seven simulated test flights. Select **Next alert** to pause at the first warning. **Next change** jumps to the next change in the estimated source. Try **Intermittent connector** at 01:26.3 and **ESC source changes** at 03:36.1.
 - **Serial:** connects to the board over USB (Web Serial; Chrome/Edge only, with the file opened from disk). The board sends one line every 100 ms; the line format is at the bottom of the page and in `docs/data_spec.md` §4.
 
-**Panels:** fault-score gauge, sub-system annunciator, battery, output channels, score timeline, message log and parameter table. Parameters are locked while the vehicle is armed, and the board also refuses changes while armed. A warning stays on screen for at least 10 s after the board's alarm flag drops (display latch). Channel labels (ISOLATE REQ, SHED REQ, ADVISE LAND) show the action the diagnostic layer requests; the switch state confirmed by the board will be shown once it is part of the telemetry. ESCs, the flight controller and telemetry are P0 outputs and are never shed.
+**Panels:** fault-score gauge, sub-system annunciator, battery, output channels, score timeline, message log and parameter table. Parameters are locked while the vehicle is armed, and the board also refuses changes while armed. The warning follows the board's `latched` flag: the alarm plus 10 s after it drops (`PMDU_LATCH`). The same flag goes to the flight controller, and ER-6 counts its rising edges, so the monitor, the flight controller and the evaluation see the same alarm episodes. Channel labels (ISOLATE REQ, SHED REQ, ADVISE LAND) show the action the diagnostic layer requests; the switch state confirmed by the board will be shown once it is part of the telemetry. ESCs, the flight controller and telemetry are P0 outputs and are never shed.
 
 ## What the monitor shows
 
 The replay now uses the INT8 C reference. The monitor does not run a second
 filter over the result. One background sample is saved per second, plus every
 alarm edge and every source change during an alarm. The chart uses timestamps.
-After an alarm clears the last warning remains visible for ten seconds. Its
-previous channel request is no longer shown as a current request.
+While `latched` is set after the raw alarm cleared, the last warning stays visible
+with the source of the last alarm window. Its previous channel request is no
+longer shown as a current request.
 
 - `top_group = -1` means the source is uncertain. The warning remains visible
   and no specific channel is highlighted.
@@ -23,7 +24,8 @@ previous channel request is no longer shown as a current request.
   selected group. The bars show AI errors, which may differ from the final name.
 - A serial sender can report `T,waiting`, `T,missing` or `T,invalid` instead
   of a new reading. This marks data as held and locks parameter writes until
-  valid telemetry returns. Existing numeric telemetry lines still work.
+  valid telemetry returns. Since v1.3.1 each numeric line carries `latched` after
+  `armed`; lines in the older format are ignored.
 
 To rebuild the replay, use GCC or Zig and run these commands in `ai/`.
 

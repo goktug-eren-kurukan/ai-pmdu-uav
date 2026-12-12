@@ -44,6 +44,7 @@ def test_c_alarm_flags_match_python_every_window(tag, cfg, executable):
     alarm_py, expl_py = ref[f"{tag}_alarm"].astype(int), ref[f"{tag}_explanation"].astype(int)
     assert len(alarm_c) == len(alarm_py)
     assert np.array_equal(alarm_c, alarm_py)
+    assert np.array_equal(C[:, 49].astype(bool), D.latch(alarm_c > 0))     # board latch = Python definition
     if alarm_py.any():
         on = alarm_py > 0
         assert np.mean(group_c[on] == expl_py[on]) >= 0.99

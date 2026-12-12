@@ -17,13 +17,22 @@ def test_holdout_seeds_were_never_used_elsewhere():
     for held, (faulty, nominal) in zip(sets, H.SETS.values()):
         assert not held & used
         assert len(faulty) == 98 and len(nominal) * H.NOMINAL_DURATION_S / 3600 >= 30
-    assert not sets[0] & sets[1]
+    for i in range(len(sets)):
+        for j in range(i + 1, len(sets)):
+            assert not sets[i] & sets[j]
 
 
-def test_retriggers_within_ten_seconds_count_once():
-    assert H.merged([]) == 0
-    assert H.merged([10, 50, 120, 400, 401]) == 2      # 10 -> 50 -> 120 chain, then 400 -> 401
-    assert H.onsets([0, 1, 1, 0, 1, 0, 0, 1]).tolist() == [1, 4, 7]
+def test_alarm_episode_holds_ten_seconds_after_the_alarm_ends():
+    from pmdu import detectors as D
+    a = np.zeros(400, bool)
+    a[10:30] = True            # 2 s alarm, ends at window 30
+    a[125:127] = True          # re-trigger 95 windows after the end: same episode
+    a[227:230] = True          # 100 quiet windows after 127: still held, same episode
+    a[331:333] = True          # 101 quiet windows after 230: new episode
+    assert D.latch(a)[30:130].all() and D.latch(a)[227 + 3 + 100 - 1] and not D.latch(a)[330]
+    assert D.episodes(a).tolist() == [10, 331]
+    assert H.onsets(a).tolist() == [10, 125, 227, 331]
+    assert D.episodes(np.zeros(5, bool)).size == 0
 
 
 def test_rate_interval_matches_the_zero_event_rule():

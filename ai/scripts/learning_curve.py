@@ -22,7 +22,7 @@ import numpy as np
 from pmdu import detectors as D
 from pmdu.features import extract
 from pmdu.sim import FAULT_TYPES, simulate_flight
-from scripts.holdout_eval import configs, onsets, merged
+from scripts.holdout_eval import configs, onsets
 from scripts.train_eval import OUT, WIN_S, load, tune_tau, CAL_ALLOW
 
 SIZES = (50, 100, 200, 400)
@@ -65,18 +65,19 @@ def smooth_by_flight(v, fid):
 
 
 def evaluate(score, tau, fid, meta):
-    det, delays, nom_events, nom_merged, nom_flights = 0, {c: [] for c in FAULT_TYPES}, 0, 0, 0
+    det, delays, nom_events, nom_episodes, nom_flights = 0, {c: [] for c in FAULT_TYPES}, 0, 0, 0
     for i, m in enumerate(meta):
-        ev = onsets(D.run_min(score[fid == i]) > tau)
+        alarm = D.run_min(score[fid == i]) > tau
+        ev = onsets(alarm)
         if m["fault"] is None:
-            nom_events += len(ev); nom_merged += merged(ev); nom_flights += bool(len(ev))
+            nom_events += len(ev); nom_episodes += len(D.episodes(alarm)); nom_flights += bool(len(ev))
         else:
             on = int(m["onset_s"] / WIN_S)
             a = next((j for j in ev if j >= on), None)
             if a is not None:
                 det += 1
                 delays[m["fault"]].append((a - on) * WIN_S)
-    return dict(detected=det, healthy_false_alarm_events=nom_events, healthy_events_merged_10s=nom_merged,
+    return dict(detected=det, healthy_false_alarm_events=nom_events, healthy_alarm_episodes=nom_episodes,
                 healthy_flights_with_alarm=nom_flights,
                 esc_oscillation_median_delay_s=round(float(np.median(delays["esc_oscillation"])), 2)
                 if delays["esc_oscillation"] else None)

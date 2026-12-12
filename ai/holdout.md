@@ -44,7 +44,7 @@ warning. The median warning time is nearly the same (21.6 s against 21.4 s).
 **False alarms.** The earlier test set had no false alarm in 3 h. Here, 3 of 300 healthy flights raised
 alarms: 18 alarm events in 30 h, or 6.0 per 10 h. One flight caused 15 of them by crossing the threshold
 again every few seconds. If re-triggers within 10 s count once (the monitor keeps a warning on screen for
-10 s), there are 6 events, **2.0 per 10 h** (95 % interval 0.7–4.4). ER-6 asks for at most 1 per 10 h, so
+10 s; this v1.3.0 rule merged by start time, see `v1.3-calibration.md` for the v1.3.1 episode count), there are 6 events, **2.0 per 10 h** (95 % interval 0.7–4.4). ER-6 asks for at most 1 per 10 h, so
 the current thresholds do not meet it, even in simulation.
 
 All 18 events came from the rules side: pack-current residual (15), ESC A residual (2) and voltage dips (1).

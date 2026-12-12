@@ -3,13 +3,13 @@
  "evaluated_on": "held-out set A (98 faulty flights, 30 h healthy)",
  "rules": "fixed, fitted on all training flights",
  "threshold_flights": 325,
- "total_s": 542.0,
+ "total_s": 513.5,
  "rows": [
   {
    "train_flights": 50,
    "train_hours": 5.01,
    "train_windows": 180520,
-   "train_time_s": 31.4,
+   "train_time_s": 40.0,
    "epochs": 27,
    "best_val_loss": 0.15313,
    "tau_ae": 1.2948,
@@ -21,14 +21,14 @@
    "autoencoder": {
     "detected": 88,
     "healthy_false_alarm_events": 0,
-    "healthy_events_merged_10s": 0,
+    "healthy_alarm_episodes": 0,
     "healthy_flights_with_alarm": 0,
     "esc_oscillation_median_delay_s": 21.0
    },
    "hybrid": {
     "detected": 98,
     "healthy_false_alarm_events": 17,
-    "healthy_events_merged_10s": 5,
+    "healthy_alarm_episodes": 3,
     "healthy_flights_with_alarm": 2,
     "esc_oscillation_median_delay_s": 26.8
    }
@@ -37,7 +37,7 @@
    "train_flights": 100,
    "train_hours": 9.99,
    "train_windows": 359567,
-   "train_time_s": 50.8,
+   "train_time_s": 100.7,
    "epochs": 40,
    "best_val_loss": 0.16428,
    "tau_ae": 1.12141,
@@ -49,14 +49,14 @@
    "autoencoder": {
     "detected": 96,
     "healthy_false_alarm_events": 2,
-    "healthy_events_merged_10s": 2,
+    "healthy_alarm_episodes": 2,
     "healthy_flights_with_alarm": 2,
     "esc_oscillation_median_delay_s": 20.3
    },
    "hybrid": {
     "detected": 98,
     "healthy_false_alarm_events": 17,
-    "healthy_events_merged_10s": 5,
+    "healthy_alarm_episodes": 3,
     "healthy_flights_with_alarm": 2,
     "esc_oscillation_median_delay_s": 23.65
    }
@@ -65,7 +65,7 @@
    "train_flights": 200,
    "train_hours": 19.93,
    "train_windows": 717557,
-   "train_time_s": 89.8,
+   "train_time_s": 173.1,
    "epochs": 40,
    "best_val_loss": 0.16064,
    "tau_ae": 1.20249,
@@ -77,14 +77,14 @@
    "autoencoder": {
     "detected": 76,
     "healthy_false_alarm_events": 1,
-    "healthy_events_merged_10s": 1,
+    "healthy_alarm_episodes": 1,
     "healthy_flights_with_alarm": 1,
     "esc_oscillation_median_delay_s": 34.15
    },
    "hybrid": {
     "detected": 98,
     "healthy_false_alarm_events": 17,
-    "healthy_events_merged_10s": 5,
+    "healthy_alarm_episodes": 3,
     "healthy_flights_with_alarm": 2,
     "esc_oscillation_median_delay_s": 40.3
    }
@@ -93,7 +93,7 @@
    "train_flights": 400,
    "train_hours": 40.05,
    "train_windows": 1441855,
-   "train_time_s": 71.3,
+   "train_time_s": 132.4,
    "epochs": 15,
    "best_val_loss": 0.16851,
    "tau_ae": 1.32383,
@@ -105,14 +105,14 @@
    "autoencoder": {
     "detected": 77,
     "healthy_false_alarm_events": 4,
-    "healthy_events_merged_10s": 4,
+    "healthy_alarm_episodes": 4,
     "healthy_flights_with_alarm": 3,
     "esc_oscillation_median_delay_s": 21.1
    },
    "hybrid": {
     "detected": 98,
     "healthy_false_alarm_events": 17,
-    "healthy_events_merged_10s": 5,
+    "healthy_alarm_episodes": 3,
     "healthy_flights_with_alarm": 2,
     "esc_oscillation_median_delay_s": 26.75
    }

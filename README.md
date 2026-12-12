@@ -35,12 +35,12 @@ Work is shared across the team; the split of tasks is still evolving as the deta
 ```bash
 cd ai
 pip install -r requirements.txt
-python -m scripts.make_dataset   # ~3 min, 306 simulated flights
-python -m scripts.train_eval     # ~7 min, all detectors + INT8 model
-python -m scripts.reevaluate     # protocol v3 results used in the report
-python -m scripts.explain_eval   # end-to-end explanation accuracy
-python -m pytest -q tests        # unit tests (seconds)
+python -m pytest -q tests        # unit tests and C reference checks (seconds; the C checks need gcc)
 ```
+
+To rebuild every result of the current release, follow the run order in [`ai/README.md`](ai/README.md#run-order).
+It keeps the v1.2 autoencoder (`train_eval --keep-ae out/models_v1_2`); running `train_eval` without that flag
+trains a new autoencoder and gives different results.
 
 Interface: open `ui/index.html` in a browser. No installation needed.
 

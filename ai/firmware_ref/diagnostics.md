@@ -22,6 +22,16 @@ uncertain until the next confirmation. Always check the alarm flag before
 interpreting the source. Never index an array with a negative label.
 See [monitor fields](../../ui/README.md).
 
+## Alarm episodes
+
+`result.alarm` is the raw alarm: the hybrid score above its threshold for three
+windows. `result.latched` holds an episode: it is set with the alarm and stays
+set for `PMDU_LATCH` windows (10 s) after the alarm drops, so a re-trigger
+within 10 s continues the same episode. Send `latched` to the flight
+controller and the display. ER-6 counts rising edges of `latched` on healthy
+flights; `pmdu.detectors.latch` is the same rule in Python and the tests check
+that both agree in every window.
+
 ## Delayed commands
 
 Use `pmdu_step` for an already aligned window. For timestamped data, retain

@@ -72,9 +72,10 @@ No faults are injected in propeller flights; flights provide nominal data only (
 
 One comma-separated ASCII line per window, in the same order as `ui/index.html`:
 
-`t, v_pack, v_cell_min, i_pack, i_esc_a, i_esc_b, i_fc, v_fc, i_tel, i_cam, t_board, r_pack_mohm, soc, t_rem_s, rules, ae, hybrid, alarm, top_group, top_rule, armed, g0..g8`
+`t, v_pack, v_cell_min, i_pack, i_esc_a, i_esc_b, i_fc, v_fc, i_tel, i_cam, t_board, r_pack_mohm, soc, t_rem_s, rules, ae, hybrid, alarm, top_group, top_rule, armed, latched, g0..g8`
 
 * `rules`, `ae`, `hybrid` are divided by their thresholds (1 = alarm level).
+* `alarm` is the raw alarm (3 windows above threshold); `latched` is the alarm episode (alarm plus 10 s after it drops). The flight controller acts on `latched`, and ER-6 counts its rising edges.
 * `g0..g8` are the autoencoder errors per sub-system, as a percentage of the largest.
 * Configuration line (ground → board): `C,cells,cap_ah,cam_v,cam_ilim,tel_ilim,shed,reserve`. The board answers `A,ok` or `A,err,<reason>` and **refuses any change while armed**.
 * This line protocol is a first version; detailed design may replace it with a binary frame with CRC.
