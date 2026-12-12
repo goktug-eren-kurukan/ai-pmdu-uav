@@ -1,0 +1,86 @@
+{
+  "synthetic": true,
+  "timing": "end of measurement window + wait for commands",
+  "results": {
+    "0": {
+      "arrival": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 0,
+        "median_warning_delay_s": 18.8647
+      },
+      "matched": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 0,
+        "median_warning_delay_s": 18.8647
+      }
+    },
+    "20": {
+      "arrival": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 26,
+        "median_warning_delay_s": 18.9147
+      },
+      "matched": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 0,
+        "median_warning_delay_s": 18.8847
+      }
+    },
+    "60": {
+      "arrival": {
+        "healthy_flights": 30,
+        "false_alarms": 1,
+        "early_alarms": 3,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 30,
+        "median_warning_delay_s": 17.6436
+      },
+      "matched": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 0,
+        "median_warning_delay_s": 18.9247
+      }
+    },
+    "100": {
+      "arrival": {
+        "healthy_flights": 30,
+        "false_alarms": 38,
+        "early_alarms": 40,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 37,
+        "median_warning_delay_s": 17.5436
+      },
+      "matched": {
+        "healthy_flights": 30,
+        "false_alarms": 0,
+        "early_alarms": 0,
+        "faulty_flights": 98,
+        "missed": 0,
+        "changed_onsets": 0,
+        "median_warning_delay_s": 18.9647
+      }
+    }
+  }
+}
