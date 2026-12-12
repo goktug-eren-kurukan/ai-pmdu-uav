@@ -1,4 +1,5 @@
 """Compare two ways to name the source of an alarm on the same synthetic flights."""
+import argparse
 import json
 from collections import defaultdict
 
@@ -7,6 +8,7 @@ import numpy as np
 from pmdu import detectors as D
 from scripts.flight_replay import FrozenModel, GROUPS, OUT, flights, replay, targets
 from scripts.train_eval import WIN_S
+from pmdu.sim import FAULT_TYPES, FlightConfig, simulate_flight
 
 
 def recent_source(p):
@@ -75,11 +77,30 @@ def study(rows, tau):
     return dict(synthetic=True, hybrid_threshold=tau, first_alarm_seed_changes=paired, **report)
 
 
+def fresh_configs():
+    for i in range(14 * len(FAULT_TYPES)):
+        yield FlightConfig(seed=31000 + i, fault=FAULT_TYPES[i % len(FAULT_TYPES)], duration_s=360.0)
+
+
+def fresh_rows(model):
+    for cfg in fresh_configs():
+        data = simulate_flight(cfg)
+        yield data["meta"], model.predict(data)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fresh", action="store_true", help="run 98 new six-minute flights")
+    args = parser.parse_args()
     model = FrozenModel()
-    rows = ((f, model.predict(replay(f))) for f in flights() if f["fault"])
+    if args.fresh:
+        rows = fresh_rows(model)
+    else:
+        rows = ((f, model.predict(replay(f))) for f in flights() if f["fault"])
     report = study(rows, model.tau["hybrid_rules_ae"])
-    dest = OUT / "analysis" / "source_study.json"
+    report["sample"] = "seeds 31000-31097" if args.fresh else "original S1000 test flights"
+    name = "source_study_fresh.json" if args.fresh else "source_study.json"
+    dest = OUT / "analysis" / name
     dest.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     for method in ("current", "recent"):
         print(method, report[method]["all"])

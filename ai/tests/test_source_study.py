@@ -2,7 +2,7 @@ import numpy as np
 
 from pmdu import detectors as D
 from scripts.flight_replay import GROUPS, Prediction
-from scripts.source_study import observe, recent_source, summarize
+from scripts.source_study import fresh_configs, observe, recent_source, summarize
 
 
 def sample():
@@ -54,3 +54,14 @@ def test_continuous_event_follow_up_and_no_correct_answer():
     assert r["first_hit"] == 5
     wrong = observe(np.ones(13), 0.5, 0, labels, [2])
     assert summarize([wrong])["median_time_to_correct_s"] is None
+
+
+def test_fresh_seeds_are_separate_and_balanced():
+    from collections import Counter
+    from scripts.flight_replay import read_json
+    original = {f["seed"] for f in read_json("flights.json")["flights"]}
+    configs = list(fresh_configs())
+    seeds = {c.seed for c in configs}
+    assert len(seeds) == len(configs) == 98
+    assert seeds.isdisjoint(original)
+    assert set(Counter(c.fault for c in configs).values()) == {14}
