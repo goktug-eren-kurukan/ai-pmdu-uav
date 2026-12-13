@@ -1,5 +1,14 @@
 # Changelog
 
+## Set C result · 2026-12-13 (documents only, after tag v1.3.2)
+
+- The pre-registered set C was run once on the files of tag `v1.3.2` (hashes match): 98/98 faults detected, 93/98
+  before touchdown, **0 false-alarm episodes in 30 h** of healthy flights (one-sided 95 % bound 0.999 per 10 h: the
+  ER-6 criterion is met in simulation with no margin), earlier than sag-compensated limits in 25 of 28 faults both
+  detect, hybrid 24 s earlier than the rules on all 14 ESC-oscillation flights, first source right in 97/98.
+  Sensor drift stays the weakest class (10/14 before touchdown). Nothing was changed after the run.
+  See [`ai/setC_result.md`](ai/setC_result.md).
+
 ## v1.3.2 · 2026-12-13
 
 Changes from an independent review before the one-time set-C run. The detection model, thresholds and C reference
