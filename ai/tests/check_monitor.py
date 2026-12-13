@@ -82,6 +82,9 @@ def check(page):
         assert state()[0] == expected
         assert page.locator("body").get_attribute("data-health") == expected
         assert not focused("alarm")
+        outputs = {2: "t0", 3: "t1", 5: "t2", 6: "t3", 7: "t4"}
+        watch = outputs.get(row[18]) if expected == "CAUTION" else None
+        assert focused("watch") == ([watch] if watch else [])
 
     seek(5, 0)
     page.click("#nextEvent")
@@ -109,7 +112,12 @@ def check(page):
     send(0, 0, 2, 3, latched=1)
     assert state()[0] == "WARNING" and not state()[2]
     assert not focused("alarm")
-    send(0.05, 1, 7, 10)
+    for i, group in enumerate((2, 3, 5, 6, 7)):
+        send((i + 1) / 100, 1, group, -1)
+        assert focused("alarm") == [f"t{i}"]
+    send(0.06, 1, 4, -1)  # A shared ESC estimate cannot identify one motor branch.
+    assert not focused("alarm")
+    send(0.07, 1, 7, 10)
     assert focused("alarm") == ["t4"]
     assert "camera" in state()[1]
     send(0.1, 1, -1, -2)
