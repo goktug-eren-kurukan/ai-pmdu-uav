@@ -18,7 +18,7 @@ Work is shared across the team; the split of tasks is still evolving as the deta
 | Folder | Contents |
 |---|---|
 | `ai/` | Virtual vehicle (simulator), feature extraction, detectors, training, INT8 model, C reference for STM32, data-analysis notebook, tests |
-| `ui/` | Ground-station interface (single HTML file): replay mode and Web Serial link to the board |
+| `ui/` | Offline ground station with flight replays and a Web Serial connection to the board |
 | `docs/` | Conceptual design report (submitted PDF + LaTeX), detailed design report sections, data specification, ST Edge AI reports, demo video, course guides |
 | `firmware/` | STM32 project (starts once the MCU is fixed) |
 | `hardware/` | Schematics and PCB files (to be added) |
@@ -42,7 +42,7 @@ To rebuild every result of the current release, follow the run order in [`ai/REA
 It keeps the v1.2 autoencoder (`train_eval --keep-ae out/models_v1_2`); running `train_eval` without that flag
 trains a new autoencoder and gives different results.
 
-Interface: open `ui/index.html` in a browser. No installation needed.
+Open [the ground station](ui/README.md) by launching `ui/index.html` in a browser. Keep the files in `ui/` together. No installation needed.
 
 ## Working rules
 
