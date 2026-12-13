@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.3.2 · 2026-12-13
+
+Changes from an independent review before the one-time set-C run. The detection model, thresholds and C reference
+are unchanged; the evaluation is stricter and the documents now match the result files.
+
+- **Set C is pre-registered** in [`ai/setC_preregistration.md`](ai/setC_preregistration.md): the command, the frozen
+  file hashes, every figure that will be reported and the ER-6 criterion (in 30 h only 0 episodes puts the one-sided
+  95 % bound below 1 per 10 h). It is committed before any set-C flight is simulated.
+- **`holdout_eval` cannot lose or fake a result:** `--out` and `--release` are required (the old defaults would have
+  written over the v1.2.0 result), existing files are never overwritten, set C runs only once, flight records are
+  written before the summary, and each output records SHA-256 hashes of the frozen files, the git state and tool
+  versions. The `protocol` field now holds the protocol (it held the list of seed sets).
+- **Detection is counted on alarm episodes**, like false alarms: an episode already running at onset no longer counts
+  as a detection. INT8 and hybrid results are unchanged; the fixed-threshold baseline on set B goes from 59 to 58.
+- **New figure: detected before touchdown.** 7 of 195 detections on sets A and B came only at touchdown, 6 of them
+  sensor drift: 188/196 are airborne. The touchdown alarms come from a one-window motor-stop spike of the ESC A
+  oscillation rule, and the board then names the battery; the documents said ESC A. Both fixes are left for EEE 492.
+- **Wording:** sets A and B are called previously used held-out sets, not unseen. The `ai/README.md` results were
+  v1.2.0 numbers and now come from `out/results.json` (autoencoder 88/98, hybrid ESC delay 25 s, explanation 98.8 %,
+  C sub-system match 801/801, portability). Learning-curve training times match the file.
+- Training logs record whether the tree had uncommitted changes; the seed test covers the energy and unit-test seeds.
+
 ## v1.3.1 · 2026-12-13
 
 This release fixes issues found in an external review of v1.3.0 and in our own check of the energy estimator.

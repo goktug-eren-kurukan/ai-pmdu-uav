@@ -55,7 +55,7 @@ python -m scripts.explain_eval      # end-to-end explanation accuracy, needed by
 python -m scripts.seeds             # ~30 min, optional
 python -m scripts.export_mcu        # needs gcc
 python -m scripts.energy_eval
-python -m scripts.holdout_eval --set B --out holdout_v1_3_1_setB.json --release v1.3.1   # ~8 min, held-out check (also --set A)
+python -m scripts.holdout_eval --set B --out NEW_NAME.json --release LABEL   # ~8 min, held-out check (also --set A); never overwrites
 python -m scripts.learning_curve    # ~40 min, optional: does more training data help?
 python -m scripts.analysis
 python -m scripts.figures
@@ -63,11 +63,11 @@ python -m scripts.ui_data
 python -m pytest -q tests
 ```
 
-## Results (simulated, S1000 class, single training run, evaluation protocol v3)
+## Results (simulated, S1000 class, single training run)
 
-**Current release v1.3 (`v1.3-calibration.md`):** thresholds come from 325 healthy flights (32 h). On flights never used for any choice (98 faulty, 30 h healthy), the INT8 C code detected 97/98 faults and raised 2 false alarm episodes in 30 h (0.67 per 10 h). Over both held-out sets (60 h healthy): 5 episodes, 0.83 per 10 h (95 % interval 0.27–1.9), so simulation does not yet show that ER-6 is met. An episode is the board's latched alarm (alarm plus 10 s after it ends); raw alarm events: 19. The v1.2.0 held-out check is in `holdout.md`. The table below uses the original test set, which also guided our choices, so treat it as optimistic.
+**Current release v1.3.2 (`v1.3-calibration.md`):** thresholds come from 325 healthy flights (32 h), each just above the second-highest healthy flight. On sets A and B (196 faulty flights, 60 h healthy; held out when simulated, but both have since influenced choices) the INT8 C code detected 195/196 faults, 188/196 before touchdown. It raised 5 false-alarm episodes in 60 h: 0.83 per 10 h, 95 % interval 0.27–1.9, so simulation does not show that ER-6 is met. An episode is the board's latched alarm (alarm plus 10 s after it ends); raw alarm events: 19. Set C is reserved for one run of this release (`setC_preregistration.md`). The v1.2.0 held-out check is in `holdout.md`.
 
-Learned and rule-based detectors are tuned to zero alarms on the validation flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Re-run with `python -m scripts.reevaluate`.
+The table uses the original test set, which also guided our choices, so treat it as optimistic. Learned and rule-based detectors are calibrated on the healthy threshold-setting flights (5-window smoothing, 3-window persistence); the two fixed baselines use preset limits. False alarms are alarm events on the 30 fully nominal test flights (2.99 h); a fault counts as detected only by an alarm event that starts at or after its onset. Values from `out/results.json`.
 
 | Detector | Faulty flights detected | Nominal false alarms (2.99 h) | Delay on ESC oscillation |
 |---|---|---|---|
@@ -75,18 +75,18 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 | Sag-compensated (preset) | 23/98 | 2 | not detected |
 | Isolation forest | 1/98 | 0 | not detected |
 | z-score (max) | 81/98 | 0 | 28 s |
-| Autoencoder | 98/98 | 0 | 14 s |
+| Autoencoder | 88/98 | 0 | 19 s |
 | Physics rules | 98/98 | 0 | 44 s |
-| **Hybrid** | **98/98** | **0** | **19 s** |
+| **Hybrid** | **98/98** | **0** | **25 s** |
 
 - Zero events in 2.99 h only bound the false-alarm rate at about 10 per 10 h (one-sided 95 %). ER-6 (≤ 1 per 10 h) needs at least 30 h of nominal bench data.
-- Hybrid vs rules, paired per flight: earlier on all 14 ESC-oscillation flights (median gain 26.6 s), same time on the other 84.
+- Hybrid vs rules, paired per flight: earlier on all 14 ESC-oscillation flights (median gain 20.6 s), same time on the other 84. On sets A and B the INT8 C code was earlier than the rules on all 28 ESC-oscillation flights (median gain 27.5 s).
 - Hybrid vs sag-compensated thresholds (ER-6 clause 3): earlier in 20/98 flights counting only flights both detected; 95/98 counting flights only the hybrid detected.
-- Five-seed study (`seeds.py`, protocol v3): autoencoder alone 0.998 ± 0.004 detection but 1.2 ± 1.0 nominal alarms in 2.99 h; hybrid 1.00 detection and no nominal alarm in any seed.
-- Explanation, end to end (`explain_eval.py`): in active hybrid-alarm windows the named sub-system (and the ESC branch for ESC faults) is right in 85 % with the AE's top group alone, 95 % with the ESC branch taken from the rules, and 99.0 % with the deployed rule "the term that drives the hybrid score explains it" (`explain_driver`; 196,297 of 198,357 windows; intermittent connector 93.7 %, every other class ≥ 99.7 %). At the first alarm window it is right in 88 of 98 flights. That rule was added after a review; confirm it on bench data.
-- Portability (protocol v3): the S1000 autoencoder on the 4S quad raised 5 alarms in 1.0 h of nominal flights; retrained on 20 quad flights, 7. The model does not transfer; each vehicle needs its own nominal data.
+- Five-seed study (`seeds.py`): from the v1.2 calibration, not rerun for v1.3.
+- Explanation, end to end (`explain_eval.py`): in active hybrid-alarm windows the named sub-system (and the ESC branch for ESC faults) is right in 85 % with the AE's top group alone, 95 % with the ESC branch taken from the rules, and 98.8 % with the deployed rule "the term that drives the hybrid score explains it" (`explain_driver`; 192,499 of 194,828 windows; intermittent connector 92.6 %, every other class ≥ 99.8 %). At the first alarm window it is right in 89 of 98 flights. That rule was added after a review; confirm it on bench data.
+- Portability: the S1000 model on the 4S quad detected 32/35 faults with no alarm in 1.0 h of nominal flights (one-sided bound 30 per 10 h); retrained on 20 quad flights, 35/35 with 6 alarms. One hour of quad data is too little to judge transfer, so each vehicle is recalibrated on its own nominal flights.
 
-**MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Our own C reference (`firmware_ref/`) gives the same alarm flag as Python in every window of two 150 s test flights (0 of 3000 differ) and the same sub-system in 822 of 823 alarm windows; `tests/test_c_reference.py` checks this in CI. Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
+**MCU (ST Edge AI Core v4.1.0, STM32, host validation):** 1,352 MACC, 1,568 B of weights, 400 B of network RAM. The generated C code matches the reference exactly on 300 test windows (`rmse=0`). Our own C reference (`firmware_ref/`) gives the same alarm flag as Python in every window of two 150 s test flights (0 of 3000 differ) and the same sub-system in all 801 alarm windows; `tests/test_c_reference.py` checks this in CI. Raw sample buffers (10 × 500 samples) dominate RAM: 10 kB as int16. Report: `../docs/st_reports/`.
 
 **Energy (ER-7):** 20 simulated full discharges per case, estimator and capacity learner on measured channels only. SoC within 5 % in every discharge except with the label capacity of an 8 % aged pack (7.2 %). Remaining time at 20 % SoC within 10 %: 18/20 with a known capacity, 0/20 with the label capacity, 20/20 with capacity learned from one or three earlier flights. The learned capacity is within 1 % in all 60 learning flights (mean −0.4 %). A 1 % capacity error moves the remaining-time error by about 10 points, because only 46–85 s of flight lie between 20 % and the 10 % reserve.
 
@@ -94,8 +94,8 @@ Learned and rule-based detectors are tuned to zero alarms on the validation flig
 
 1. Fault models and noise levels are our assumptions.
 2. The physics rules were written with knowledge of the simulator and may perform worse on real data.
-3. The autoencoder does not transfer between vehicles (see Portability above). Each vehicle must be recalibrated on its own nominal flights.
-4. The explanation is less reliable at the very first alarm window (right in 88 of 98 flights; intermittent connector 6 of 14) than over the whole alarm (99.0 % of active alarm windows). Treat the first second of an alarm as provisional.
+3. Transfer between vehicles is not shown (see Portability above). Each vehicle must be recalibrated on its own nominal flights.
+4. The explanation is less reliable at the very first alarm window (right in 89 of 98 flights; intermittent connector 5 of 14) than over the whole alarm (98.8 % of active alarm windows). Treat the first second of an alarm as provisional.
 5. Execution time on the board has not been measured yet.
 6. Faults in the simulated set start after 70 s and the resistance reference freezes at 60 s; earlier faults are not covered.
 7. INT8 inputs above about +6.3 saturate; alarm-level float/INT8 differences over the whole test set are still to be checked.

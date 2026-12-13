@@ -7,7 +7,7 @@ always with the same architecture, seed and settings as scripts/train_eval.py. F
   * it is evaluated on held-out set A (scripts/holdout_eval.py): 98 faulty flights and 30 h of healthy flights;
   * it is converted to INT8 (as in train_eval) and compared with its float version on the threshold-setting
     flights, because the INT8 model is what runs on the MCU.
-Set A is not used to choose anything for the deployed model. Set B stays untouched for the final check.
+Set A is not used to choose anything for the deployed model. Set C is reserved for one final run (../setC_preregistration.md).
 
 Logs training time, epochs and validation loss for every size.
 python -m scripts.learning_curve            (about 40 min on two cores; caches set A features in out/cache/)

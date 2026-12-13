@@ -141,8 +141,13 @@ class RunLog:
                                     text=True, timeout=10).stdout.strip() or None
         except Exception:
             commit = None
+        try:   # a run on uncommitted changes is not the recorded commit
+            dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True,
+                                        text=True, timeout=10).stdout.strip())
+        except Exception:
+            dirty = None
         import tensorflow as tf, sklearn
-        self.info.update(git_commit=commit, total_s=round(time.time() - self.t0, 1), stages_s=self.stages,
+        self.info.update(git_commit=commit, git_dirty=dirty, total_s=round(time.time() - self.t0, 1), stages_s=self.stages,
                          python=platform.python_version(), numpy=np.__version__, tensorflow=tf.__version__,
                          sklearn=sklearn.__version__, machine=platform.machine(), cpus=os.cpu_count())
         folder = os.path.join(OUT, "runs", self.info["started_utc"].replace(":", "").replace("-", ""))

@@ -99,7 +99,7 @@ Capacity averaged over 3 previous flights & 0.6\% & 4\% & 9.6\% & 20/20 \\
 \end{tabular}
 \end{table}
 
-The learned capacity was within 1\% in all 60 learning flights (mean $-0.4\%$). The SoC part of ER-7 is met in every case except the label capacity of an aged pack. The remaining-time part is tight: between 20\% and 10\% SoC the platform flies only about one minute, so the 10\% band is 5--8~s and a 1\% capacity error shifts the remaining-time error by about 10 points. With the exact capacity the estimator over-estimates by 6\% (median), because the current rises as the pack voltage falls; the learner's small low bias partly cancels this, so the 20/20 is not a margin to rely on. These results assume a current sensor without gain error; a gain error cancels when the capacity is learned with the same sensor, an offset does not.
+The learned capacity was within 1\% in all 60 learning flights (mean $-0.4\%$). The SoC part of ER-7 is met in every case except the label capacity of an aged pack. The remaining-time part is tight: between 20\% and 10\% SoC the platform flies only about one minute, so the 10\% band is 5--8~s and a 1\% capacity error shifts the remaining-time error by about 10 points. With the exact capacity the estimator over-estimates in 14 of 20 discharges (signed median $+5\%$), because the current rises as the pack voltage falls; the learner's small low bias partly cancels this, so the 20/20 is not a margin to rely on. These results assume a current sensor without gain error; a gain error cancels when the capacity is learned with the same sensor, an offset does not.
 
 \subsection{Simulation Model and Results}\label{sec:simres}
 

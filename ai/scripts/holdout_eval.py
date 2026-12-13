@@ -1,10 +1,12 @@
 """Held-out evaluation of the frozen detector on flights that no method was tuned on.
 
-The seed ranges below were fixed before any of these flights were simulated, and nothing in the model,
-thresholds or source logic is changed after seeing them. Re-running with the same code gives the same numbers.
+The seed ranges below were fixed before any of these flights were simulated. Re-running with the same code gives
+the same numbers. Sets A and B have since been used: set A prompted the v1.3 recalibration, set B was evaluated
+twice (with a 40 h autoencoder, then with the kept v1.2 one), and the v1.3.1 episode count was defined after both.
+Set C is the only set whose result has not influenced any choice; it is run once (see ../setC_preregistration.md).
 
   set A  faulty 70000-70097, healthy 71000-71299  (first used to check v1.2.0)
-  set B  faulty 82000-82097, healthy 83000-83299  (kept for the final check of v1.3; used once)
+  set B  faulty 82000-82097, healthy 83000-83299  (final check of v1.3; evaluated twice, see above)
   set C  faulty 84000-84097, healthy 85000-85299  (fixed in v1.3.1 before simulation; to be run once, on the frozen DDR release)
   each   14 faulty flights per class, 300-420 s, random onset, ramp and severity;
          300 healthy flights x 360 s = 30.0 h (the healthy duration named in ER-6)
@@ -16,14 +18,21 @@ Every flight is run through two implementations:
 Protocol v3.1: a false alarm is an alarm episode on a fully nominal flight. An episode is a rising edge of the
 board's latched alarm flag (pmdu_result_t.latched): the raw alarm plus 10 s after it drops, so a re-trigger within
 10 s of the end of an alarm is the same episode. This is what the flight controller and the display receive.
-Raw alarm events are reported too. Episodes before the onset of a faulty flight are reported separately; a fault
-counts as detected only by a raw alarm event that starts at or after onset.
+Raw alarm events are reported too. Episodes before the onset of a faulty flight are reported separately. A fault
+counts as detected by the first episode that starts at or after onset (an episode already running at onset does
+not count); "airborne" detection also requires that episode to start before touchdown.
 All flights are simulated. These numbers say nothing on their own about a physical board.
 
-python -m scripts.holdout_eval --set A|B|C --out NAME [--workers 2] [--summary-only]
+python -m scripts.holdout_eval --set A|B|C --out NAME --release LABEL [--workers 2]
+python -m scripts.holdout_eval --summary-only --from OLD.json --out NEW.json --release LABEL
 """
 import argparse
+import atexit
+import hashlib
 import json
+import platform
+import shutil
+import subprocess
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
@@ -64,7 +73,9 @@ _model, _exe = None, None
 def _init():
     global _model, _exe
     _model = FrozenModel()
-    _exe = c_replay.build(tempfile.mkdtemp(prefix="pmdu_holdout_"))
+    folder = tempfile.mkdtemp(prefix="pmdu_holdout_")
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    _exe = c_replay.build(folder)
 
 
 def onsets(active):
@@ -84,16 +95,17 @@ def run_flight(cfg):
     C = c_replay.run(_exe, data)
     flags["int8_c"] = C[:, C_ALARM] > 0
     latched_c = C[:, C_LATCHED] > 0
-    assert np.array_equal(latched_c, D.latch(flags["int8_c"])), "C latch differs from the Python definition"
+    if not np.array_equal(latched_c, D.latch(flags["int8_c"])):
+        raise RuntimeError(f"seed {cfg.seed}: C latch differs from the Python definition")
     n = len(C)
     on = None if meta["fault"] is None else int(meta["onset_s"] / WIN_S)
     rec = dict(seed=cfg.seed, fault=meta["fault"], branch=meta["branch"], windows=n,
-               onset=on, events={k: onsets(v).tolist() for k, v in flags.items()},
+               onset=on, touchdown=int(round(meta["land_t"] / WIN_S)), events={k: onsets(v).tolist() for k, v in flags.items()},
                episodes={k: D.episodes(v).tolist() for k, v in flags.items()})
     if on is not None:
         want = [GROUPS.index("ESC " + meta["branch"])] if meta["branch"] else \
             [GROUPS.index(g) for g in TARGET[meta["fault"]]]
-        first = next((i for i in rec["events"]["int8_c"] if i >= on), None)
+        first = next((i for i in rec["episodes"]["int8_c"] if i >= on), None)
         if first is not None:
             stop = np.flatnonzero(~flags["int8_c"][first:])
             labels = C[first:first + (stop[0] if stop.size else n), C_GROUP].astype(int)
@@ -127,6 +139,39 @@ def rate_interval(events, hours):
                 upper95_one_sided=round(upper * k, 3))
 
 
+def touchdown(r):
+    """Window index of touchdown (records written before v1.3.2 lack it: landing is 10 s before the end)."""
+    return r.get("touchdown", r["windows"] - 100)
+
+
+def _median(v):
+    return float(np.median(v)) if len(v) else None
+
+
+FROZEN = ("out/models/deploy_params.json", "out/models/physics_rules.pkl", "out/models/pmdu_ae.keras",
+          "out/models/pmdu_ae_int8.tflite", "out/results.json", "out/calibration.json", "out/mcu_check.json",
+          "firmware_ref/pmdu_model_data.h", "firmware_ref/pmdu_ai.c", "firmware_ref/pmdu_ai.h",
+          "pmdu/sim.py", "pmdu/features.py", "pmdu/detectors.py", "scripts/holdout_eval.py",
+          "scripts/flight_replay.py", "scripts/c_replay.py")
+
+
+def provenance():
+    """What exactly was run: file hashes of the frozen model and code, git state and tool versions."""
+    root = OUT.parent
+
+    def run(*cmd):
+        try:
+            return subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=30).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return None
+    cc = c_replay.compiler()
+    return dict(
+        sha256={f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in FROZEN if (root / f).exists()},
+        git_commit=run("git", "rev-parse", "HEAD"), git_dirty=bool(run("git", "status", "--porcelain")),
+        python=platform.python_version(), numpy=np.__version__, scipy=__import__("scipy").__version__,
+        compiler=(run(*cc, "--version") or "").split("\n")[0] if cc else None)
+
+
 def summarize(recs):
     faulty = [r for r in recs if r["fault"]]
     nominal = [r for r in recs if not r["fault"]]
@@ -136,10 +181,11 @@ def summarize(recs):
                faulty_flights=len(faulty), preonset_hours=round(pre_h, 3), detectors={})
     first_det = {}
     for k in FLOAT_METHODS + ("int8_c",):
-        det = {}
+        det, air = {}, 0
         for r in faulty:
-            a = next((i for i in r["events"][k] if i >= r["onset"]), None)
+            a = next((i for i in r["episodes"][k] if i >= r["onset"]), None)
             det[r["seed"]] = None if a is None else (a - r["onset"]) * WIN_S
+            air += a is not None and a < touchdown(r)
         first_det[k] = det
         n_det = sum(v is not None for v in det.values())
         nom_raw = sum(len(r["events"][k]) for r in nominal)
@@ -153,6 +199,7 @@ def summarize(recs):
                                 median_delay_s=round(float(np.median(got)), 2) if got else None)
         out["detectors"][k] = dict(
             detected=n_det, detection_rate=round(n_det / len(faulty), 4), detection_ci95=wilson(n_det, len(faulty)),
+            detected_airborne=air, detected_airborne_ci95=wilson(air, len(faulty)),
             nominal_false_alarm_episodes=nom_ep,
             nominal_flights_with_alarm=sum(bool(r["events"][k]) for r in nominal),
             false_alarms=rate_interval(nom_ep, nom_h),
@@ -175,8 +222,7 @@ def summarize(recs):
         "first_label": {v: sum(s["first"] == v for s in src) for v in ("correct", "uncertain", "wrong")},
         "after_1s": {v: sum(s["after_1s"] == v for s in src) for v in ("correct", "uncertain", "wrong")},
         "ever_correct_in_first_event": sum(s["first_correct_s"] is not None for s in src),
-        "median_time_to_correct_s": float(np.median([s["first_correct_s"] for s in src
-                                                     if s["first_correct_s"] is not None])),
+        "median_time_to_correct_s": _median([s["first_correct_s"] for s in src if s["first_correct_s"] is not None]),
         "correct_windows": sum(s["correct"] for s in src), "uncertain_windows": sum(s["uncertain"] for s in src),
         "windows": sum(s["windows"] for s in src),
         "by_class": {c: {v: sum(r["source"]["first"] == v for r in faulty if r["fault"] == c and "source" in r)
@@ -187,28 +233,45 @@ def summarize(recs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--workers", type=int, default=2)
-    ap.add_argument("--set", choices=sorted(SETS), default="A")
-    ap.add_argument("--out", default="holdout_v1_2_0.json", help="file name in out/analysis")
-    ap.add_argument("--release", default="v1.2.0", help="release label written into the report")
-    ap.add_argument("--summary-only", action="store_true", help="recompute the summary from the saved flights")
+    ap.add_argument("--set", choices=sorted(SETS))
+    ap.add_argument("--out", required=True, help="new file name in out/analysis (never overwritten)")
+    ap.add_argument("--release", required=True, help="release label written into the report")
+    ap.add_argument("--summary-only", action="store_true",
+                    help="recompute the summary of an earlier run (--from) with the current code")
+    ap.add_argument("--from", dest="src", help="earlier result file in out/analysis, for --summary-only")
     args = ap.parse_args()
     dest = OUT / "analysis" / args.out
+    if dest.exists():
+        raise SystemExit(f"{dest} exists; results are never overwritten. Choose a new --out.")
+    prov = provenance()
     if args.summary_only:
-        recs = json.loads(dest.read_text(encoding="utf-8"))["flights"]
+        if not args.src:
+            raise SystemExit("--summary-only needs --from")
+        old = json.loads((OUT / "analysis" / args.src).read_text(encoding="utf-8"))
+        recs, which = old["flights"], old["set"]
+        prov.update(summary_recomputed_from=args.src, flights_run_by=old.get("frozen_release"))
     else:
-        cfgs = list(configs(args.set))
+        if not args.set:
+            raise SystemExit("--set is required")
+        which = args.set
+        if which == "C" and any((OUT / "analysis").glob("holdout_*setC*.json")):
+            raise SystemExit("Set C has already been run. It is run once; use a new set for any later version.")
+        cfgs = list(configs(which))
         with ProcessPoolExecutor(args.workers, initializer=_init) as ex:
             recs = list(ex.map(run_flight, cfgs, chunksize=4))
-    faulty, nominal = SETS[args.set]
-    report = dict(synthetic=True, frozen_release=args.release, set=args.set,
+    faulty, nominal = SETS[which]
+    report = dict(synthetic=True, frozen_release=args.release, set=which,
                   faulty_seeds=[faulty.start, faulty.stop - 1],
                   nominal_seeds=[nominal.start, nominal.stop - 1],
-                  protocol=__doc__.strip().split("\n\n")[2].replace("\n", " "),
-                  **summarize(recs), flights=recs)
+                  protocol=next(p for p in __doc__.split("\n\n") if p.startswith("Protocol")).replace("\n", " "),
+                  provenance=prov, flights=recs)
+    # write the flight records first, so a failing summary never loses a run
+    dest.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    report = {**{k: v for k, v in report.items() if k != "flights"}, **summarize(recs), "flights": recs}
     dest.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n", encoding="utf-8")
     for k, v in report["detectors"].items():
-        print(f"{k:18s} det {v['detected']}/{report['faulty_flights']}  nominal FA episodes"
-              f" {v['nominal_false_alarm_episodes']} ({v['false_alarms']['per_10h']}/10h,"
+        print(f"{k:18s} det {v['detected']}/{report['faulty_flights']} (airborne {v['detected_airborne']})"
+              f"  nominal FA episodes {v['nominal_false_alarm_episodes']} ({v['false_alarms']['per_10h']}/10h,"
               f" CI {v['false_alarms']['ci95']}), raw {v['nominal_raw_alarm_events']}  pre {v['preonset_episodes']}")
     print("source", report["int8_c_source"]["first_label"], report["int8_c_source"]["after_1s"])
 

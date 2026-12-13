@@ -15,3 +15,6 @@ Lessons: the false alarms were a calibration problem, not a training problem. Ho
 the float model changes from one trained model to the next (score correlation 0.70–0.995 in the learning curve), so
 every new model must pass the INT8 check in `export_mcu`. Training is now seeded with deterministic TensorFlow ops.
 See `../../v1.3-calibration.md` and `../analysis/learning_curve.json`.
+
+The `git_commit` in these four logs is the last commit at the time, not the code that ran: all four ran on
+uncommitted changes that were committed later as v1.3.0. Runs from v1.3.2 on also record `git_dirty`.
