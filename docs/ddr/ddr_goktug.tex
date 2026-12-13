@@ -53,11 +53,11 @@ Context & motor commands (A, B, mean), board temperature \\
 \end{tabularx}
 \end{table}
 
-\paragraph{Detectors.} The physics rules are 13 one-sided tests on single features, differences or ratios (for example ESC A residual, A$-$B residual, oscillation energy relative to mean current, camera power). Each rule is normalised by the median and MAD of nominal training windows and gets its own threshold. The autoencoder is a dense 32--16--8--16--32 network trained only on nominal windows; its score is the mean squared reconstruction error of the standardised feature vector, which is clipped to $\pm 8$ to keep the INT8 input scale fine. The error per feature group indicates which sub-system is abnormal; the sub-system reported with an alarm comes from whichever term drives the combined score (Section~\ref{sec:simres}). The combined score is $H=\max(R, A/\tau_{\mathrm{AE}})$, where $R$ and $A$ are the five-window moving averages of the rule score and the autoencoder error. Each rule's scale has a floor (one event for the voltage-dip count) and its threshold is at least three scale units, so a count that never moved in nominal data cannot produce an extreme score from a single event.
+\paragraph{Detectors.} The physics rules are 13 one-sided tests on single features, differences or ratios (for example ESC A residual, A$-$B residual, oscillation energy relative to mean current, camera power). Each rule is normalised by the median and MAD of nominal training windows and gets its own threshold. The autoencoder is a dense 32--16--8--16--32 network (1\,352 parameters) trained only on nominal windows (80 flights, 8~h); its score is the mean squared reconstruction error of the standardised feature vector, which is clipped to $\pm 8$ to keep the INT8 input scale fine. The error per feature group indicates which sub-system is abnormal; the sub-system reported with an alarm comes from whichever term drives the combined score (Section~\ref{sec:simres}). The combined score is $H=\max(R, A/\tau_{\mathrm{AE}})$, where $R$ and $A$ are the five-window moving averages of the rule score and the autoencoder error. Each rule's scale has a floor (one event for the voltage-dip count) and its threshold is at least three scale units, so a count that never moved in nominal data cannot produce an extreme score from a single event.
 
-\paragraph{Threshold rule.} Every learned and rule-based detector is tuned in the same way: the lowest threshold that gives \emph{no} alarm on the nominal validation flights (with a 2\% margin), after a causal 5-window moving average and a 3-window persistence. The two fixed baselines (fixed and sag-compensated thresholds) are not tuned: they use preset limits, as products do, and are reported as references. False alarms are counted as alarm events on fully nominal test flights and divided by those flights' recording time; alarms before the onset of faulty flights are reported separately. A fault counts as detected only by an alarm event that starts at or after its onset.
+\paragraph{Threshold rule and alarm episodes.} Every learned and rule-based detector is calibrated in the same way on 325 nominal calibration flights (32.4~h): after a causal 5-window moving average and a 3-window persistence, its threshold is set 2\% above the \emph{second}-highest per-flight peak. By order statistics a new nominal flight from the same population then exceeds it with probability $2/326 \approx 0.6\%$, about 0.6 alarms per 10~h of six-minute flights; on the 900 held-out nominal flights of Section~\ref{sec:holdout}, 4 raised an alarm (0.44\%). Taking the highest peak instead lets a single extreme flight set the threshold: in a first run, one 1.3~$^\circ$C flight with a small pack raised the autoencoder threshold from 0.80 to 2.70. The two fixed baselines (fixed and sag-compensated thresholds) are not tuned: they use preset limits, as products do. The board holds each alarm for 10~s after it drops (\emph{latched} flag); the flight controller and the interface act on this flag, and a false alarm is counted as one such episode on a fully nominal flight. A fault counts as detected only by an episode that starts at or after its onset.
 
-\paragraph{Deployment.} The autoencoder was quantised to 8-bit integers (TensorFlow Lite, per-channel weights) and processed with ST Edge AI Core v4.1.0 for an STM32 target (Table~\ref{tab:deploy}). Its validation mode ran the generated C code on the PC (host mode) on 300 test windows (150 nominal, 150 faulty) and reproduced the reference model exactly. The 400~B are the network's working memory only; the raw sample windows dominate RAM, so they are kept as 16-bit ADC codes (float32 double buffers would take 40~kB and break ER-5), and features are accumulated while samples arrive where possible. The INT8 input range is about $-8$ to $+6.3$, so large positive inputs saturate; the float and INT8 networks reach the same window AUROC (0.941), but alarm-level differences over the whole test set remain to be checked. Independently of the ST tool, a plain C99 reference of the complete layer (features, rules, INT8 network, alarm logic) was written and checked against Python on two test flights: both produce the same alarm windows and the same first-alarm time. This second path is the fall-back if the vendor tool chain cannot be used.
+\paragraph{Deployment.} The autoencoder was quantised to 8-bit integers (TensorFlow Lite, per-channel weights) and processed with ST Edge AI Core v4.1.0 for an STM32 target (Table~\ref{tab:deploy}). Its validation mode ran the generated C code on the PC (host mode) on 300 test windows (150 nominal, 150 faulty) and reproduced the reference model exactly. The raw sample windows dominate RAM, so they are kept as 16-bit ADC codes (float32 double buffers would take 40~kB and break ER-5). Independently of the ST tool, a plain C99 reference of the complete layer (features, rules, INT8 network, smoothing, alarm, latch and source logic) was written. It is the fall-back if the vendor tool chain cannot be used, and every evaluation below runs it: on the check flights it gives the same alarm flag as Python in all windows and the same sub-system in all 801 alarm windows, and on the 900 held-out nominal flights it raises exactly the same alarms as the float model. Because the INT8 threshold must track the float one, the export stops if INT8 and float scores disagree on the calibration flights (here: correlation 0.98, threshold ratio 1.0003). Retraining on more data (5--40~h) did not improve the detector and in two of four runs broke this agreement, so the 8~h model validated with ST Edge AI Core is kept.
 
 \begin{table}[H]
 \centering\small
@@ -71,6 +71,7 @@ Parameters & 1\,352 & -- \\
 Operations per inference & 1\,352 MACC as counted by ST (1\,280 weight multiplications plus bias terms), all 8-bit & -- \\
 Weights (flash) & 1\,568 B (71\% smaller than float) & $\leq$ 64 kB flash \\
 Activations incl.\ I/O (RAM) & 400 B & $\leq$ 32 kB RAM \\
+Alarm, latch and source state (C reference) & 6.2 kB RAM & $\leq$ 32 kB RAM (with buffers) \\
 Own C reference (network + rule and feature constants) & about 2.3 kB flash & alternative to the ST code \\
 Generated C vs.\ reference (300 windows) & RMSE $=0$, cosine $=1$ & -- \\
 Raw sample buffers (10 channels $\times$ 500) & 10 kB as int16, 20 kB double-buffered & $\leq$ 32 kB RAM (design estimate) \\
@@ -87,27 +88,28 @@ The estimator follows the CDR equations: the state of charge is initialised from
 \centering\small
 \caption{Energy estimator on 20 simulated full discharges per case (S1000-class, 12~Ah pack). Remaining-time error is evaluated at 20\% SoC against the true time to the 10\% reserve (46--85~s).}
 \label{tab:energy}
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabularx}{\textwidth}{@{}Xcccc@{}}
 \toprule
-Case & max SoC error & \multicolumn{2}{c}{Remaining-time error (median / max)} & within 10\% \\
+ & Max SoC & \multicolumn{2}{c}{Remaining-time error} & Within \\
+Case & error & median & max & 10\% \\
 \midrule
 Capacity known & 0.2\% & 6\% & 13\% & 18/20 \\
 Pack aged by 8\%, label capacity used & 7.2\% & 89\% & 101\% & 0/20 \\
 Capacity learned from 1 previous flight & 0.8\% & 5\% & 9.5\% & 20/20 \\
 Capacity averaged over 3 previous flights & 0.6\% & 4\% & 9.6\% & 20/20 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 The learned capacity was within 1\% in all 60 learning flights (mean $-0.4\%$). The SoC part of ER-7 is met in every case except the label capacity of an aged pack. The remaining-time part is tight: between 20\% and 10\% SoC the platform flies only about one minute, so the 10\% band is 5--8~s and a 1\% capacity error shifts the remaining-time error by about 10 points. With the exact capacity the estimator over-estimates in 14 of 20 discharges (signed median $+5\%$), because the current rises as the pack voltage falls; the learner's small low bias partly cancels this, so the 20/20 is not a margin to rely on. These results assume a current sensor without gain error; a gain error cancels when the capacity is learned with the same sensor, an offset does not.
 
 \subsection{Simulation Model and Results}\label{sec:simres}
 
-\paragraph{Virtual vehicle.} Until bench data exist, the method is developed on a virtual vehicle written for this project. It models a Thevenin battery with an open-circuit-voltage curve, eight motors of the S1000-class reference (a 4S quadcopter preset is also included) driven by 50~Hz commands with first-order motor lag and blade-pass ripple, the avionics loads (flight controller, burst-mode telemetry radio, camera on the buck-boost rail) and 5~kHz ADC noise. Seven fault types are injected with a random onset, a 40--110~s ramp and a random severity: cell resistance rise, ESC oscillation, motor friction, payload over-current, rail degradation, intermittent connector and sensor drift. The data set contains 306 flights (1.1 million windows); flights, not windows, are split into training, validation and test sets. The test set is 30 nominal flights (2.99~h) and 98 faulty flights (14 per class). In this set faults start after 70~s and the pack-resistance reference is frozen after 60~s, so faults that start earlier are not yet covered; the simulated ESC oscillation is an 8--40~Hz current modulation.
+\paragraph{Virtual vehicle.} Until bench data exist, the method is developed on a virtual vehicle written for this project. It models a Thevenin battery with an open-circuit-voltage curve, eight motors of the S1000-class reference (a 4S quadcopter preset is also included) driven by 50~Hz commands with first-order motor lag and blade-pass ripple, the avionics loads (flight controller, burst-mode telemetry radio, camera on the buck-boost rail) and 5~kHz ADC noise. Seven fault types are injected with a random onset, a 40--110~s ramp and a random severity: cell resistance rise, ESC oscillation, motor friction, payload over-current, rail degradation, intermittent connector and sensor drift. The data set contains 926 flights (3.3 million windows), split by flight: 400 nominal training flights (40~h, of which the deployed network uses the first 80), 325 nominal calibration flights (32.4~h) and a test set of 30 nominal flights (2.99~h) and 98 faulty flights (14 per class). The test set was also used during development, so Table~\ref{tab:detres} is optimistic; Section~\ref{sec:holdout} gives the unbiased check. In this set faults start after 70~s and the pack-resistance reference is frozen after 60~s, so faults that start earlier are not yet covered; the simulated ESC oscillation is an 8--40~Hz current modulation.
 
 \begin{table}[H]
 \centering\small
-\caption{Detector comparison on the simulated test set (single training run). False alarms: events on the 30 fully nominal test flights (2.99~h); with zero events the one-sided 95\% upper bound is about 10 per 10~h, so this test cannot yet show ER-6's limit of 1 per 10~h. Delay: median time from onset to alarm for ESC oscillation.}
+\caption{Detector comparison on the simulated development test set (single training run). False alarms: events on the 30 fully nominal test flights (2.99~h); with zero events the one-sided 95\% upper bound is about 10 per 10~h, so this test cannot yet show ER-6's limit of 1 per 10~h. Delay: median time from onset to alarm for ESC oscillation.}
 \label{tab:detres}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -117,9 +119,9 @@ Fixed thresholds (preset) & 56/98 & 19 & 99 s (6/14) \\
 Sag-compensated (preset) & 23/98 & 2 & not detected \\
 Isolation forest & 1/98 & 0 & not detected \\
 z-score (max) & 81/98 & 0 & 28 s \\
-Autoencoder alone & 98/98 & 0 & 14 s \\
+Autoencoder alone & 88/98 & 0 & 19 s \\
 Physics rules alone & 98/98 & 0 & 44 s \\
-\textbf{Hybrid (rules + autoencoder)} & \textbf{98/98} & \textbf{0} & \textbf{19 s} \\
+\textbf{Hybrid (rules + autoencoder)} & \textbf{98/98} & \textbf{0} & \textbf{25 s} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -131,20 +133,45 @@ Physics rules alone & 98/98 & 0 & 44 s \\
 \label{fig:heat}
 \end{figure}
 
-Three findings drive the design. (i) Well-built physics rules are strong on their own; generic detectors such as the isolation forest fail at this false-alarm level. (ii) The autoencoder adds value where the rules are slow: on all 14 ESC-oscillation flights the hybrid alarmed before the rules alone (median paired gain 26.6~s), while on the other 84 faulty flights both alarmed at the same time, so adding the network never delayed a detection relative to the rules (Fig.~\ref{fig:delay}). The hybrid is not always as early as the autoencoder alone, because the network term must exceed the hybrid's own threshold. Over five training seeds (same protocol) the autoencoder alone detected $0.998 \pm 0.004$ of faulty flights but raised $1.2 \pm 1.0$ alarms on the nominal test flights, while the hybrid detected all of them with no nominal alarm in any seed (oscillation delay $19.0 \pm 0.4$~s). (iii) The explanation must be judged end to end: in the windows where the hybrid alarm is active, the named sub-system is counted as right only if it is the faulty one, and for ESC faults only if it is the faulty branch. The autoencoder's largest group error alone is right in 85\% of these windows (ESC oscillation 57\%, motor friction 45\%); taking only the ESC branch from the rules raises this to 95\% (friction still 76\%, because the network often blames the pack current). The deployed explanation therefore lets the term that drives the hybrid score explain it: if the rule term is the larger one, the sub-system of the highest rule is named, otherwise the network's group with the branch from the rules. This is right in 99.0\% of active alarm windows (196\,297 of 198\,357; every class $\geq$ 99.7\% except the intermittent connector, 93.7\%). At the first alarm window, which is what the operator sees first, it is right in 88 of 98 flights: every battery, friction, camera, rail and sensor fault, 12 of 14 ESC oscillations but only 6 of 14 intermittent-connector faults, so the interface should treat the first second of an alarm as provisional. The rule was chosen after a review of the first version; it has no tuned parameters, but it must be confirmed on bench data.
+Three findings drive the design. (i) Well-built physics rules are strong on their own; generic detectors such as the isolation forest fail at this false-alarm level, and the autoencoder alone misses slow friction and sensor-drift faults. (ii) The autoencoder adds value where the rules are slow: on all 14 ESC-oscillation flights the hybrid alarmed before the rules alone (median paired gain 20.6~s), while on the other 84 faulty flights both alarmed at the same time, so adding the network never delayed a detection (Fig.~\ref{fig:delay}). The same holds on every held-out set (Section~\ref{sec:holdout}). (iii) The explanation must be judged end to end: in the windows where the hybrid alarm is active, the named sub-system is counted as right only if it is the faulty one, and for ESC faults only if it is the faulty branch. The autoencoder's largest group error alone is right in 85\% of these windows (ESC oscillation 55\%, motor friction 45\%); taking the ESC branch from the rules raises this to 95\% (friction still 75\%). The deployed explanation therefore lets the term that drives the hybrid score explain it: if the rule term is the larger one, the sub-system of the highest rule is named, otherwise the network's group with the branch from the rules. This is right in 98.8\% of active alarm windows (192\,499 of 194\,828; every class $\geq$ 99.8\% except the intermittent connector, 92.6\%). At the first alarm window, which the operator sees first, it is right in 89 of 98 flights, but only in 5 of 14 intermittent-connector faults, so the interface treats the first second of an alarm as provisional. The rule has no tuned parameters, but it was chosen after a review and must be confirmed on bench data.
 
-\paragraph{Earlier than sag-compensated thresholds (ER-6).} All seven classes ramp in, so all 98 faulty flights are progressive. Counting only flights where both methods alarmed and the hybrid came first, the hybrid was earlier in 20 of 98 (20\%); counting also the 75 flights that only the hybrid detected, in 95 of 98 (97\%). Both figures are reported, because ER-6 does not yet say how a fault missed by the reference counts; the definition will be fixed with the advisor before the bench test.
+\paragraph{Earlier than sag-compensated thresholds (ER-6).} All seven classes ramp in, so all 98 faulty flights are progressive. On this test set the hybrid was first in 20 of 98 flights counting only flights where both alarmed, and in 95 of 98 counting also the 75 flights that only the hybrid detected. All readings are reported (also on the held-out sets), because ER-6 does not yet say how a fault missed by the reference counts; the definition will be agreed with the advisor.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{figs/fig_delay.png}
-\caption{Median detection delay per fault class for the physics rules, the autoencoder and the hybrid (simulated data, single training seed).}
+\caption{Median detection delay per fault class for the physics rules, the autoencoder and the hybrid (simulated development test set, single training run).}
 \label{fig:delay}
 \end{figure}
 
-\paragraph{Threshold sensitivity.} On the worst nominal test flight the autoencoder alone reaches 98\% of its threshold; on the swept grid it already raises nominal alarms at 0.93 times its threshold. The rules and the hybrid reach 85\%: no nominal alarm was observed down to 0.85 times the threshold, and the first ones appear at 0.81 (6.7 per 10~h). These are single-test-set observations on a coarse grid, not guaranteed margins. Raising the threshold is safer for the hybrid than for either part alone: at 1.5 times its chosen threshold the hybrid still detects every faulty test flight, the rules alone 96\% and the autoencoder alone 90\%. Thresholds must still be re-tuned on real nominal flights. Window-level AUROC (0.94--0.95 for all learned and rule-based detectors, 0.84 for the isolation forest) does not separate the methods and is not used for selection; flight-level detection at a fixed false-alarm rate is.
+\paragraph{Threshold sensitivity.} On the worst nominal test flight the rules and the hybrid reach 83\% of their threshold and the autoencoder 67\%. On a swept grid the first nominal alarms appear at 0.81 times the threshold for the rules and the hybrid and at 0.64 for the autoencoder. At 1.5 times the chosen threshold the hybrid still detects 93\% of the faulty test flights, the rules alone 89\% and the autoencoder alone 70\%. These are single-test-set observations, not guaranteed margins, and thresholds must be re-calibrated on real nominal flights. Window-level AUROC (0.94--0.95 for all learned and rule-based detectors, 0.85 for the isolation forest) does not separate the methods and is not used for selection.
 
-\paragraph{Limits.} The fault models, the noise levels and therefore all numbers above are assumptions of our simulator; the rules were written with knowledge of it. The autoencoder does not transfer between vehicles: applied to the 4S quadcopter preset it raised 5 alarms in 1.0~h of nominal flights, and a model retrained on 20 quadcopter flights raised 7, so each vehicle needs its own nominal data set and a longer validation than 20 flights. The simulator models all eight propulsion motors, of which two opposing ESC branches are monitored individually; the pack current includes all eight motors and the avionics loads. This monitoring layout must be checked against the bench prototype's ESCs. A fallback model for flights without motor commands is specified but not yet built. ER-6 will be verified only on the bench data set described in Section~\ref{sec:testplan}.
+\paragraph{Limits.} The fault models, the noise levels and therefore all numbers above are assumptions of our simulator; the rules were written with knowledge of it. Transfer between vehicles is not shown: on the 4S quadcopter preset the S1000 model detected 32 of 35 faults without an alarm in 1.0~h of nominal flights, and a model retrained on 20 quadcopter flights detected all 35 but raised 6 alarms; one hour is too little to judge, so each vehicle is calibrated on its own nominal flights. The simulator models all eight propulsion motors, of which two opposing ESC branches are monitored individually; the pack current includes all eight motors and the avionics loads. This monitoring layout must be checked against the bench prototype's ESCs. A fallback model for flights without motor commands is specified but not yet built. Sensor drift is the weakest class, and the motor-stop transient at touchdown causes most remaining alarms (Section~\ref{sec:holdout}); both are open. ER-6 will be verified only on the bench data set described in Section~\ref{sec:testplan}.
+
+\subsection{Held-out Validation}\label{sec:holdout}
+
+The development test set influenced our choices, so the frozen design was checked on flights simulated only for this purpose, with the INT8 C reference that will run on the board. Sets A and B (seeds fixed in advance) were used during development: set A triggered the calibration rule above and set B was evaluated twice. Set C was therefore \emph{pre-registered}: the frozen files (by SHA-256 hash), the command, every reported figure and the ER-6 criterion were committed to the repository before any set-C flight was simulated, and the set was run once. Since zero events in 30~h is the only outcome whose one-sided 95\% bound is below 1 per 10~h, the criterion was: ER-6 is supported in simulation only with no false-alarm episode in set C.
+
+\begin{table}[H]
+\centering\small
+\caption{Held-out validation of the frozen design (INT8 C reference, simulated flights; each set has 98 faulty flights, 14 per class, and 300 nominal six-minute flights).}
+\label{tab:holdout}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X cc@{}}
+\toprule
+ & Sets A + B (used in development) & Set C (pre-registered, run once) \\
+\midrule
+Faults detected & 195/196 & 98/98 \\
+\quad of which before touchdown & 188/196 & 93/98 \\
+False-alarm episodes, nominal flights & 5 in 60~h & \textbf{0 in 30~h} \\
+\quad rate per 10~h (95\% interval) & 0.83 (0.27--1.9) & 0 (0--1.23; one-sided bound 0.999) \\
+ESC oscillation: hybrid earlier than rules alone & 28/28, median gain 27.5~s & 14/14, median gain 24.1~s \\
+Earlier than sag-compensated, both detected & 44/52 (85\%) & 25/28 (89\%) \\
+Correct sub-system at the first warning & 191/195 & 97/98 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Set C meets the pre-registered criterion, but with no margin: one episode would have failed it, and at the rate of sets A and B a clean 30~h occurs about 8\% of the time. Over all 90~h the rate is 0.56 per 10~h (0.18--1.30). In simulation the rate is therefore close to the limit and probably below it; only the bench recordings can settle ER-6. Two weaknesses repeat across the sets. Sensor drift is often detected only at touchdown (10 of 14 before touchdown in set C), and the touchdown itself causes alarms: when the motors stop, one window of the ESC oscillation rule spikes and the five-window average carries it over the threshold, after which the board names the battery because the source follows the rule that wins the current window. Masking the disarm transient and crediting the driving rule are planned for EEE~492 and will be checked on a new set.
 
 \subsection{Test Plan: Diagnostic and Energy Software}\label{sec:testplan}
 
@@ -158,7 +185,8 @@ Level & Test & Pass criterion \\
 \midrule
 Unit & Each feature function, Python vs.\ C on the same window & 99.9th-percentile relative difference $<$ 1\% \\
 Unit & INT8 network, generated C vs.\ reference (ST validate) & identical integer outputs (done: RMSE $=0$) \\
-Module & Complete diagnostic layer on recorded test vectors & same alarm flag as Python in every window, same sub-system in $\geq$ 99\% of alarm windows (done on two simulated 150~s flights: 0 of 3000 flags differ, 1 of 823 sub-systems) \\
+Module & Complete diagnostic layer in C on recorded test vectors & same alarm and latch flag as Python in every window, same sub-system in $\geq$ 99\% of alarm windows (done on two simulated 150~s flights: 0 of 3000 flags differ, 801 of 801 sub-systems) \\
+Module & Held-out simulated flights, pre-registered, run once & done: Table~\ref{tab:holdout} \\
 Module & Energy estimator on public eVTOL cell data and bench discharges & ER-7 \\
 Functional & On the board, bench fault injection: 7 classes $\times$ 3 severities $\times$ 5 repeats, and at least 30 h of nominal test recordings over several days and packs & ER-6 \\
 Functional & Execution time and memory on the target MCU & ER-5 \\

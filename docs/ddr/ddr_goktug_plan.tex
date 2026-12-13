@@ -9,7 +9,7 @@
 % Executive summary: one paragraph for the software side
 % ---------------------------------------------------------------------
 \paragraph{Diagnostic software (summary paragraph).}
-The diagnostic layer was developed and verified before the hardware exists. A virtual vehicle with seven injected fault types produced 306 simulated flights; 32 window features feed 13 physics rules and an INT8 autoencoder whose scores are combined into one advisory alarm. Tuned to zero alarms on nominal validation flights, the hybrid detected all 98 simulated faulty test flights without an alarm in 2.99~h of nominal test flights, and warned of ESC oscillation on every such flight before the rules alone (median gain 26.6~s); preset fixed thresholds found 56 of 98 and raised 19 alarms on the same nominal flights. The nominal test time is far too short to show ER-6's false-alarm limit, which needs at least 30~h of bench data. ST Edge AI Core confirms that the network needs 1.6~kB of flash and 0.4~kB of RAM on an STM32 and that the generated code matches the reference exactly. All results are simulated and will be repeated on bench data.
+The diagnostic layer was developed and verified before the hardware exists. A virtual vehicle with seven injected fault types produced 926 simulated flights; 32 window features feed 13 physics rules and an INT8 autoencoder whose scores are combined into one advisory alarm, with thresholds calibrated on 32~h of nominal flights. The frozen design was then checked once on a pre-registered held-out set: it detected all 98 faulty flights (93 before touchdown) with no false alarm in 30~h of nominal flights, and on every ESC-oscillation flight of all held-out sets it warned before the rules alone (by 24--28~s median). Simulation puts the false-alarm rate close to ER-6's limit; bench data must settle it. ST Edge AI Core confirms that the network needs 1.6~kB of flash and 0.4~kB of RAM on an STM32, and an independent C reference of the whole layer reproduces the Python results. The energy estimator learns the pack capacity from measured channels after each flight and met the remaining-time bound of ER-7 in 20 of 20 simulated discharges, with little margin. All results are simulated and will be repeated on bench data.
 
 % ---------------------------------------------------------------------
 % Section 7: work packages (software, data, interface)
@@ -26,7 +26,8 @@ A1 & Feature set, 100~ms window, C equivalent & \texttt{features.py}, C referenc
 A2 & Baselines: fixed, sag-compensated, rules, z-score, isolation forest & comparison at equal false-alarm rate & done \\
 A3 & Autoencoder, INT8 quantisation, five-seed study & TFLite model, results & done \\
 A4 & ST Edge AI Core analysis and validation (host) & resource report, RMSE $=0$ & done \\
-A5 & Explanation: sub-system and ESC branch & driving term explains the alarm (99.0\% of alarm windows, simulated) & done \\
+A5 & Explanation: sub-system and ESC branch & driving term explains the alarm (98.8\% of alarm windows, simulated) & done \\
+A5b & Held-out validation, pre-registered set run once & Table~\ref{tab:holdout} & done \\
 A6 & On-target timing and memory & ER-5 evidence & Feb (board) \\
 A7 & Retraining and evaluation on bench data & ER-6 evidence & Mar--Apr \\
 A8 & Per-vehicle calibration procedure & MR-6 evidence & Apr \\
@@ -80,7 +81,7 @@ Risk & L / I & Plan B & Plan C \\
 \midrule
 Model tuned on simulation gives false alarms on real data & H / H & Re-tune thresholds on bench nominal runs; update simulator noise from measurements & Rules and energy estimator only; autoencoder logs scores without raising alarms \\
 Board arrives late; little bench data & M / H & Public data sets and simulator; ADC logging on a development board & HIL shown in SITL; bench tests limited to key fault classes \\
-Too few nominal hours to bound false alarms (zero events in 3~h only bounds the rate at about 10 per 10~h) & H / H & At least 30~h of nominal test data over several days and packs & Report the measured upper bound honestly; keep the AI advisory only \\
+False-alarm rate near the ER-6 limit (simulation: 0 in 30~h pre-registered, 0.56 per 10~h over 90~h) & H / H & At least 30~h of nominal bench data over several days and packs; mask the touchdown transient & Report the measured upper bound honestly; keep the AI advisory only \\
 Raw sample buffers exceed the RAM budget & M / M & 16-bit storage and running feature sums & Lower sampling rate or fewer monitored channels \\
 Vendor AI tool chain unusable on the final MCU & L / M & Own verified C99 implementation & Smaller network (32--8--32) or rules only \\
 Motor commands not available from the flight controller & M / M & Residual features replaced by current-only statistics; retrain & Rules on currents and voltages only \\

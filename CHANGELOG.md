@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- DDR draft (`docs/ddr/ddr_goktug.tex`, `ddr_goktug_plan.tex`, preview PDF) updated to v1.3.2: current test-set
+  figures, the calibration rule and alarm episodes, the C reference and its RAM, and a new held-out validation
+  section with sets A, B and the pre-registered set C. The DDR figures are replaced by the current ones; the old
+  energy figure showed the invalid pre-v1.3.1 ER-7 results.
+
 ## Set C result · 2026-12-13 (documents only, after tag v1.3.2)
 
 - The pre-registered set C was run once on the files of tag `v1.3.2` (hashes match): 98/98 faults detected, 93/98
