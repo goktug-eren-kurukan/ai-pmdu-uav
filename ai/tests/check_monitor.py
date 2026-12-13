@@ -8,9 +8,13 @@ SERIAL = """
 Object.defineProperty(navigator, 'serial', {value: {
     requestPort: async () => ({
         open: async () => {},
+        close: async () => {},
         writable: new WritableStream(),
         readable: new ReadableStream({
-            start(c) { window.feed = t => c.enqueue(new TextEncoder().encode(t+"\\n")); }
+            start(c) {
+                window.feed = t => c.enqueue(new TextEncoder().encode(t+"\\n"));
+                window.disconnect = () => c.close();
+            }
         })
     })
 }})
@@ -21,6 +25,9 @@ def check(page):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("https://**/*", lambda route: route.abort())
+    # Keep the 1 s boundary deterministic even on a slow test machine.
+    page.clock.install(time="2026-01-01T12:00:00Z")
+    page.clock.pause_at("2026-01-01T12:00:30Z")
     page.add_init_script(SERIAL)
     page.goto((UI / "index.html").as_uri())
     # The initial replay is paused at an ESC warning.
@@ -99,10 +106,15 @@ def check(page):
     page.click("#connect")
     page.wait_for_function("typeof window.feed === 'function'")
 
-    def send(t, alarm, group, rule, latched=None):
+    page.clock.fast_forward(1001)
+    assert page.locator("#link").inner_text() == "NO DATA"
+    assert page.locator("#apply").is_disabled()
+
+    def send(t, alarm, group, rule, latched=None, armed=0):
         row = flights[0]["rec"][0].copy()
         row[0] = t
-        row[17:22] = [alarm, group, rule, 0, alarm if latched is None else latched]
+        row[16] = 1.1 if alarm else 0.1
+        row[17:22] = [alarm, group, rule, armed, alarm if latched is None else latched]
         if latched == "legacy":
             del row[21]
         line = ",".join(str(x if x is not None else 0) for x in row[:-1] + row[-1])
@@ -149,6 +161,43 @@ def check(page):
     assert state()[0] != "WARNING"
     send(12.6, 1, 3, -1)
     assert state()[2] == ["an3"]
+    # A silent link must not leave a current request on an output.
+    page.clock.fast_forward(1001)
+    assert page.locator("body").get_attribute("data-alert") == "held"
+    assert not focused("alarm") and page.locator("#t1").inner_text() == "HELD"
+    assert page.locator("#apply").is_disabled()
+
+    send(13, 0, 2, 3)
+    page.clock.fast_forward(800)
+    send(13.1, 0, 2, 3)
+    page.clock.fast_forward(800)
+    page.evaluate("feed('A,ok'); feed('broken,row')")
+    page.clock.fast_forward(199)
+    assert state()[0] == "NOMINAL" and page.locator("#apply").is_enabled()
+    page.clock.fast_forward(2)
+    assert state()[0] == "WAITING"
+    assert page.locator("#link").inner_text() == "DATA HELD"
+    assert "timeout" in page.locator("#liveMsg").inner_text()
+    assert page.locator("#apply").is_disabled()
+    assert not page.locator("#pbody :enabled").count()
+    page.evaluate("feed('A,ok'); feed('broken,row')")
+    assert state()[0] == "WAITING" and page.locator("#apply").is_disabled()
+
+    send(14, 0, 2, 3, armed=1)
+    assert state()[0] == "NOMINAL" and page.locator("#apply").is_disabled()
+    send(14.1, 0, 2, 3)
+    assert page.locator("#apply").is_enabled()
+    page.click("#mDemo")
+    page.clock.fast_forward(1100)
+    assert page.locator("#link").inner_text() == "REPLAY"
+    page.click("#mLive")
+    send(15, 0, 2, 3)
+    page.evaluate("disconnect()")
+    page.wait_for_function("!document.querySelector('#connect').disabled")
+    page.clock.fast_forward(1100)
+    assert page.locator("#link").inner_text() == "NO DATA"
+    assert page.locator("#apply").is_disabled()
+    assert "closed" in page.locator("#liveMsg").inner_text()
     page.click("#mDemo")
     assert "undefined" not in page.locator("body").inner_text()
     assert not errors, errors
