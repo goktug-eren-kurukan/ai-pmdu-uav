@@ -280,7 +280,7 @@ function render() {
     if (!a) {
       $("stTxt").textContent = $("tHealth").textContent = "WAITING";
       $("stTxt").style.color = $("tHealth").style.color = "var(--am)";
-      $("stSub").textContent = "Last reading held. Waiting for matching commands.";
+      $("stSub").textContent = "Last reading held. Waiting for valid telemetry.";
     }
   }
   playhead();
@@ -415,6 +415,12 @@ $("pbody").addEventListener("input", () => {
   $("cmd").textContent = cfgLine();
 });
 $("apply").onclick = async() => {
+  // Recheck freshness in case a background tab delayed the timeout callback.
+  if (live && (!writer || syncPending || !rows[idx] || rows[idx][C.armed])) return;
+  if (live && performance.now() - lastReadingAt >= TELEMETRY_TIMEOUT_MS) {
+    onTelemetryTimeout();
+    return;
+  }
   const bad = clampAll();
   $("cmd").textContent = cfgLine();
   if (bad.length) {
@@ -430,9 +436,42 @@ $("apply").onclick = async() => {
     $("cfgMsg").textContent = "Replay mode: this is the line that would be sent.";
   }};
 let port = null, writer = null;
+// Ten missed 100 ms windows. Use browser time, independent of the board clock.
+const TELEMETRY_TIMEOUT_MS = 1000;
+let telemetryTimer = null, lastReadingAt = -Infinity;
+
+function stopTelemetryTimer() {
+  clearTimeout(telemetryTimer);
+  telemetryTimer = null;
+  lastReadingAt = -Infinity;
+}
+
+function holdTelemetry(message) {
+  stopTelemetryTimer();
+  syncPending = true;
+  $("liveMsg").textContent = message;
+  $("apply").disabled = true;
+  if (rows.length) {
+    render();
+  } else {
+    $("link").textContent = "NO DATA";
+    $("stSub").textContent = message;
+  }
+}
+
+function onTelemetryTimeout() {
+  if (!live || !writer) return;
+  holdTelemetry(rows.length ? "Telemetry timeout · last reading held." : "Telemetry timeout · no reading received.");
+}
+
+function waitForTelemetry() {
+  clearTimeout(telemetryTimer);
+  telemetryTimer = setTimeout(onTelemetryTimeout, TELEMETRY_TIMEOUT_MS);
+}
 
 function setMode(l) {
   if (l === live) return;
+  stopTelemetryTimer();
   live = l;
   syncPending = l;
   lastDraw = -Infinity;
@@ -486,6 +525,10 @@ function setMode(l) {
     });
     $("log").innerHTML = "";
     fl = {onset: null};
+    if (writer) {
+      $("liveMsg").textContent = "Waiting for telemetry.";
+      waitForTelemetry();
+    }
     draw();
   } else{
     $("cfgMsg").textContent = "";
@@ -508,8 +551,10 @@ $("connect").onclick = async() => {
     writer = port.writable.getWriter();
     holdG = holdR = -1;
     lastSource = null;
-    $("liveMsg").textContent = "Connected.";
-    $("link").textContent = "SERIAL ●";
+    if (live) {
+      $("liveMsg").textContent = "Waiting for telemetry.";
+      waitForTelemetry();
+    }
     rd = port.readable.pipeThrough(new TextDecoderStream()).getReader();
     let buf = "";
     for (;;) {
@@ -526,15 +571,15 @@ $("connect").onclick = async() => {
         }
         if (!live) continue;
         if (["T,waiting", "T,missing", "T,invalid"].includes(ln)) {
-          $("liveMsg").textContent = ln === "T,waiting"?"Waiting for matching motor commands.":"Command data unavailable. Last reading held.";
-          syncPending = true;
-          $("apply").disabled = true;
-          render();
+          holdTelemetry(ln === "T,waiting" ? "Waiting for matching motor commands." : "Command data unavailable.");
           continue;
         }
         const fields = ln.split(","), q = fields.map(Number), ng = D.groups.length;
         if (q.length !== D.cols.length-1+ng || fields.some(x => !x.trim()) || !q.every(Number.isFinite)) continue;
         if (![0, 1].includes(q[C.alarm]) || ![0, 1].includes(q[C.armed]) || ![0, 1].includes(q[C.latched]) || (q[C.alarm] && !q[C.latched]) || !Number.isInteger(q[C.top_group]) || q[C.top_group]<-1 || q[C.top_group]>=ng || !Number.isInteger(q[C.top_rule]) || q[C.top_rule]<-2 || q[C.top_rule]>=D.rules.length) continue;
+        // Only a validated numeric sample can restore the link or extend its deadline.
+        lastReadingAt = performance.now();
+        waitForTelemetry();
         syncPending = false;
         $("link").textContent = "SERIAL ●";
         $("liveMsg").textContent = "Connected.";
@@ -563,9 +608,7 @@ $("connect").onclick = async() => {
   }
   finally{
     if (live) {
-      syncPending = true;
-      $("apply").disabled = true;
-      render();
+      holdTelemetry($("liveMsg").textContent);
       $("link").textContent = "NO DATA";
       $("foot").textContent = "Connection closed";
     }
