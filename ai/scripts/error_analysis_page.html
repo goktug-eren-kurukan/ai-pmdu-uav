@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMDU v1.3.2 · held-out error analysis</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --surface-0:#f6f6f4; --surface-1:#ffffff; --line:#e4e4e0; --grid:#efefec;
+  --text-primary:#191919; --text-secondary:#666666; --text-tertiary:#8a8a86;
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --sig-1:#6a4ce2; --sig-2:#ee7fac; --sig-3:#008a17;
+  --critical:#dc3c3d; --alarm-fill:rgba(220,60,61,.13); --episode-fill:rgba(220,60,61,.06);
+  --ref-line:#9a9a96; --chip:#ededea; --chip-on:#191919; --chip-on-text:#ffffff; --sel:#eef4fc;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-0:#111111; --surface-1:#191919; --line:#2c2c2c; --grid:#242424;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --text-tertiary:#777777;
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+    --sig-1:#9887ef; --sig-2:#e24d8b; --sig-3:#0aac23;
+    --critical:#eb6263; --alarm-fill:rgba(235,98,99,.20); --episode-fill:rgba(235,98,99,.09);
+    --ref-line:#777777; --chip:#262626; --chip-on:#efefef; --chip-on-text:#191919; --sel:#1d2733;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-0:#111111; --surface-1:#191919; --line:#2c2c2c; --grid:#242424;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --text-tertiary:#777777;
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+  --sig-1:#9887ef; --sig-2:#e24d8b; --sig-3:#0aac23;
+  --critical:#eb6263; --alarm-fill:rgba(235,98,99,.20); --episode-fill:rgba(235,98,99,.09);
+  --ref-line:#777777; --chip:#262626; --chip-on:#efefef; --chip-on-text:#191919; --sel:#1d2733;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0)}
+.viz-root{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-primary);background:var(--surface-0);min-height:100vh;padding:28px clamp(14px,3vw,40px) 48px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.sub{color:var(--text-secondary);margin:0 0 18px;max-width:900px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.kpi{border:1px solid var(--line);background:var(--surface-1);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;min-width:118px}
+.kpi b{display:block;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--text-secondary);font-size:12px}
+.kpi[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-text);border-color:var(--chip-on)}
+.kpi[aria-pressed="true"] span{color:var(--chip-on-text);opacity:.8}
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:0 0 18px}
+.finding p{margin:6px 0 0;color:var(--text-secondary);font-size:13px}
+.finding h3{margin:0;font-size:14px;font-weight:650}
+.finding .tag{font:600 11px var(--mono);color:var(--text-tertiary);text-transform:uppercase;letter-spacing:.04em}
+.mini{width:100%;height:auto;display:block;margin-top:8px}
+.main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.list{max-height:760px;overflow:auto;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:var(--surface-1);text-align:left;font-weight:600;color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:10px 10px 6px;border-bottom:1px solid var(--line)}
+td{padding:7px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--grid)}
+tr.row[aria-selected="true"] td{background:var(--sel)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 10.5px/1 var(--mono);padding:3px 6px;border-radius:4px;background:var(--chip);color:var(--text-secondary);margin:2px 3px 0 0;text-transform:uppercase;letter-spacing:.03em}
+.pill.bad{color:var(--critical)}
+.detail-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.detail-head h2{margin:0;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:4px 16px;margin:8px 0 12px;font-size:12.5px}
+.facts div span{display:block;color:var(--text-tertiary);font-size:11px}
+.explain{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--critical);background:var(--grid);border-radius:0 6px 6px 0;font-size:13px}
+.explain.ok{border-left-color:var(--series-3)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 6px;font-size:12.5px;color:var(--text-secondary)}
+.controls label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-secondary);margin:2px 0 4px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px;border-radius:1px}
+.legend i.box{height:10px;width:12px;border-radius:2px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:var(--text-tertiary);font:11px var(--mono)}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:12px/1.4 var(--mono);color:var(--text-primary);box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:pre;display:none;z-index:2}
+.note{color:var(--text-tertiary);font-size:12px;margin-top:14px}
+.muted{color:var(--text-secondary)}
+button.link{background:none;border:0;padding:0;color:var(--series-1);cursor:pointer;font:inherit;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="viz-root" id="root">
+<div class="wrap">
+  <h1>Where v1.3.2 fails: held-out error analysis</h1>
+  <p class="sub">Every flight in held-out sets A, B and C where the frozen design did not behave as intended, replayed with the INT8 C reference that runs on the board, next to reference flights that worked. <b>All flights are simulated.</b> Scores are each detector's score divided by its own alarm threshold, so 1 means "this detector alone would alarm".</p>
+
+  <div class="kpis" id="kpis" role="toolbar" aria-label="Filter flights"></div>
+
+  <div class="findings" id="findings"></div>
+
+  <div class="main">
+    <div class="card list"><table aria-label="Flights"><thead><tr><th>Flight</th><th>Fault</th><th>What happened</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="card" id="detail"></div>
+  </div>
+  <p class="note" id="foot"></p>
+</div>
+</div>
+<script>
+const D = /*DATA*/null;
+const G = D.groups, R = D.rules;
+const $ = id => document.getElementById(id);
+const FAULT = {cell_resistance_rise:"Cell resistance rise", esc_oscillation:"ESC oscillation", esc_friction:"Motor friction",
+  payload_overcurrent:"Camera over-current", rail_degradation:"Rail degradation", connector_intermittent:"Intermittent connector",
+  sensor_drift:"Current-sensor drift"};
+const fname = f => f.fault ? FAULT[f.fault] + (f.branch ? " · branch " + f.branch : "") : "Healthy";
+const isRef = f => f.tags.includes("reference");
+const css = v => getComputedStyle($("root")).getPropertyValue(v).trim();
+const ruleName = k => k >= 0 ? R[k] : k === -1 ? "autoencoder term" : "30 s ESC history";
+const groupName = k => k >= 0 ? G[k] : "uncertain";
+const fmt = (x, d=1) => x == null ? "–" : Number(x).toFixed(d);
+
+// ---------- derived facts per flight
+function firstAfterOnset(f){ if (f.onset_s == null) return null; const e = f.episodes.find(e => e[0]*0.1 >= f.onset_s - 1e-6); return e ? e[0]*0.1 : null; }
+function ruleAt(f, w){ const r = f.rule_runs.find(r => w >= r[0] && w < r[1]); return r ? ruleName(r[2]) : "–"; }
+function groupAt(f, w){ const r = f.source_runs.find(r => w >= r[0] && w < r[1]); return r ? groupName(r[2]) : "–"; }
+function targets(f){ if (!f.fault) return []; if (f.branch) return ["ESC " + f.branch]; return D.targets[f.fault] || []; }
+
+function story(f){
+  const out = [], first = firstAfterOnset(f);
+  if (isRef(f)) {
+    if (!f.fault) return ["Healthy reference flight: no alarm in the whole flight."];
+    const w = Math.round(first*10);
+    return [`Reference: warned ${fmt(first - f.onset_s)} s after onset, ${fmt(f.touchdown_s - first)} s before touchdown, naming ${groupAt(f,w)} (${ruleAt(f,w)}).`];
+  }
+  if (f.tags.includes("missed")) out.push(`No alarm episode after the fault started at ${fmt(f.onset_s)} s. At severity ${fmt(f.severity,2)} the current offset reached only ${fmt(4*f.severity,1)} A.`);
+  if (f.tags.includes("after touchdown")) {
+    const w = Math.round(first*10);
+    const rule = ruleAt(f,w);
+    let why = "";
+    if (f.fault === "sensor_drift") why = rule === "pack current residual"
+      ? ` A ${fmt(4*f.severity,1)} A offset is small against about 50 A in flight and obvious against about 1.5 A once the motors stop.`
+      : ` The warning comes from the motor-stop transient, not from the ${fmt(4*f.severity,1)} A drift itself, which was never detected.`;
+    out.push(`First warning ${fmt(first - f.touchdown_s)} s after touchdown, ${fmt(first - f.onset_s)} s after onset: the fault was not seen in flight. Rule at the warning: ${rule}.` + why);
+  }
+  if (f.tags.some(t => t.startsWith("source"))) {
+    const w = Math.round(first*10);
+    out.push(`First warning named ${groupAt(f,w)}; the fault is on ${targets(f).join(" or ")}. Driven by the ${ruleAt(f,w)}.`);
+  }
+  if (f.tags.includes("before onset")) {
+    const e = f.episodes.filter(e => e[0]*0.1 < f.onset_s);
+    out.push(e.map(e => `Episode at ${fmt(e[0]*0.1)} s, ${fmt(f.onset_s - e[0]*0.1)} s before the fault started (${ruleAt(f,e[0])}).`).join(" "));
+  }
+  if (f.tags.includes("false alarm")) {
+    out.push(f.episodes.map(e => { const t = e[0]*0.1, dt = t - f.touchdown_s;
+      return `Episode at ${fmt(t)} s` + (dt >= 0 && dt < 1 ? ` (${fmt(dt)} s after touchdown)` : dt < 0 && dt > -25 ? ` (during the landing descent)` : "") +
+             `: ${ruleAt(f,e[0])}, shown as ${groupAt(f,e[0])}.`; }).join(" ") + ` Ambient ${fmt(f.ambient_c)} °C.`);
+  }
+  return out;
+}
+
+// ---------- filters
+const CATS = [
+  ["problems", "flights with a problem", f => !isRef(f)],
+  ["missed", "missed fault", f => f.tags.includes("missed")],
+  ["after touchdown", "first warning after touchdown", f => f.tags.includes("after touchdown")],
+  ["source", "wrong source at first warning", f => f.tags.some(t => t.startsWith("source"))],
+  ["before onset", "episode before onset", f => f.tags.includes("before onset")],
+  ["false alarm", "healthy flights with an alarm", f => f.tags.includes("false alarm")],
+  ["reference", "reference flights", f => isRef(f)],
+];
+let cat = "problems", sel = null, compare = true;
+
+function renderKpis(){
+  $("kpis").innerHTML = CATS.map(([k, label, fn]) => {
+    const n = D.flights.filter(fn).length;
+    const extra = k === "false alarm" ? ` · ${D.flights.filter(fn).reduce((a,f)=>a+f.episodes.length,0)} episodes` : "";
+    return `<button class="kpi" data-k="${k}" aria-pressed="${k===cat}"><b>${n}</b><span>${label}${extra}</span></button>`;
+  }).join("");
+  $("kpis").querySelectorAll(".kpi").forEach(b => b.onclick = () => { cat = b.dataset.k; renderKpis(); renderRows(); });
+}
+
+function tagPills(f){
+  return f.tags.map(t => `<span class="pill ${t==="reference"?"":"bad"}">${t}</span>`).join("");
+}
+function renderRows(){
+  const fn = CATS.find(c => c[0] === cat)[2];
+  const list = D.flights.filter(fn);
+  $("rows").innerHTML = list.map(f => `<tr class="row" tabindex="0" data-seed="${f.seed}" aria-selected="${sel===f.seed}">
+    <td class="mono">${f.set}·${f.seed}</td><td>${fname(f)}</td><td>${tagPills(f)}</td></tr>`).join("");
+  $("rows").querySelectorAll("tr").forEach(tr => {
+    tr.onclick = () => select(+tr.dataset.seed);
+    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(+tr.dataset.seed); } };
+  });
+  if (!list.some(f => f.seed === sel) && list.length) select(list[0].seed);
+}
+
+// ---------- charts
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+function lineChart(host, opt){
+  // opt: {w,h,x0,x1,y0,y1,series:[{name,color,t,v,width,dash}],bands:[{a,b,fill}],marks:[{t,label,dash}],hline,ylabel,tip(t)}
+  host.innerHTML = ""; host.classList.add("chart");
+  const W = opt.w || 820, H = opt.h || 240, m = {l:44, r:12, t:18, b:26};
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":opt.label || "chart"}, host);
+  const X = t => m.l + (t - opt.x0) / (opt.x1 - opt.x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.min(Math.max(v, opt.y0), opt.y1) - opt.y0) / (opt.y1 - opt.y0) * (H - m.t - m.b);
+  const ax = el("g", {class:"axis"}, svg);
+  for (const v of opt.yticks) { el("line", {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:css("--grid"), "stroke-width":1}, ax);
+    el("text", {x:m.l-6, y:Y(v)+4, "text-anchor":"end"}, ax).textContent = opt.yfmt ? opt.yfmt(v) : v; }
+  const step = opt.x1 - opt.x0 > 300 ? 60 : 30;
+  for (let t = Math.ceil(opt.x0/step)*step; t <= opt.x1; t += step) el("text", {x:X(t), y:H-8, "text-anchor":"middle"}, ax).textContent = t + " s";
+  if (opt.ylabel) el("text", {x:4, y:m.t-6}, ax).textContent = opt.ylabel;
+  for (const b of opt.bands || []) el("rect", {x:X(b.a), y:m.t, width:Math.max(1, X(b.b)-X(b.a)), height:H-m.t-m.b, fill:b.fill}, svg);
+  if (opt.hline != null) { el("line", {x1:m.l, x2:W-m.r, y1:Y(opt.hline), y2:Y(opt.hline), stroke:css("--text-secondary"), "stroke-dasharray":"4 4", "stroke-width":1}, svg);
+    const tl = el("text", {x:m.l+4, y:Y(opt.hline)-5, fill:css("--text-secondary"), "font-size":11}, svg); tl.textContent = "alarm level"; }
+  for (const mk of opt.marks || []) { if (mk.t == null || mk.t < opt.x0 || mk.t > opt.x1) continue;
+    el("line", {x1:X(mk.t), x2:X(mk.t), y1:m.t-4, y2:H-m.b, stroke:css("--text-secondary"), "stroke-width":1, "stroke-dasharray":mk.dash || ""}, svg);
+    const tx = el("text", {x:X(mk.t)+4, y:m.t+6, fill:css("--text-secondary"), "font-size":11}, svg); tx.textContent = mk.label; }
+  for (const s of opt.series) {
+    let d = ""; for (let i = 0; i < s.v.length; i++) { const t = s.t0 + i*s.dt; if (t < opt.x0 || t > opt.x1) continue; d += (d ? "L" : "M") + X(t).toFixed(1) + "," + Y(s.v[i]).toFixed(1); }
+    el("path", {d, fill:"none", stroke:s.color, "stroke-width":s.width || 2, "stroke-dasharray":s.dash || "", "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
+  }
+  // hover layer
+  const cross = el("line", {y1:m.t, y2:H-m.b, stroke:css("--text-tertiary"), "stroke-width":1, visibility:"hidden"}, svg);
+  const dots = opt.series.map(s => el("circle", {r:4, fill:s.color, stroke:css("--surface-1"), "stroke-width":2, visibility:"hidden"}, svg));
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  const hit = el("rect", {x:m.l, y:m.t, width:W-m.l-m.r, height:H-m.t-m.b, fill:"transparent"}, svg);
+  hit.addEventListener("pointermove", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    const t = opt.x0 + (q.x - m.l) / (W - m.l - m.r) * (opt.x1 - opt.x0);
+    cross.setAttribute("x1", X(t)); cross.setAttribute("x2", X(t)); cross.setAttribute("visibility", "visible");
+    const lines = [`t = ${t.toFixed(1)} s`];
+    opt.series.forEach((s, i) => { const k = Math.round((t - s.t0) / s.dt);
+      if (k >= 0 && k < s.v.length) { dots[i].setAttribute("cx", X(s.t0 + k*s.dt)); dots[i].setAttribute("cy", Y(s.v[k])); dots[i].setAttribute("visibility", "visible");
+        lines.push(`${s.name.padEnd(opt.pad || 12)} ${s.v[k].toFixed(opt.dec ?? 2)}`); } else dots[i].setAttribute("visibility", "hidden"); });
+    if (opt.tip) lines.push(...opt.tip(t));
+    tip.textContent = lines.join("\n"); tip.style.display = "block";
+    const r = host.getBoundingClientRect(); let x = e.clientX - r.left + 14; if (x > r.width - 200) x = e.clientX - r.left - 210;
+    tip.style.left = x + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 20) + "px";
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); });
+}
+
+function refFor(f){
+  return D.flights.find(r => isRef(r) && r.fault === f.fault && r.seed !== f.seed) || null;
+}
+
+function select(seed){
+  sel = seed; const f = D.flights.find(x => x.seed === seed);
+  $("rows").querySelectorAll("tr").forEach(tr => tr.setAttribute("aria-selected", +tr.dataset.seed === seed));
+  const first = firstAfterOnset(f), ref = refFor(f);
+  const firstAny = f.episodes.length ? f.episodes[0][0]*0.1 : null;
+  const st = story(f);
+  $("detail").innerHTML = `
+    <div class="detail-head"><h2>${fname(f)}</h2><span class="mono muted">set ${f.set} · seed ${f.seed}</span><span>${tagPills(f)}</span></div>
+    <div class="facts">
+      <div><span>Fault onset</span><b class="mono">${f.onset_s==null?"–":fmt(f.onset_s)+" s"}</b></div>
+      <div><span>First warning</span><b class="mono">${(first ?? firstAny)==null?"none":fmt(first ?? firstAny)+" s"}</b></div>
+      <div><span>Touchdown</span><b class="mono">${fmt(f.touchdown_s)} s</b></div>
+      <div><span>Severity</span><b class="mono">${f.severity==null?"–":fmt(f.severity,2)}</b></div>
+      <div><span>Ambient</span><b class="mono">${fmt(f.ambient_c)} °C</b></div>
+      <div><span>Pack</span><b class="mono">${fmt(f.pack_ah)} Ah</b></div>
+    </div>
+    <div class="explain ${isRef(f)?"ok":""}">${st.join("<br>")}</div>
+    <div class="controls">${ref ? `<label><input type="checkbox" id="cmp" ${compare?"checked":""}> Compare with reference flight ${ref.set}·${ref.seed} (hybrid score, aligned on ${f.onset_s!=null?"fault onset":"take-off"})</label>` : ""}</div>
+    <div class="legend"><span><i style="background:var(--series-1)"></i>Rules</span><span><i style="background:var(--series-2)"></i>Autoencoder</span><span><i style="background:var(--series-3);height:3px"></i>Hybrid (alarm decision)</span>${ref&&compare?`<span><i style="background:var(--ref-line)"></i>Reference hybrid</span>`:""}<span><i class="box" style="background:var(--alarm-fill)"></i>Raw alarm</span><span><i class="box" style="background:var(--episode-fill);outline:1px dashed var(--critical)"></i>Alarm episode (held 10 s)</span></div>
+    <div id="cScore"></div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--sig-1)"></i>Pack current</span><span><i style="background:var(--sig-2)"></i>ESC A</span><span><i style="background:var(--sig-3)"></i>ESC B</span><span class="muted">window means, A</span></div>
+    <div id="cSig"></div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--text-secondary)"></i>Mean cell voltage, V</span></div>
+    <div id="cVolt"></div>`;
+  if ($("cmp")) $("cmp").onchange = e => { compare = e.target.checked; select(seed); };
+  const x1 = f.duration_s, bands = [
+    ...f.episodes.map(e => ({a:e[0]*0.1, b:e[1]*0.1, fill:css("--episode-fill")})),
+    ...f.alarm.map(e => ({a:e[0]*0.1, b:e[1]*0.1, fill:css("--alarm-fill")}))];
+  const marks = [{t:f.onset_s, label:"fault onset", dash:"3 3"}, {t:f.touchdown_s, label:"touchdown"}];
+  const series = [
+    {name:"Rules", color:css("--series-1"), t0:0, dt:f.dt, v:f.rules, width:1.5},
+    {name:"Autoencoder", color:css("--series-2"), t0:0, dt:f.dt, v:f.ae, width:1.5},
+    {name:"Hybrid", color:css("--series-3"), t0:0, dt:f.dt, v:f.hybrid, width:2.5}];
+  if (ref && compare) {
+    const shift = (f.onset_s != null && ref.onset_s != null) ? f.onset_s - ref.onset_s : 0;
+    series.unshift({name:"Ref hybrid", color:css("--ref-line"), t0:shift, dt:ref.dt, v:ref.hybrid, width:1.5, dash:"5 3"});
+  }
+  const ymax = Math.min(4, Math.max(2, ...f.hybrid, ...f.rules, ...f.ae));
+  const tipSrc = t => { const w = Math.round(t*10); const a = f.alarm.some(e => w >= e[0] && w < e[1]);
+    return a ? [`alarm      ${groupAt(f,w)}`, `driver     ${ruleAt(f,w)}`] : []; };
+  lineChart($("cScore"), {x0:0, x1, y0:0, y1:Math.ceil(ymax), yticks:[...Array(Math.ceil(ymax)+1).keys()], hline:1, bands, marks, series, label:"Scores over the flight", tip:tipSrc, ylabel:"score ÷ alarm level", pad:12});
+  lineChart($("cSig"), {x0:0, x1, y0:0, y1:Math.ceil(Math.max(...f.i_pack)/10)*10, yticks:[0, 20, 40, 60, 80].filter(v => v <= Math.ceil(Math.max(...f.i_pack)/10)*10), h:180, bands, marks,
+    series:[{name:"Pack current", color:css("--sig-1"), t0:0, dt:f.dt, v:f.i_pack},{name:"ESC A", color:css("--sig-2"), t0:0, dt:f.dt, v:f.i_esc_a},{name:"ESC B", color:css("--sig-3"), t0:0, dt:f.dt, v:f.i_esc_b}],
+    label:"Currents", ylabel:"A", dec:1, pad:12});
+  const vmin = Math.floor(Math.min(...f.v_cell.filter(v => v > 0))*10)/10, vmax = Math.ceil(Math.max(...f.v_cell)*10)/10;
+  const vt = []; for (let v = vmin; v <= vmax + 1e-9; v += 0.1) vt.push(+v.toFixed(1));
+  lineChart($("cVolt"), {x0:0, x1, y0:vmin, y1:vmax, yticks:vt.filter((_,i)=>i%Math.ceil(vt.length/4)===0), h:130, bands, marks,
+    series:[{name:"Cell voltage", color:css("--text-secondary"), t0:0, dt:f.dt, v:f.v_cell, width:1.5}], label:"Mean cell voltage", ylabel:"V", dec:3, yfmt:v=>v.toFixed(1), pad:12});
+}
+
+// ---------- findings with small charts
+function strip(host, pts, opt){
+  // pts: [{x, hit, label}], opt: {x0,x1,ticks,unit,cut,cutLabel,hitLabel,missLabel}
+  const W = 320, H = 92, m = {l:8, r:8};
+  const X = x => m.l + (x - opt.x0) / (opt.x1 - opt.x0) * (W - m.l - m.r);
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, class:"mini", role:"img", "aria-label":opt.aria}, host);
+  if (opt.cut != null) { el("rect", {x:X(opt.x0), y:6, width:X(opt.cut)-X(opt.x0), height:48, fill:css("--grid")}, svg);
+    const t = el("text", {x:X(opt.cut)-4, y:16, "text-anchor":"end", fill:css("--text-secondary"), "font-size":10}, svg); t.textContent = opt.cutLabel; }
+  el("line", {x1:m.l, x2:W-m.r, y1:54, y2:54, stroke:css("--line")}, svg);
+  opt.ticks.forEach((tk, i) => { const t = el("text", {x:X(tk), y:68, "text-anchor":i===0?"start":i===opt.ticks.length-1?"end":"middle", fill:css("--text-tertiary"), "font-size":10, "font-family":"ui-monospace,monospace"}, svg); t.textContent = tk + opt.unit; });
+  const lanes = {}; // simple vertical jitter by bucket
+  for (const p of pts) { const b = Math.round(X(p.x)/6); lanes[b] = (lanes[b] || 0) + 1; const y = 48 - (lanes[b]-1)*7 % 40;
+    const c = el("circle", {cx:X(p.x), cy:y, r:p.hit?4:3, fill:p.hit?css("--critical"):"none", stroke:p.hit?css("--surface-1"):css("--text-tertiary"), "stroke-width":p.hit?1.5:1}, svg);
+    const tt = el("title", {}, c); tt.textContent = p.label; }
+  const lg = el("text", {x:m.l, y:H-4, fill:css("--text-secondary"), "font-size":10}, svg); lg.textContent = opt.legend;
+}
+
+function hist(host, vals, marks, opt){
+  // light bars: count per bin; dots above: the flagged flights
+  const W = 320, H = 104, m = {l:10, r:10, t:16, b:36};
+  const X = x => m.l + (x - opt.x0) / (opt.x1 - opt.x0) * (W - m.l - m.r);
+  const bins = []; for (let a = opt.x0; a < opt.x1; a += opt.bin) bins.push([a, vals.filter(v => v >= a && v < a + opt.bin).length]);
+  const top = Math.max(...bins.map(b => b[1]));
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, class:"mini", role:"img", "aria-label":opt.aria}, host);
+  for (const [a, n] of bins) { const h = n / top * (H - m.t - m.b);
+    const r = el("rect", {x:X(a)+1, y:H-m.b-h, width:X(a+opt.bin)-X(a)-2, height:h, rx:2, fill:css("--line")}, svg);
+    el("title", {}, r).textContent = `${a}–${a+opt.bin}${opt.unit}: ${n} flights`; }
+  for (const mk of marks) { const c = el("circle", {cx:X(mk.x), cy:m.t-10, r:4.5, fill:css("--critical"), stroke:css("--surface-1"), "stroke-width":1.5}, svg);
+    el("title", {}, c).textContent = mk.label; }
+  opt.ticks.forEach((tk, i) => { const t = el("text", {x:X(tk), y:H-m.b+13, "text-anchor":i===0?"start":i===opt.ticks.length-1?"end":"middle", fill:css("--text-tertiary"), "font-size":10, "font-family":"ui-monospace,monospace"}, svg); t.textContent = tk + opt.unit; });
+  const lg = el("text", {x:m.l, y:H-4, fill:css("--text-secondary"), "font-size":10}, svg); lg.textContent = opt.legend;
+}
+
+function renderFindings(){
+  const C = D.context;
+  const dr = C.sensor_drift, lo = dr.filter(d => d.offset_a < 3.2), hi = dr.filter(d => d.offset_a >= 3.2);
+  const cold = C.healthy.filter(h => h.ambient_c <= 3.05), warm = C.healthy.filter(h => h.ambient_c > 3.05);
+  const fa = h => h.episodes > 0;
+  const osc = C.esc_oscillation, wrongA = osc.filter(o => o.branch === "A" && o.source_first !== "correct").length,
+        nA = osc.filter(o => o.branch === "A").length, wrongB = osc.filter(o => o.branch === "B" && o.source_first !== "correct").length, nB = osc.filter(o => o.branch === "B").length;
+  const td = D.flights.filter(f => !isRef(f)).filter(f => f.episodes.some(e => { const dt = e[0]*0.1 - f.touchdown_s; return dt >= 0 && dt < 1; })).length;
+  $("findings").innerHTML = `
+   <div class="card finding"><div class="tag">Pattern 1 · detection floor</div><h3>Current-sensor drift below about 3.2 A is mostly seen only at touchdown</h3>
+     <p>In flight, ${hi.filter(d=>d.airborne).length} of ${hi.length} drifts of 3.2 A or more were caught; below that, ${lo.filter(d=>d.airborne).length} of ${lo.length} (the cut is the gap in these 42 flights). The offset hides under about 50 A of flight current and stands out against about 1.5 A once the motors stop.</p><div id="fDrift"></div></div>
+   <div class="card finding"><div class="tag">Pattern 2 · motor stop</div><h3>${td} of ${D.flights.filter(f=>!isRef(f)).length} problem flights warn within 1 s after touchdown</h3>
+     <p>When the motors stop, one window of the ESC oscillation rule jumps and the five-window average carries it over the alarm level. The source then follows the rule that wins that window (often the battery), not the one that drove the score. Fix planned: mask the disarm transient, credit the driving rule.</p></div>
+   <div class="card finding"><div class="tag">Pattern 3 · ESC branch</div><h3>Wrong branch only on branch A: ${wrongA} of ${nA}, against ${wrongB} of ${nB} on branch B</h3>
+     <p>All three were early warnings driven by the autoencoder or the 30 s ESC history before the branch rules fired, and named ESC B. Too few cases to call it a bias; it is a check for the bench data.</p></div>
+   <div class="card finding"><div class="tag">Pattern 4 · hypothesis</div><h3>Cold flights: ${cold.filter(fa).length} of ${cold.length} at 3 °C or below raised an alarm, ${warm.filter(fa).length} of ${warm.length} warmer ones</h3>
+     <p>Found after looking at the alarms (the 3 °C cut comes from the data), so it is a hypothesis, not a result. Cold raises the pack resistance in the simulator; the bench campaign should include cold packs.</p><div id="fCold"></div></div>`;
+  strip($("fDrift"), dr.map(d => ({x:d.offset_a, hit:d.airborne, label:`${d.set}·${d.seed}: ${d.offset_a} A, ${d.airborne?"caught in flight":"not caught in flight"}`})),
+        {x0:2, x1:6, ticks:[2,3,4,5,6], unit:" A", cut:3.2, cutLabel:"< 3.2 A", aria:"Sensor-drift offset and in-flight detection", legend:"● caught in flight   ○ not caught in flight (42 flights)"});
+  hist($("fCold"), C.healthy.map(h => h.ambient_c), C.healthy.filter(fa).map(h => ({x:h.ambient_c, label:`${h.set}·${h.seed}: ${h.ambient_c} °C, ${h.episodes} episode(s)`})),
+        {x0:0, x1:40, bin:2, ticks:[0,10,20,30,40], unit:" °C", aria:"Ambient temperature of 900 healthy flights, with the four that raised an alarm",
+         legend:"bars: 900 healthy flights · ● with an alarm"});
+}
+
+renderKpis(); renderFindings(); renderRows();
+// SVG colours are read from the theme at draw time, so redraw when the theme changes
+const redraw = () => { renderFindings(); if (sel != null) select(sel); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+$("foot").textContent = `Release ${D.release}. ${D.note} Data: out/analysis/error_analysis.json, generated by scripts/error_analysis.py from the saved held-out records; each replay is checked against those records.`;
+</script>
+</body>
+</html>

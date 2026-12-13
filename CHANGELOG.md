@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Error analysis of the held-out sets** (`ai/scripts/error_analysis.py`, page `ai/out/analysis/error_analysis.html`): the 21 flights of sets A–C where v1.3.2 did not behave as intended, replayed with the INT8 C reference (each replay checked against the saved records), next to 8 reference flights. Four patterns, from simulation only: current-sensor drift below about 3.2 A is mostly seen only at touchdown (in flight 29/29 above, 2/13 below); 14 of the 21 problems come within 1 s after touchdown; wrong ESC branch only on branch A (3/24, 0/18 on B); and, as a post-hoc hypothesis, 3 of 63 healthy flights at 3 °C or below raised an alarm against 1 of 837 warmer ones. Nothing in the model or the held-out results changed.
 - DDR draft (`docs/ddr/ddr_goktug.tex`, `ddr_goktug_plan.tex`, preview PDF) updated to v1.3.2: current test-set
   figures, the calibration rule and alarm episodes, the C reference and its RAM, and a new held-out validation
   section with sets A, B and the pre-registered set C. The DDR figures are replaced by the current ones; the old
